@@ -260,6 +260,102 @@
           "kernelPackets": 21
         }
       ]
+    },
+    {
+      "id": "pageHtml",
+      "page": {
+        "path": "measurements/page-20261201-html-local.json",
+        "sha256": "5a81741042f99edbe9c29ed89afde7911457668b510e638f4885ff9020e8e051"
+      },
+      "bodyBytes": 376,
+      "bodySha256": "cca6554b6727bb058abd89fc4e6e815f556d7864f2cc2d11978cd9c5b26ef77c",
+      "decodedBytes": 1038,
+      "runs": [
+        {
+          "at": "2026-12-01T20:15:21Z",
+          "rawSha256": "48826a7c582902309aa65155529256eabf33327339638f99e4814909f635d0a4",
+          "tlsSent": 2157,
+          "tlsReceived": 3459,
+          "responseHttpPlain": 481,
+          "ipv4TcpAt1500Mtu": 6852,
+          "dnsIpv4Udp": 508,
+          "certificateMessage": 1486,
+          "packets": 22,
+          "kernelPackets": 22
+        },
+        {
+          "at": "2026-12-01T20:15:22Z",
+          "rawSha256": "2ac4852a738e716778baf6a46c82dc701d914aafa99b75a6498f59d12c978e92",
+          "tlsSent": 2157,
+          "tlsReceived": 3458,
+          "responseHttpPlain": 481,
+          "ipv4TcpAt1500Mtu": 6747,
+          "dnsIpv4Udp": 508,
+          "certificateMessage": 1486,
+          "packets": 19,
+          "kernelPackets": 19
+        },
+        {
+          "at": "2026-12-01T20:15:23Z",
+          "rawSha256": "8a482ad30a54184e8d3073be4b37b9630fb8fbf7a580d981ecb857ca43ce30b3",
+          "tlsSent": 2157,
+          "tlsReceived": 3459,
+          "responseHttpPlain": 481,
+          "ipv4TcpAt1500Mtu": 6748,
+          "dnsIpv4Udp": 508,
+          "certificateMessage": 1486,
+          "packets": 19,
+          "kernelPackets": 19
+        }
+      ]
+    },
+    {
+      "id": "nativeDelivery",
+      "page": {
+        "path": "measurements/page-20261201-native-local.json",
+        "sha256": "1e97f95ca8e4dea407233e155a08f683649d6117bf15939b5dca32f19b193a1e"
+      },
+      "bodyBytes": 376,
+      "bodySha256": "cca6554b6727bb058abd89fc4e6e815f556d7864f2cc2d11978cd9c5b26ef77c",
+      "decodedBytes": 1038,
+      "runs": [
+        {
+          "at": "2026-12-01T20:35:18Z",
+          "rawSha256": "8dc7f4efa7d13700e30d7af628ff392d8c9e9c802e012d9f493b8a283e90f43e",
+          "tlsSent": 2157,
+          "tlsReceived": 3460,
+          "responseHttpPlain": 481,
+          "ipv4TcpAt1500Mtu": 6801,
+          "dnsIpv4Udp": 508,
+          "certificateMessage": 1486,
+          "packets": 20,
+          "kernelPackets": 20
+        },
+        {
+          "at": "2026-12-01T20:35:19Z",
+          "rawSha256": "453589b80eaee0066bb60b9cb35f47392e503e90d889f4265a0b1b9ad13febd1",
+          "tlsSent": 2157,
+          "tlsReceived": 3459,
+          "responseHttpPlain": 481,
+          "ipv4TcpAt1500Mtu": 6800,
+          "dnsIpv4Udp": 508,
+          "certificateMessage": 1486,
+          "packets": 20,
+          "kernelPackets": 20
+        },
+        {
+          "at": "2026-12-01T20:35:21Z",
+          "rawSha256": "9591d23c45790116cd72448b2d84b8a3a07675a45ea5c0574f393150efaa675e",
+          "tlsSent": 2157,
+          "tlsReceived": 3459,
+          "responseHttpPlain": 481,
+          "ipv4TcpAt1500Mtu": 6800,
+          "dnsIpv4Udp": 508,
+          "certificateMessage": 1486,
+          "packets": 21,
+          "kernelPackets": 21
+        }
+      ]
     }
   ]
 }

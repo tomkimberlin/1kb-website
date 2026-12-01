@@ -267,7 +267,7 @@ export function checkColdSnapshot(snapshot,{record,immutableSource}) {
     need(body.length===cert.after.payloadBytes&&hash(body)===cert.after.payloadSha256&&decoded.engine.bytesWritten===body.length
       &&decoded.buffer.length===cert.inputBytes&&hash(decoded.buffer)===cert.inputSha256,'Served certificate differs from committed encoding');
   }
-  need(Array.isArray(phases)&&equal(phases.map(p=>p.id),['baseline','pageTables','certificateTables','pageParse']),'Missing December capture phase');
+  need(Array.isArray(phases)&&equal(phases.map(p=>p.id),['baseline','pageTables','certificateTables','pageParse','pageHtml','nativeDelivery']),'Missing December capture phase');
   const seen=new Set();
   let last;
   for(const [index,phase] of phases.entries()) {
@@ -299,7 +299,7 @@ export function checkColdSnapshot(snapshot,{record,immutableSource}) {
 export function renderColdSnapshot(snapshot,summaries,reference) {
   const number=n=>n.toLocaleString('en-US');
   const range=s=>number(s.median)+' ('+number(s.minimum)+'–'+number(s.maximum)+')';
-  const label=['Baseline','New page codes','New certificate codes','Final page encoding'];
+  const label=['Baseline','New page codes','New certificate codes','New page encoding','Shorter HTML','Static page delivery'];
   const rows=summaries.map((s,i)=>'| '+[label[i],number(s.body),range(s.tls),range(s.tlsOverhead),range(s.packet),range(s.packetOverhead)].join(' | ')+' |');
   const certificates=componentHosts.map(host=>{
     const {before,after}=snapshot.certificates[host];

@@ -219,10 +219,12 @@ test('the December sample uses matched bodies, complete certificate messages and
   immutableSource:(commit,path)=>git(repo,['show',commit+':'+path])
  });
  const results=check(snapshot);
- assert.deepEqual(results.map(row=>row.body),[391,384,384,376]);
- assert.deepEqual(results.map(row=>row.tlsOverhead.median),[5247,5246,5240,5240]);
- assert.deepEqual(results.at(-1).tls,{median:5616,minimum:5615,maximum:5617});
- assert.deepEqual(results.at(-1).packetOverhead,{median:6932,minimum:6931,maximum:6933});
+ assert.deepEqual(results.map(row=>row.body),[391,384,384,376,376,376]);
+ assert.deepEqual(results.map(row=>row.tlsOverhead.median),[5247,5246,5240,5240,5240,5240]);
+ assert.deepEqual(results[3].tls,{median:5616,minimum:5615,maximum:5617});
+ assert.deepEqual(results[3].packetOverhead,{median:6932,minimum:6931,maximum:6933});
+ assert.deepEqual(results[4].packetOverhead,{median:6880,minimum:6879,maximum:6984});
+ assert.deepEqual(results[5].packetOverhead,{median:6932,minimum:6932,maximum:6933});
  const changed=structuredClone(snapshot);
  changed.phases[1].bodyBytes--;
  assert.throws(()=>check(changed),/measured page/);

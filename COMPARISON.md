@@ -23,7 +23,9 @@ Three fresh connections to the main site per row. Values are median (minimum–m
 | Baseline | 391 | 5,638 (5,638–5,638) | 5,247 (5,247–5,247) | 7,278 (7,278–7,382) | 6,887 (6,887–6,991) |
 | New page codes | 384 | 5,630 (5,630–5,630) | 5,246 (5,246–5,246) | 7,270 (7,270–7,322) | 6,886 (6,886–6,938) |
 | New certificate codes | 384 | 5,624 (5,623–5,625) | 5,240 (5,239–5,241) | 7,316 (7,315–7,317) | 6,932 (6,931–6,933) |
-| Final page encoding | 376 | 5,616 (5,615–5,617) | 5,240 (5,239–5,241) | 7,308 (7,307–7,309) | 6,932 (6,931–6,933) |
+| New page encoding | 376 | 5,616 (5,615–5,617) | 5,240 (5,239–5,241) | 7,308 (7,307–7,309) | 6,932 (6,931–6,933) |
+| Shorter HTML | 376 | 5,616 (5,615–5,616) | 5,240 (5,239–5,240) | 7,256 (7,255–7,360) | 6,880 (6,879–6,984) |
+| Static page delivery | 376 | 5,616 (5,616–5,617) | 5,240 (5,240–5,241) | 7,308 (7,308–7,309) | 6,932 (6,932–6,933) |
 
 HTTP/2 response headers and frame overhead added 105 B in each final run. Packet counts varied across connections. [Runs and probe details](measurements/cold-http2-20261201.json).
 

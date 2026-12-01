@@ -10,7 +10,7 @@ Certificates and connection setup cost more than the page itself. Precompressed 
 
 The archived chart subtracts the complete page body from TLS bytes through the first HTTP/2 response. Both nginx tests used the same certificate chain. [Chart method and samples](docs/delivery-overhead/).
 
-**Estimated delivery overhead was 6,932 B on December 1, 2026.** Across three cold connections (6,931–6,933 B), the estimate includes IPv4/TCP through close and DNS, with the 376 B Brotli body subtracted. Median TLS overhead through receipt of the page was 5,240 B. [Runs and certificate changes](COMPARISON.md#cold-http2-measurements-on-december-1-2026).
+**Estimated delivery overhead was 6,932 B on December 1, 2026.** Across three cold connections (6,932–6,933 B), the estimate includes IPv4/TCP through close and DNS, with the 376 B Brotli body subtracted. Median TLS overhead through receipt of the page was 5,240 B. [Runs and certificate changes](COMPARISON.md#cold-http2-measurements-on-december-1-2026).
 
 <details>
 <summary>Current page sizes and 1KB Club qualification</summary>
