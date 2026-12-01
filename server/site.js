@@ -1,5 +1,7 @@
 // nginx preloads this immutable representation map when loading configuration.
 function selectEncoding(value) {
+  if (value === 'gzip, deflate, br, zstd' || value === 'gzip, deflate, br' || value === 'br') return 'br';
+  if (!value) return 'identity';
   const weights = Object.create(null);
   const items = value.toLowerCase().split(',');
   for (let i = 0; i < items.length; i++) {
@@ -39,10 +41,12 @@ function serve(r) {
     r.headersOut.Allow = 'GET, HEAD';
     return empty(r,405);
   }
-  const redirects = {'/b':'https://github.com/tomkimberlin','/a':'https://github.com/tomkimberlin/1kb-website','/o':'https://1kb.club/','/c':'mailto:tomkimberlin@gmail.com','/m':'https://github.com/tomkimberlin/Intune-Device-Workbench','/i':'https://github.com/tomkimberlin/Save-Image-As','/w':'https://euthenics.com/','/e':'https://euthenics.com/','/g':'https://github.com/tomkimberlin','/x':'https://xmr.surf/','/s':'https://github.com/tomkimberlin/1kb-website','/p':'https://paste.kimberlin.net/','/k':'https://1kb.club/'};
-  if (Object.prototype.hasOwnProperty.call(redirects,r.uri)) return empty(r,301,redirects[r.uri]);
-  if (r.uri === '/index.html') return empty(r,301,'/'+(r.variables.is_args||'')+(r.variables.args||''));
-  if (r.uri !== '/') return empty(r,404);
+  if (r.uri !== '/') {
+    const redirects = {'/b':'https://github.com/tomkimberlin','/a':'https://github.com/tomkimberlin/1kb-website','/o':'https://1kb.club/','/c':'mailto:tomkimberlin@gmail.com','/m':'https://github.com/tomkimberlin/Intune-Device-Workbench','/i':'https://github.com/tomkimberlin/Save-Image-As','/w':'https://euthenics.com/','/e':'https://euthenics.com/','/g':'https://github.com/tomkimberlin','/x':'https://xmr.surf/','/s':'https://github.com/tomkimberlin/1kb-website','/p':'https://paste.kimberlin.net/','/k':'https://1kb.club/'};
+    if (Object.prototype.hasOwnProperty.call(redirects,r.uri)) return empty(r,301,redirects[r.uri]);
+    if (r.uri === '/index.html') return empty(r,301,'/'+(r.variables.is_args||'')+(r.variables.args||''));
+    return empty(r,404);
+  }
   r.headersOut.Vary = 'accept-encoding';
   const encoding = selectEncoding(r.headersIn['Accept-Encoding'] || '');
   if (!encoding) return empty(r,406);

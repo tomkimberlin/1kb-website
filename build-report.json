@@ -1,14 +1,14 @@
 {
   "html": 1040,
-  "brotli": 384,
-  "gzip": 538,
-  "deflate": 526,
+  "brotli": 376,
+  "gzip": 537,
+  "deflate": 525,
   "attempts": 5988,
   "brotliParams": null,
   "brotliSource": "compression/index.html.br",
   "budget": {
     "limit": 1024,
     "overheadAllowance": 128,
-    "brotliWithAllowance": 512
+    "brotliWithAllowance": 504
   }
 }
