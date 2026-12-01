@@ -1,0 +1,350 @@
+{
+  "scope": "Two isolated nginx containers on Alfred shared only a loopback network. CPU and application-response bytes were measured independently of the public deployment. Both containers used the same generated test certificate.",
+  "recordedAt": "2026-12-01T20:37:20Z",
+  "before": {
+    "commit": "58f9cbefbeaebf4786e8c225f316dd7c514cf0f3",
+    "image": "sha256:9076356c311a22cf274c1936f9b15ffd47ed707feff1174e3b136779ffedb7a2",
+    "nginx1_30_7BinarySha256": "c77417e7428887a4d62390e62ff8ac0795a93e4c022c001a2a2c2fc30aa8f769",
+    "configSha256": "b64de2d313610d2e4e0b7cc10eabb74885f2240e15daa136c39ae09d1d2b77e6"
+  },
+  "after": {
+    "commit": "47618db171722485f190b03ab5709c3ea746115b",
+    "image": "sha256:2f55378861c1f480a4e1b766ac95b39ba6c98a3a29d1a069ad7eae32d598218b",
+    "nginx1_30_7BinarySha256": "cd243a2bef472d6edf269c91250c7a6723615a206e4599bf3486856e6652f2fd",
+    "configSha256": "ee3a0f0cf2f0768ac5a7ad9eee203a8f9b11f2ef111f918f095fa53a6696275a"
+  },
+  "bodyBytes": {
+    "br": 376,
+    "gzip": 534,
+    "deflate": 522,
+    "identity": 1038
+  },
+  "bodySha256": {
+    "br": "cca6554b6727bb058abd89fc4e6e815f556d7864f2cc2d11978cd9c5b26ef77c",
+    "deflate": "db61ddd0f057e4aab22b9be620359e9fe2b317a0d457678ec28cdf0194297fa6",
+    "gzip": "99558a1599cad03e52b75fa90201ae2d96ed7353f82b4f5403c819a07d5a62db",
+    "identity": "54c2cfd40cf8b9844f1ffb75ae6114b4d1b25211f1ca4b3224105d75ee74b900"
+  },
+  "fixture": "Each origin loaded its own release tree and shipped public configuration. Staging supplied test certificates to the three private ACME listeners and moved only the baseline ports. Certificate validation stayed enabled.",
+  "cpuMethod": "Linux worker user and system ticks. Both workers were pinned to CPU 8 and measured in randomized pairs. A Python client on CPU 9 checked each body with eight pipelined HTTP/1.1 requests or eight concurrent HTTP/2 streams. Fresh TLS connections carried 256 requests. The client warmed each protocol and build with 1,024 requests before sampling.",
+  "cpuObservations": {
+    "ticksPerSecond": 100,
+    "rounds": 7,
+    "requestsPerSample": 16384,
+    "acceptEncoding": {
+      "browser": "gzip, deflate, br, zstd",
+      "weighted": "gzip;q=1, br;q=0.8, deflate;q=0"
+    },
+    "workerTicks": {
+      "h1-browser": {
+        "before": [28, 29, 30, 30, 30, 29, 28],
+        "after": [22, 22, 23, 22, 23, 22, 22]
+      },
+      "h1-weighted": {
+        "before": [45, 45, 47, 49, 47, 45, 44],
+        "after": [43, 44, 47, 46, 46, 45, 43]
+      },
+      "h2-browser": {
+        "before": [47, 48, 53, 59, 51, 50, 47],
+        "after": [31, 32, 34, 38, 34, 33, 30]
+      },
+      "h2-weighted": {
+        "before": [83, 90, 92, 93, 88, 87, 84],
+        "after": [81, 85, 87, 84, 81, 81, 79]
+      }
+    }
+  },
+  "http1Observations": {
+    "request": "Browser Accept-Encoding",
+    "sameForBothBuilds": {
+      "1.0 GET": {
+        "headers": 201,
+        "body": 376,
+        "tlsRecordPlaintextBytes": [577]
+      },
+      "1.0 HEAD": {
+        "headers": 201,
+        "body": 0,
+        "tlsRecordPlaintextBytes": [201]
+      },
+      "1.1 GET": {
+        "headers": 169,
+        "body": 376,
+        "tlsRecordPlaintextBytes": [545]
+      },
+      "1.1 HEAD": {
+        "headers": 169,
+        "body": 0,
+        "tlsRecordPlaintextBytes": [169]
+      }
+    },
+    "scope": "Each GET and HEAD was repeated on the same TLS connection. All 12 tested method/protocol/encoding combinations matched in HTTP bytes and response record sizes."
+  },
+  "http2Observations": {
+    "br": {
+      "cold": {
+        "before": {
+          "headersAndDataPayloadBytes": [63, 376],
+          "responseTlsRecords": 1
+        },
+        "after": {
+          "headersAndDataPayloadBytes": [63, 376],
+          "responseTlsRecords": 1
+        }
+      },
+      "sameSecond": {
+        "before": {
+          "headersAndDataPayloadBytes": [63, 376],
+          "responseTlsRecords": 1
+        },
+        "after": {
+          "headersAndDataPayloadBytes": [6, 376],
+          "responseTlsRecords": 1
+        }
+      },
+      "laterSecond": {
+        "before": {
+          "headersAndDataPayloadBytes": [63, 376],
+          "responseTlsRecords": 1
+        },
+        "after": {
+          "headersAndDataPayloadBytes": [29, 376],
+          "responseTlsRecords": 1
+        }
+      }
+    },
+    "gzip": {
+      "cold": {
+        "before": {
+          "headersAndDataPayloadBytes": [64, 534],
+          "responseTlsRecords": 1
+        },
+        "after": {
+          "headersAndDataPayloadBytes": [64, 534],
+          "responseTlsRecords": 1
+        }
+      },
+      "sameSecond": {
+        "before": {
+          "headersAndDataPayloadBytes": [64, 534],
+          "responseTlsRecords": 1
+        },
+        "after": {
+          "headersAndDataPayloadBytes": [6, 534],
+          "responseTlsRecords": 1
+        }
+      },
+      "laterSecond": {
+        "before": {
+          "headersAndDataPayloadBytes": [64, 534],
+          "responseTlsRecords": 1
+        },
+        "after": {
+          "headersAndDataPayloadBytes": [29, 534],
+          "responseTlsRecords": 1
+        }
+      }
+    },
+    "deflate": {
+      "cold": {
+        "before": {
+          "headersAndDataPayloadBytes": [66, 522],
+          "responseTlsRecords": 1
+        },
+        "after": {
+          "headersAndDataPayloadBytes": [66, 522],
+          "responseTlsRecords": 1
+        }
+      },
+      "sameSecond": {
+        "before": {
+          "headersAndDataPayloadBytes": [66, 522],
+          "responseTlsRecords": 1
+        },
+        "after": {
+          "headersAndDataPayloadBytes": [6, 522],
+          "responseTlsRecords": 1
+        }
+      },
+      "laterSecond": {
+        "before": {
+          "headersAndDataPayloadBytes": [66, 522],
+          "responseTlsRecords": 1
+        },
+        "after": {
+          "headersAndDataPayloadBytes": [29, 522],
+          "responseTlsRecords": 1
+        }
+      }
+    },
+    "identity": {
+      "cold": {
+        "before": {
+          "headersAndDataPayloadBytes": [59, 1038],
+          "responseTlsRecords": 2
+        },
+        "after": {
+          "headersAndDataPayloadBytes": [59, 1038],
+          "responseTlsRecords": 2
+        }
+      },
+      "sameSecond": {
+        "before": {
+          "headersAndDataPayloadBytes": [59, 1038],
+          "responseTlsRecords": 1
+        },
+        "after": {
+          "headersAndDataPayloadBytes": [5, 1038],
+          "responseTlsRecords": 1
+        }
+      },
+      "laterSecond": {
+        "before": {
+          "headersAndDataPayloadBytes": [59, 1038],
+          "responseTlsRecords": 1
+        },
+        "after": {
+          "headersAndDataPayloadBytes": [28, 1038],
+          "responseTlsRecords": 1
+        }
+      }
+    }
+  },
+  "http2Sequence": "A fresh connection requested one encoding, repeated it in the same second, and continued until its Date changed. TLS record counts cover records containing any part of that stream’s HEADERS or DATA. The frame totals in reduced include each nine-byte frame header.",
+  "http2CrossHandlerHeaders": {
+    "sequence": "For each of br, gzip, identity and deflate, alternate direct GET, weighted GET, direct HEAD, weighted HEAD, then direct GET on one connection. Each accepted weighted list chooses the same coding as its direct request.",
+    "hpackPayloadBytesByPeerTableSize": {
+      "0": {
+        "before": [64, 63, 63, 63, 63, 64, 64, 64, 64, 64, 59, 59, 59, 59, 59, 66, 66, 66, 66, 66],
+        "after": [64, 63, 63, 63, 63, 64, 64, 64, 64, 64, 59, 59, 59, 59, 59, 66, 66, 66, 66, 66]
+      },
+      "64": {
+        "before": [64, 63, 63, 63, 63, 64, 64, 64, 64, 64, 59, 59, 59, 59, 59, 66, 66, 66, 66, 66],
+        "after": [64, 63, 63, 63, 63, 64, 64, 64, 64, 64, 59, 59, 59, 59, 59, 66, 66, 66, 66, 66]
+      },
+      "256": {
+        "before": [64, 63, 63, 63, 63, 64, 64, 64, 64, 64, 59, 59, 59, 59, 59, 66, 66, 66, 66, 66],
+        "after": [64, 63, 63, 63, 63, 64, 64, 64, 64, 64, 59, 59, 59, 59, 59, 66, 66, 66, 66, 66]
+      },
+      "4096": {
+        "before": [63, 63, 63, 63, 63, 64, 64, 64, 64, 64, 59, 59, 59, 59, 59, 66, 66, 66, 66, 66],
+        "after": [63, 6, 6, 6, 6, 64, 6, 6, 6, 6, 59, 5, 5, 5, 5, 66, 6, 6, 6, 6]
+      }
+    }
+  },
+  "http3Observations": {
+    "before": {
+      "cold": {
+        "sessionResumed": false,
+        "headerAndDataFramePayloadBytes": [43, 376, 43, 376],
+        "receivedUdpDatagramPayloadBytes": [1200, 379, 457, 457, 32]
+      },
+      "resumption_attempt": {
+        "sessionResumed": true,
+        "headerAndDataFramePayloadBytes": [43, 376, 43, 376],
+        "receivedUdpDatagramPayloadBytes": [1200, 379, 457, 457, 32]
+      }
+    },
+    "after": {
+      "cold": {
+        "sessionResumed": false,
+        "headerAndDataFramePayloadBytes": [43, 376, 43, 376],
+        "receivedUdpDatagramPayloadBytes": [1200, 379, 457, 457, 32]
+      },
+      "resumption_attempt": {
+        "sessionResumed": true,
+        "headerAndDataFramePayloadBytes": [43, 376, 43, 376],
+        "receivedUdpDatagramPayloadBytes": [1200, 379, 457, 457, 32]
+      }
+    }
+  },
+  "verification": {
+    "http1And2Checks": 120,
+    "aliasChecks": 12,
+    "http3ChecksPerBuild": 36,
+    "crossProtocolCases": {
+      "matched": 468,
+      "protocols": [
+        "--http1.0",
+        "--http1.1",
+        "--http2",
+        "--http3-only"
+      ]
+    },
+    "pinning": {
+      "configuredRoot": "/srv/releases/a/",
+      "mutableSymlink": "/srv/current -> releases/b",
+      "confirmedRequests": 68,
+      "mutableReleaseIdentitySha256": "e166973fd4f541fda38e1a41b64d60aeb21c353157634754c17a2a7da50417ec"
+    },
+    "releaseSwitches": [
+      {
+        "from": "a",
+        "to": "b",
+        "readinessMarker": "/srv/releases/b/",
+        "originalConnectionsReturnedOriginalRelease": 5,
+        "newConnectionsReturnedNewRelease": 5
+      },
+      {
+        "from": "b",
+        "to": "a",
+        "readinessMarker": "/srv/releases/a/",
+        "originalConnectionsReturnedOriginalRelease": 5,
+        "newConnectionsReturnedNewRelease": 5
+      }
+    ],
+    "mixedHttp2ResponsesPerBuild": 80
+  },
+  "reduce": "python3 tools/check-combined-delivery.py measurements/combined-delivery-20261201-local.json",
+  "reduced": {
+    "cpuRequests": 917504,
+    "workerCpu": {
+      "h1-browser": {
+        "beforeMedianWorkerUs": 17.7,
+        "afterMedianWorkerUs": 13.428,
+        "medianPairedPercentSaved": 23.33,
+        "pairedPercentSavedRange": [21.43, 26.67]
+      },
+      "h1-weighted": {
+        "beforeMedianWorkerUs": 27.466,
+        "afterMedianWorkerUs": 27.466,
+        "medianPairedPercentSaved": 2.22,
+        "pairedPercentSavedRange": [0.0, 6.12]
+      },
+      "h2-browser": {
+        "beforeMedianWorkerUs": 30.518,
+        "afterMedianWorkerUs": 20.142,
+        "medianPairedPercentSaved": 34.04,
+        "pairedPercentSavedRange": [33.33, 36.17]
+      },
+      "h2-weighted": {
+        "beforeMedianWorkerUs": 53.711,
+        "afterMedianWorkerUs": 49.438,
+        "medianPairedPercentSaved": 5.95,
+        "pairedPercentSavedRange": [2.41, 9.68]
+      }
+    },
+    "http2ResponseFrameBytesBeforeAfter": {
+      "br": {
+        "cold": [457, 457],
+        "sameSecond": [457, 400],
+        "laterSecond": [457, 423]
+      },
+      "gzip": {
+        "cold": [616, 616],
+        "sameSecond": [616, 558],
+        "laterSecond": [616, 581]
+      },
+      "deflate": {
+        "cold": [606, 606],
+        "sameSecond": [606, 546],
+        "laterSecond": [606, 569]
+      },
+      "identity": {
+        "cold": [1115, 1115],
+        "sameSecond": [1115, 1061],
+        "laterSecond": [1115, 1084]
+      }
+    }
+  }
+}
