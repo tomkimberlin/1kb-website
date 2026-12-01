@@ -74,7 +74,7 @@ At configuration load, the static certificate cache also tries Zstandard level 1
 
 Standalone `python3 tools/optimize-certificates.py --build-encoder ENCODER.so` needs Python 3.12+ and a C compiler. Reusing `--encoder ENCODER.so` requires its generated `ENCODER.so.json`; `--archive` supplies pinned sources offline.
 
-DNS updates confirm IPv4 changes with a second lookup. Store the Cloudflare token at `secrets/cloudflare-dns-token`, root-owned mode 600 inside a mode-700 directory, outside the container. It needs Zone / DNS / Edit access and must work after an IP change. `--verify-write` submits the current address to check access.
+The five-minute DNS check reads all three records on one provider connection when their addresses match. [Measured polls](../measurements/dns-poll-20261201.json). DNS updates confirm IPv4 changes with a second lookup. Store the Cloudflare token at `secrets/cloudflare-dns-token`, root-owned mode 600 inside a mode-700 directory, outside the container. It needs Zone / DNS / Edit access and must work after an IP change. `--verify-write` submits the current address to check access.
 
 The recorded five-minute Unraid schedules are `/boot/config/plugins/user.scripts/onekb-certificates.cron` and `onekb-dns.cron`; install them separately. Lock contention skips overlapping runs; other lock failures report an error and exit unsuccessfully.
 

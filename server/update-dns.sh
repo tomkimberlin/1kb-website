@@ -26,22 +26,46 @@ cf_dns_token=$(cat "$credential")
 [[ -n $cf_dns_token && $cf_dns_token != *[[:space:][:cntrl:]]* && $cf_dns_token != *\"* && $cf_dns_token != *\\* ]] || fail 'DNS token format is invalid.'
 
 fetch() { curl -q --silent --fail --ipv4 --proto '=https' --noproxy '*' --connect-timeout 10 --max-time 20 "$@"; }
+authenticated_fetch() {
+  # The token enters curl through stdin, never command arguments or environment.
+  printf 'header = "Authorization: Bearer %s"\n' "$cf_dns_token" | fetch --config - "$@"
+}
 api() {
   local method=$1 zone=$2 record=$3
   shift 3
-  # The token enters curl through stdin, never command arguments or environment.
-  printf 'header = "Authorization: Bearer %s"\n' "$cf_dns_token" |
-    fetch --config - --request "$method" "https://api.cloudflare.com/client/v4/zones/$zone/dns_records/$record" "$@"
+  authenticated_fetch --request "$method" "https://api.cloudflare.com/client/v4/zones/$zone/dns_records/$record" "$@"
 }
 public_ip=$(fetch https://api.ipify.org) || fail 'WAN IP lookup failed; DNS was not changed.'
 [[ $public_ip =~ ^([0-9]{1,3}\.){3}[0-9]{1,3}$ ]] || fail 'WAN IP lookup did not return IPv4.'
 IFS=. read -r a b c d <<< "$public_ip"
 for octet in "$a" "$b" "$c" "$d"; do ((10#$octet <= 255)) || fail 'WAN IP is invalid.'; done
+records=(
+  5fc77ce7dd5be6ea0c69633b41363cda:2739a3e7e72f98bbcde00b097639f62f:tomkimberlin.com
+  5fc77ce7dd5be6ea0c69633b41363cda:adeb7ba4660e7e9aac978ab869ba4eb6:www.tomkimberlin.com
+  09ff5bfaf2b70fbbe8e69448041d471e:8a65b98431f75a16f5af8027e26d032a:tom.kimberlin.net
+)
+# Most polls find all three records current. curl can read them on one TLS
+# connection. Any difference goes through the individual, freshly read checks.
+if [[ $verify_write == false ]]; then
+  urls=()
+  for entry in "${records[@]}"; do
+    pair=${entry%:*}
+    urls+=("https://api.cloudflare.com/client/v4/zones/${pair%:*}/dns_records/${pair#*:}")
+  done
+  if responses=$(authenticated_fetch --fail-early --write-out '\n' "${urls[@]}") &&
+      jq -se --arg ip "$public_ip" --args '
+        ($ARGS.positional | map(split(":"))) as $wanted |
+        length == ($wanted | length) and
+        all(to_entries[]; .key as $i | .value |
+          .success == true and .result.id == $wanted[$i][1] and
+          .result.name == $wanted[$i][2] and .result.type == "A" and
+          .result.proxied == false and .result.content == $ip)
+      ' "${records[@]}" >/dev/null <<< "$responses"; then
+    exit 0
+  fi
+fi
 confirmed=false
-for entry in \
-  5fc77ce7dd5be6ea0c69633b41363cda:2739a3e7e72f98bbcde00b097639f62f:tomkimberlin.com \
-  5fc77ce7dd5be6ea0c69633b41363cda:adeb7ba4660e7e9aac978ab869ba4eb6:www.tomkimberlin.com \
-  09ff5bfaf2b70fbbe8e69448041d471e:8a65b98431f75a16f5af8027e26d032a:tom.kimberlin.net; do
+for entry in "${records[@]}"; do
   zone=${entry%%:*}; pair=${entry#*:}
   record=${pair%%:*}; name=${pair#*:}
   result=$(api GET "$zone" "$record") || fail "DNS read failed for $name."

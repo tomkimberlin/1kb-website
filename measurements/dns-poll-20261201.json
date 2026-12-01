@@ -1,0 +1,187 @@
+{
+  "scope": "Scheduled DNS maintenance on the origin. Two read-only polls per version reported TLS setup and connection reuse from curl. All responses used normal certificate validation. The WAN-address lookup used one additional TLS connection per poll.",
+  "date": "2026-12-01",
+  "beforeCommit": "a2e9394d63568b3ebc83ba9c068fa14b04209e5e",
+  "helperSha256": "25086e56e811bde446aa40af944891866ec8106a4e656571cb371471863a017a",
+  "sample": {
+    "before": [
+      {
+        "providerConnections": [
+          1,
+          1,
+          1
+        ],
+        "providerTlsSetupSeconds": [
+          0.026659,
+          0.025082,
+          0.023451
+        ],
+        "providerProtocol": [
+          "2",
+          "2",
+          "2"
+        ],
+        "totalConnections": 4
+      },
+      {
+        "providerConnections": [
+          1,
+          1,
+          1
+        ],
+        "providerTlsSetupSeconds": [
+          0.024775,
+          0.026842,
+          0.023722
+        ],
+        "providerProtocol": [
+          "2",
+          "2",
+          "2"
+        ],
+        "totalConnections": 4
+      }
+    ],
+    "after": [
+      {
+        "providerConnections": [
+          1,
+          0,
+          0
+        ],
+        "providerTlsSetupSeconds": [
+          0.033761,
+          0.0,
+          0.0
+        ],
+        "providerProtocol": [
+          "2",
+          "2",
+          "2"
+        ],
+        "totalConnections": 2
+      },
+      {
+        "providerConnections": [
+          1,
+          0,
+          0
+        ],
+        "providerTlsSetupSeconds": [
+          0.025057,
+          0.0,
+          0.0
+        ],
+        "providerProtocol": [
+          "2",
+          "2",
+          "2"
+        ],
+        "totalConnections": 2
+      }
+    ]
+  },
+  "scheduleMinutes": 5,
+  "fixture": "A local HTTPS origin compared response validation, final record values, update order, lock handling and known failures. On a changed record the fast check falls back to fresh single-record reads. The forced write check keeps its existing sequence.",
+  "fixtureCases": [
+    {
+      "case": "stable",
+      "exit": 0,
+      "writes": 0,
+      "providerReads": [
+        3,
+        3
+      ]
+    },
+    {
+      "case": "one",
+      "exit": 0,
+      "writes": 1,
+      "providerReads": [
+        3,
+        6
+      ]
+    },
+    {
+      "case": "all",
+      "exit": 0,
+      "writes": 3,
+      "providerReads": [
+        3,
+        6
+      ]
+    },
+    {
+      "case": "verify-write",
+      "exit": 0,
+      "writes": 3,
+      "providerReads": [
+        3,
+        3
+      ]
+    },
+    {
+      "case": "disagree",
+      "exit": 1,
+      "writes": 0,
+      "providerReads": [
+        2,
+        5
+      ]
+    },
+    {
+      "case": "read-500",
+      "exit": 1,
+      "writes": 0,
+      "providerReads": [
+        2,
+        4
+      ]
+    },
+    {
+      "case": "failed-write",
+      "exit": 1,
+      "writes": 1,
+      "providerReads": [
+        2,
+        5
+      ]
+    },
+    {
+      "case": "bad-id",
+      "exit": 1,
+      "writes": 0,
+      "providerReads": [
+        2,
+        5
+      ]
+    },
+    {
+      "case": "proxied",
+      "exit": 1,
+      "writes": 0,
+      "providerReads": [
+        2,
+        5
+      ]
+    },
+    {
+      "case": "swapped",
+      "exit": 1,
+      "writes": 0,
+      "providerReads": [
+        1,
+        4
+      ]
+    },
+    {
+      "case": "non-json",
+      "exit": 1,
+      "writes": 0,
+      "providerReads": [
+        2,
+        5
+      ]
+    }
+  ]
+}
