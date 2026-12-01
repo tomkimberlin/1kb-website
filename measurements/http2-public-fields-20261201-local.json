@@ -1,0 +1,713 @@
+{
+  "date": "2026-12-01",
+  "scope": "Trusted loopback HTTP/2 on the November production image and the same image with the public-field patch. Each recorded size counts one HPACK field block, excluding the frame header, body, TLS and connection setup.",
+  "baselineImage": "sha256:9076356c311a22cf274c1936f9b15ffd47ed707feff1174e3b136779ffedb7a2",
+  "patchedNginxSha256": "61c568642f7d2120b40ac1f2dba9cd22f36c56371e2e9c76ffa401930f47f457",
+  "patchSha256": "5b7e924a1115c266c35f56e044af22460a258ae11587477084cb1093772203f1",
+  "sourceHtmlBytes": 1040,
+  "sameConnection": {
+    "control": [
+      {
+        "sequence": 0,
+        "encoding": "br",
+        "path": "/",
+        "method": "GET",
+        "headerBlockBytes": 63,
+        "bodyBytes": 376,
+        "sha256": "7c80f7c0705bfc8b371ede266b390775f6fb12ca8dce73ae70bd7bc5b0b8cca2",
+        "date": "Tue, 01 Dec 2026 20:18:41 GMT"
+      },
+      {
+        "sequence": 1,
+        "encoding": "br",
+        "path": "/",
+        "method": "GET",
+        "headerBlockBytes": 63,
+        "bodyBytes": 376,
+        "sha256": "7c80f7c0705bfc8b371ede266b390775f6fb12ca8dce73ae70bd7bc5b0b8cca2",
+        "date": "Tue, 01 Dec 2026 20:18:41 GMT"
+      },
+      {
+        "sequence": 3,
+        "encoding": "br",
+        "path": "/",
+        "method": "GET",
+        "headerBlockBytes": 63,
+        "bodyBytes": 376,
+        "sha256": "7c80f7c0705bfc8b371ede266b390775f6fb12ca8dce73ae70bd7bc5b0b8cca2",
+        "date": "Tue, 01 Dec 2026 20:18:42 GMT"
+      },
+      {
+        "sequence": 4,
+        "encoding": "br",
+        "path": "/",
+        "method": "GET",
+        "headerBlockBytes": 63,
+        "bodyBytes": 376,
+        "sha256": "7c80f7c0705bfc8b371ede266b390775f6fb12ca8dce73ae70bd7bc5b0b8cca2",
+        "date": "Tue, 01 Dec 2026 20:18:42 GMT"
+      },
+      {
+        "sequence": 5,
+        "encoding": "br",
+        "path": "/b",
+        "method": "GET",
+        "headerBlockBytes": 52,
+        "bodyBytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "date": "Tue, 01 Dec 2026 20:18:42 GMT"
+      },
+      {
+        "sequence": 6,
+        "encoding": "br",
+        "path": "/",
+        "method": "GET",
+        "headerBlockBytes": 63,
+        "bodyBytes": 376,
+        "sha256": "7c80f7c0705bfc8b371ede266b390775f6fb12ca8dce73ae70bd7bc5b0b8cca2",
+        "date": "Tue, 01 Dec 2026 20:18:42 GMT"
+      },
+      {
+        "sequence": 7,
+        "encoding": "br",
+        "path": "/",
+        "method": "GET",
+        "headerBlockBytes": 63,
+        "bodyBytes": 376,
+        "sha256": "7c80f7c0705bfc8b371ede266b390775f6fb12ca8dce73ae70bd7bc5b0b8cca2",
+        "date": "Tue, 01 Dec 2026 20:18:42 GMT"
+      },
+      {
+        "sequence": 8,
+        "encoding": "br",
+        "path": "/",
+        "method": "HEAD",
+        "headerBlockBytes": 63,
+        "bodyBytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "date": "Tue, 01 Dec 2026 20:18:42 GMT"
+      },
+      {
+        "sequence": 9,
+        "encoding": "identity",
+        "path": "/",
+        "method": "GET",
+        "headerBlockBytes": 59,
+        "bodyBytes": 1040,
+        "sha256": "86b1f6f2777fbfe9e98fcbe43456e85c87829ed03c10d8bd911271fd463a277c",
+        "date": "Tue, 01 Dec 2026 20:18:42 GMT"
+      },
+      {
+        "sequence": 10,
+        "encoding": "gzip",
+        "path": "/",
+        "method": "GET",
+        "headerBlockBytes": 64,
+        "bodyBytes": 537,
+        "sha256": "95a054277dde3d11642ef48d82dcaf7f5da8afbc69cffa8847ee64c0711b88a5",
+        "date": "Tue, 01 Dec 2026 20:18:42 GMT"
+      },
+      {
+        "sequence": 11,
+        "encoding": "gzip",
+        "path": "/",
+        "method": "GET",
+        "headerBlockBytes": 64,
+        "bodyBytes": 537,
+        "sha256": "95a054277dde3d11642ef48d82dcaf7f5da8afbc69cffa8847ee64c0711b88a5",
+        "date": "Tue, 01 Dec 2026 20:18:42 GMT"
+      },
+      {
+        "sequence": 12,
+        "encoding": "deflate",
+        "path": "/",
+        "method": "GET",
+        "headerBlockBytes": 66,
+        "bodyBytes": 525,
+        "sha256": "2c9a924cc18a0d64464b2f72653ddf12e1a981d09c2378a05710c5b85b48df32",
+        "date": "Tue, 01 Dec 2026 20:18:42 GMT"
+      },
+      {
+        "sequence": 13,
+        "encoding": "br",
+        "path": "/missing",
+        "method": "GET",
+        "headerBlockBytes": 25,
+        "bodyBytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "date": "Tue, 01 Dec 2026 20:18:42 GMT"
+      },
+      {
+        "sequence": 14,
+        "encoding": "br",
+        "path": "/",
+        "method": "GET",
+        "headerBlockBytes": 63,
+        "bodyBytes": 376,
+        "sha256": "7c80f7c0705bfc8b371ede266b390775f6fb12ca8dce73ae70bd7bc5b0b8cca2",
+        "date": "Tue, 01 Dec 2026 20:18:42 GMT"
+      },
+      {
+        "sequence": 15,
+        "encoding": "br",
+        "path": "/",
+        "method": "GET",
+        "headerBlockBytes": 63,
+        "bodyBytes": 376,
+        "sha256": "7c80f7c0705bfc8b371ede266b390775f6fb12ca8dce73ae70bd7bc5b0b8cca2",
+        "date": "Tue, 01 Dec 2026 20:18:42 GMT"
+      },
+      {
+        "sequence": 17,
+        "encoding": "br",
+        "path": "/",
+        "method": "GET",
+        "headerBlockBytes": 64,
+        "bodyBytes": 376,
+        "sha256": "7c80f7c0705bfc8b371ede266b390775f6fb12ca8dce73ae70bd7bc5b0b8cca2",
+        "date": "Tue, 01 Dec 2026 20:18:42 GMT"
+      },
+      {
+        "sequence": 18,
+        "encoding": "br",
+        "path": "/",
+        "method": "GET",
+        "headerBlockBytes": 63,
+        "bodyBytes": 376,
+        "sha256": "7c80f7c0705bfc8b371ede266b390775f6fb12ca8dce73ae70bd7bc5b0b8cca2",
+        "date": "Tue, 01 Dec 2026 20:18:42 GMT"
+      },
+      {
+        "sequence": 20,
+        "encoding": "br",
+        "path": "/",
+        "method": "GET",
+        "headerBlockBytes": 63,
+        "bodyBytes": 376,
+        "sha256": "7c80f7c0705bfc8b371ede266b390775f6fb12ca8dce73ae70bd7bc5b0b8cca2",
+        "date": "Tue, 01 Dec 2026 20:18:42 GMT"
+      },
+      {
+        "sequence": 21,
+        "encoding": "br",
+        "path": "/",
+        "method": "GET",
+        "headerBlockBytes": 63,
+        "bodyBytes": 376,
+        "sha256": "7c80f7c0705bfc8b371ede266b390775f6fb12ca8dce73ae70bd7bc5b0b8cca2",
+        "date": "Tue, 01 Dec 2026 20:18:42 GMT"
+      }
+    ],
+    "candidate": [
+      {
+        "sequence": 0,
+        "encoding": "br",
+        "path": "/",
+        "method": "GET",
+        "headerBlockBytes": 63,
+        "bodyBytes": 376,
+        "sha256": "7c80f7c0705bfc8b371ede266b390775f6fb12ca8dce73ae70bd7bc5b0b8cca2",
+        "date": "Tue, 01 Dec 2026 20:19:51 GMT"
+      },
+      {
+        "sequence": 1,
+        "encoding": "br",
+        "path": "/",
+        "method": "GET",
+        "headerBlockBytes": 6,
+        "bodyBytes": 376,
+        "sha256": "7c80f7c0705bfc8b371ede266b390775f6fb12ca8dce73ae70bd7bc5b0b8cca2",
+        "date": "Tue, 01 Dec 2026 20:19:51 GMT"
+      },
+      {
+        "sequence": 3,
+        "encoding": "br",
+        "path": "/",
+        "method": "GET",
+        "headerBlockBytes": 29,
+        "bodyBytes": 376,
+        "sha256": "7c80f7c0705bfc8b371ede266b390775f6fb12ca8dce73ae70bd7bc5b0b8cca2",
+        "date": "Tue, 01 Dec 2026 20:19:52 GMT"
+      },
+      {
+        "sequence": 4,
+        "encoding": "br",
+        "path": "/",
+        "method": "GET",
+        "headerBlockBytes": 6,
+        "bodyBytes": 376,
+        "sha256": "7c80f7c0705bfc8b371ede266b390775f6fb12ca8dce73ae70bd7bc5b0b8cca2",
+        "date": "Tue, 01 Dec 2026 20:19:52 GMT"
+      },
+      {
+        "sequence": 5,
+        "encoding": "br",
+        "path": "/b",
+        "method": "GET",
+        "headerBlockBytes": 52,
+        "bodyBytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "date": "Tue, 01 Dec 2026 20:19:52 GMT"
+      },
+      {
+        "sequence": 6,
+        "encoding": "br",
+        "path": "/",
+        "method": "GET",
+        "headerBlockBytes": 63,
+        "bodyBytes": 376,
+        "sha256": "7c80f7c0705bfc8b371ede266b390775f6fb12ca8dce73ae70bd7bc5b0b8cca2",
+        "date": "Tue, 01 Dec 2026 20:19:52 GMT"
+      },
+      {
+        "sequence": 7,
+        "encoding": "br",
+        "path": "/",
+        "method": "GET",
+        "headerBlockBytes": 6,
+        "bodyBytes": 376,
+        "sha256": "7c80f7c0705bfc8b371ede266b390775f6fb12ca8dce73ae70bd7bc5b0b8cca2",
+        "date": "Tue, 01 Dec 2026 20:19:52 GMT"
+      },
+      {
+        "sequence": 8,
+        "encoding": "br",
+        "path": "/",
+        "method": "HEAD",
+        "headerBlockBytes": 6,
+        "bodyBytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "date": "Tue, 01 Dec 2026 20:19:52 GMT"
+      },
+      {
+        "sequence": 9,
+        "encoding": "identity",
+        "path": "/",
+        "method": "GET",
+        "headerBlockBytes": 59,
+        "bodyBytes": 1040,
+        "sha256": "86b1f6f2777fbfe9e98fcbe43456e85c87829ed03c10d8bd911271fd463a277c",
+        "date": "Tue, 01 Dec 2026 20:19:52 GMT"
+      },
+      {
+        "sequence": 10,
+        "encoding": "gzip",
+        "path": "/",
+        "method": "GET",
+        "headerBlockBytes": 64,
+        "bodyBytes": 537,
+        "sha256": "95a054277dde3d11642ef48d82dcaf7f5da8afbc69cffa8847ee64c0711b88a5",
+        "date": "Tue, 01 Dec 2026 20:19:52 GMT"
+      },
+      {
+        "sequence": 11,
+        "encoding": "gzip",
+        "path": "/",
+        "method": "GET",
+        "headerBlockBytes": 6,
+        "bodyBytes": 537,
+        "sha256": "95a054277dde3d11642ef48d82dcaf7f5da8afbc69cffa8847ee64c0711b88a5",
+        "date": "Tue, 01 Dec 2026 20:19:52 GMT"
+      },
+      {
+        "sequence": 12,
+        "encoding": "deflate",
+        "path": "/",
+        "method": "GET",
+        "headerBlockBytes": 66,
+        "bodyBytes": 525,
+        "sha256": "2c9a924cc18a0d64464b2f72653ddf12e1a981d09c2378a05710c5b85b48df32",
+        "date": "Tue, 01 Dec 2026 20:19:52 GMT"
+      },
+      {
+        "sequence": 13,
+        "encoding": "br",
+        "path": "/missing",
+        "method": "GET",
+        "headerBlockBytes": 25,
+        "bodyBytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "date": "Tue, 01 Dec 2026 20:19:52 GMT"
+      },
+      {
+        "sequence": 14,
+        "encoding": "br",
+        "path": "/",
+        "method": "GET",
+        "headerBlockBytes": 63,
+        "bodyBytes": 376,
+        "sha256": "7c80f7c0705bfc8b371ede266b390775f6fb12ca8dce73ae70bd7bc5b0b8cca2",
+        "date": "Tue, 01 Dec 2026 20:19:52 GMT"
+      },
+      {
+        "sequence": 15,
+        "encoding": "br",
+        "path": "/",
+        "method": "GET",
+        "headerBlockBytes": 6,
+        "bodyBytes": 376,
+        "sha256": "7c80f7c0705bfc8b371ede266b390775f6fb12ca8dce73ae70bd7bc5b0b8cca2",
+        "date": "Tue, 01 Dec 2026 20:19:52 GMT"
+      },
+      {
+        "sequence": 17,
+        "encoding": "br",
+        "path": "/",
+        "method": "GET",
+        "headerBlockBytes": 64,
+        "bodyBytes": 376,
+        "sha256": "7c80f7c0705bfc8b371ede266b390775f6fb12ca8dce73ae70bd7bc5b0b8cca2",
+        "date": "Tue, 01 Dec 2026 20:19:52 GMT"
+      },
+      {
+        "sequence": 18,
+        "encoding": "br",
+        "path": "/",
+        "method": "GET",
+        "headerBlockBytes": 63,
+        "bodyBytes": 376,
+        "sha256": "7c80f7c0705bfc8b371ede266b390775f6fb12ca8dce73ae70bd7bc5b0b8cca2",
+        "date": "Tue, 01 Dec 2026 20:19:52 GMT"
+      },
+      {
+        "sequence": 20,
+        "encoding": "br",
+        "path": "/",
+        "method": "GET",
+        "headerBlockBytes": 63,
+        "bodyBytes": 376,
+        "sha256": "7c80f7c0705bfc8b371ede266b390775f6fb12ca8dce73ae70bd7bc5b0b8cca2",
+        "date": "Tue, 01 Dec 2026 20:19:52 GMT"
+      },
+      {
+        "sequence": 21,
+        "encoding": "br",
+        "path": "/",
+        "method": "GET",
+        "headerBlockBytes": 63,
+        "bodyBytes": 376,
+        "sha256": "7c80f7c0705bfc8b371ede266b390775f6fb12ca8dce73ae70bd7bc5b0b8cca2",
+        "date": "Tue, 01 Dec 2026 20:19:52 GMT"
+      }
+    ]
+  },
+  "verification": {
+    "decodedResponsesWithMultipleStreams": 636,
+    "freshDateGroups": [
+      [
+        63,
+        6,
+        6
+      ],
+      [
+        29,
+        6,
+        6
+      ],
+      [
+        29,
+        6,
+        6
+      ],
+      [
+        29,
+        6,
+        6
+      ],
+      [
+        29,
+        6,
+        6
+      ],
+      [
+        29,
+        6,
+        6
+      ],
+      [
+        29,
+        6,
+        6
+      ],
+      [
+        29,
+        6,
+        6
+      ],
+      [
+        29,
+        6,
+        6
+      ],
+      [
+        29,
+        6,
+        6
+      ],
+      [
+        29,
+        6,
+        6
+      ],
+      [
+        29,
+        6,
+        6
+      ],
+      [
+        29,
+        6,
+        6
+      ],
+      [
+        29,
+        6,
+        6
+      ],
+      [
+        29,
+        6,
+        6
+      ],
+      [
+        29,
+        6,
+        6
+      ],
+      [
+        29,
+        6,
+        6
+      ],
+      [
+        29,
+        6,
+        6
+      ],
+      [
+        29,
+        6,
+        6
+      ],
+      [
+        29,
+        6,
+        6
+      ],
+      [
+        29,
+        6,
+        6
+      ],
+      [
+        29,
+        6,
+        6
+      ],
+      [
+        29,
+        6,
+        6
+      ],
+      [
+        29,
+        6,
+        6
+      ],
+      [
+        29,
+        6,
+        6
+      ],
+      [
+        29,
+        6,
+        6
+      ],
+      [
+        29,
+        6,
+        6
+      ],
+      [
+        29,
+        6,
+        6
+      ],
+      [
+        29,
+        6,
+        6
+      ],
+      [
+        29,
+        6,
+        6
+      ],
+      [
+        29,
+        6,
+        6
+      ],
+      [
+        29,
+        6,
+        6
+      ],
+      [
+        29,
+        6,
+        6
+      ],
+      [
+        29,
+        6,
+        6
+      ],
+      [
+        29,
+        6,
+        6
+      ],
+      [
+        29,
+        6,
+        6
+      ],
+      [
+        29,
+        6,
+        6
+      ],
+      [
+        29,
+        6,
+        6
+      ],
+      [
+        29,
+        6,
+        6
+      ],
+      [
+        29,
+        6,
+        6
+      ],
+      [
+        29,
+        6,
+        6
+      ],
+      [
+        29,
+        6,
+        6
+      ],
+      [
+        29,
+        6,
+        6
+      ],
+      [
+        29,
+        6,
+        6
+      ],
+      [
+        29,
+        6,
+        6
+      ],
+      [
+        29,
+        6,
+        6
+      ],
+      [
+        29,
+        6,
+        6
+      ],
+      [
+        29,
+        6,
+        6
+      ],
+      [
+        29,
+        6,
+        6
+      ],
+      [
+        29,
+        6,
+        6
+      ],
+      [
+        29,
+        6,
+        6
+      ],
+      [
+        29,
+        6,
+        6
+      ],
+      [
+        29,
+        6,
+        6
+      ],
+      [
+        29,
+        6,
+        6
+      ],
+      [
+        29,
+        6,
+        6
+      ],
+      [
+        29,
+        6,
+        6
+      ],
+      [
+        29,
+        6,
+        6
+      ],
+      [
+        63,
+        6,
+        6
+      ],
+      [
+        29,
+        6,
+        6
+      ],
+      [
+        29,
+        6,
+        6
+      ],
+      [
+        29,
+        6,
+        6
+      ]
+    ],
+    "headerFixtureChecks": 28,
+    "tableCapacitiesTested": [
+      0,
+      128,
+      4096,
+      16384
+    ],
+    "method": "Compare final response bytes and headers on reused connections, including redirects, HEAD, table-size changes, delayed data, informational responses and trailers. Date groups contain three successive GETs about a second apart from the next group. The first group opens the connection."
+  },
+  "replay": "Build the checked-out site, install tools/gallery-requirements.txt, then run python3 tools/measure-reused-http2.py --public-dir public --out REPORT.json. The --ip, --port and --ca options select an isolated TLS endpoint."
+}
