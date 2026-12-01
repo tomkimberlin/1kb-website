@@ -1,0 +1,83 @@
+--- a/src/http/v2/ngx_http_v2.h
++++ b/src/http/v2/ngx_http_v2.h
+@@ -25,6 +25,13 @@
+     (127 + (1 << (NGX_HTTP_V2_INT_OCTETS - 1) * 7) - 1)
+ 
+ #define NGX_HTTP_V2_FRAME_HEADER_SIZE    9
++
++/*
++ * Budget a cold response and its SETTINGS ACK for the IPv6 minimum MTU.
++ * Allow the maximum TCP header, a TLS 1.3 record and three HTTP/2 frames.
++ */
++#define NGX_HTTP_V2_SMALL_PAYLOAD_BUDGET                                     \
++    (1280 - 40 - 60 - 22 - 3 * NGX_HTTP_V2_FRAME_HEADER_SIZE)
+ 
+ /* frame types */
+ #define NGX_HTTP_V2_DATA_FRAME           0x0
+@@ -229,7 +236,7 @@
+     unsigned                         rst_sent:1;
+     unsigned                         no_flow_control:1;
+     unsigned                         skip_data:1;
+-    unsigned                         coalesce_headers:1;
++    unsigned                         coalesce_body:11;
+ };
+ 
+ 
+--- a/src/http/v2/ngx_http_v2_filter_module.c
++++ b/src/http/v2/ngx_http_v2_filter_module.c
+@@ -230,7 +230,7 @@
+     u_char                     status_line[NGX_INT_T_LEN];
+     size_t                     len, tmp_len;
+     ngx_str_t                  host, location;
+-    ngx_uint_t                 i, port, fin;
++    ngx_uint_t                 i, port, fin, coalesce;
+     ngx_list_part_t           *part;
+     ngx_table_elt_t           *header;
+     ngx_connection_t          *fc;
+@@ -757,8 +757,11 @@
+     short_end = r->headers_out.date ? pos
+                 : ngx_http_v2_reuse_public_fields(h2c, start, pos, &public_seed,
+                                                  &public_dates);
+-    frame = ngx_http_v2_create_headers_frame(r, start, short_end, fin,
+-                                             stream->coalesce_headers);
++    coalesce = stream->coalesce_body
++               && (stream->coalesce_body <= 1024
++                   || stream->coalesce_body + (size_t) (short_end - start)
++                      <= NGX_HTTP_V2_SMALL_PAYLOAD_BUDGET);
++    frame = ngx_http_v2_create_headers_frame(r, start, short_end, fin, coalesce);
+     if (frame == NULL) {
+         return NGX_ERROR;
+     }
+@@ -780,7 +783,7 @@
+         return NGX_ERROR;
+     }
+ 
+-    if (stream->coalesce_headers && !fin) {
++    if (coalesce && !fin) {
+         fc->buffered |= NGX_HTTP_V2_BUFFERED;
+         return NGX_OK;
+     }
+@@ -798,9 +801,9 @@
+     stream = r->stream;
+ 
+     /* Defer only this synchronous header call, never a future body event. */
+-    stream->coalesce_headers = 1;
++    stream->coalesce_body = (unsigned) ngx_buf_size(out->buf);
+     rc = ngx_http_send_header(r);
+-    stream->coalesce_headers = 0;
++    stream->coalesce_body = 0;
+ 
+     if (rc != NGX_ERROR && rc <= NGX_OK && !r->header_only) {
+         rc = ngx_http_output_filter(r, out);
+--- a/src/http/ngx_http_core_module.c
++++ b/src/http/ngx_http_core_module.c
+@@ -1842,7 +1842,8 @@
+ #if (NGX_HTTP_V2)
+     /* The complete return body is ready before entering the header filters. */
+     if (r->stream && r == r->main && r->method == NGX_HTTP_GET
+-        && status == NGX_HTTP_OK && val.len != 0 && val.len <= 1024)
++        && status == NGX_HTTP_OK && val.len != 0
++        && val.len <= NGX_HTTP_V2_SMALL_PAYLOAD_BUDGET)
+     {
+         return ngx_http_v2_send_buffered_response(r, &out);
+     }
