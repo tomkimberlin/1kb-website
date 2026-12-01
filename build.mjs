@@ -33,22 +33,36 @@ if(data.some(byte=>byte>0x7f))
 if(data.some(byte=>byte===0x7f || byte<0x20 && ![9,10,12,13].includes(byte)))
  throw Error('HTML source must not contain non-HTML control characters');
 let best;
+// Count logical grid settings, including those with an identical earlier stream.
 let attempts=0;
+// These two Brotli versions only use mode to set font distance codes, and
+// distinguish size hints at 1 MiB. Other versions retain the full search.
+const knownEncoder=['1.2.0','1.2.1'].includes(process.versions.brotli);
+const sameSizeHint=knownEncoder && data.length<1024*1024;
 for(let quality=0;quality<=11;quality++) for(let mode=0;mode<=2;mode++) for(let window=10;window<=24;window++) for(const hint of [0,data.length]) {
+ attempts++;
+ if(knownEncoder && (mode===1 || mode===2 && quality<4))continue;
+ if(sameSizeHint && hint!==0)continue;
  const params={[c.BROTLI_PARAM_QUALITY]:quality,[c.BROTLI_PARAM_MODE]:mode,[c.BROTLI_PARAM_LGWIN]:window,[c.BROTLI_PARAM_SIZE_HINT]:hint};
- const compressed=brotliCompressSync(data,{params});attempts++;
+ const compressed=brotliCompressSync(data,{params});
  if(!best||compressed.length<best.data.length)best={data:compressed,params};
 }
 // Search literal-context and distance-code settings omitted by the defaults.
 for(let quality=0;quality<=11;quality++) for(let mode=0;mode<=2;mode++) for(let context=0;context<=1;context++) for(let postfix=0;postfix<=3;postfix++) for(let direct=0;direct<=15<<postfix;direct+=1<<postfix) {
+ attempts++;
+ // Generic mode covers font's fixed postfix=1, direct=12. Below quality
+ // four, distance and context controls are ignored; the first grid covers it.
+ if(knownEncoder && (mode!==0 || quality<4))continue;
  const params={[c.BROTLI_PARAM_QUALITY]:quality,[c.BROTLI_PARAM_MODE]:mode,[c.BROTLI_PARAM_LGWIN]:16,[c.BROTLI_PARAM_DISABLE_LITERAL_CONTEXT_MODELING]:context,[c.BROTLI_PARAM_NPOSTFIX]:postfix,[c.BROTLI_PARAM_NDIRECT]:direct};
- const compressed=brotliCompressSync(data,{params});attempts++;
+ const compressed=brotliCompressSync(data,{params});
  if(compressed.length<best.data.length)best={data:compressed,params};
 }
 const advanced=best.params;
 for(let window=10;window<=24;window++) for(const block of [0,16,17,18,19,20,21,22,23,24]) for(const hint of [0,data.length]) {
+ attempts++;
+ if(sameSizeHint && hint!==0)continue;
  const params={...advanced,[c.BROTLI_PARAM_LGWIN]:window,[c.BROTLI_PARAM_LGBLOCK]:block,[c.BROTLI_PARAM_SIZE_HINT]:hint};
- const compressed=brotliCompressSync(data,{params});attempts++;
+ const compressed=brotliCompressSync(data,{params});
  if(compressed.length<best.data.length)best={data:compressed,params};
 }
 let brotliSource='node:zlib';

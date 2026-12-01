@@ -279,6 +279,7 @@ for(const [label,change] of [
  ['bad release',d=>d.pageRelease='current'],['different release in readback',d=>d.verification.readback.pageRelease='releases/other'],
  ['bad runtime image',d=>d.runtime.imageId='sha256:'+'0'.repeat(64)],['stopped runtime',d=>d.runtime.running=false],
  ['bad tool source hash',d=>d.verification.toolSha256['server/verify.mjs']='0'.repeat(64)],
+ ['reviewed build hash from a different commit',d=>d.verification.toolSha256['build.mjs']='d893c2873ee422fc86ed4a6a4f31d335a587df1dfea6e64bd8ed0abbe94beb99'],
  ['missing deploy log',d=>delete d.verification.privateLogHashes.deploy],['missing build log',d=>delete d.verification.privateLogHashes.build],
  ['missing live log',d=>delete d.verification.privateLogHashes.live],['missing alias log',d=>delete d.verification.privateLogHashes.alias],['missing public environment log',d=>delete d.verification.privateLogHashes.publicEnvironment],['missing final readback log',d=>delete d.verification.privateLogHashes.readback],
  ['reused final readback log',d=>d.verification.privateLogHashes.readback=d.verification.privateLogHashes.deploy],

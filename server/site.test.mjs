@@ -246,6 +246,43 @@ test('precompressed Brotli keeps stock provenance when the size ties',t=>{
   assertStockBuild(runBuildFixture(t,fixtureStock));
 });
 
+test('the real Brotli grid preserves the exhaustive winner and its tie order',t=>{
+  const directory=mkdtempSync(join(tmpdir(),'onekb-brotli-grid-'));
+  t.after(()=>rmSync(directory,{recursive:true,force:true}));
+  const fixture=path=>readFileSync(new URL('../tools/fixtures/'+path,import.meta.url));
+  writeFileSync(join(directory,'index.html'),fixture('comparison-split/index.html'));
+  writeFileSync(join(directory,'build.mjs'),readFileSync(new URL('../build.mjs',import.meta.url)));
+  writeFileSync(join(directory,'count.mjs'),`import zlib from 'node:zlib';
+import {writeFileSync} from 'node:fs';
+import {syncBuiltinESMExports} from 'node:module';
+if(process.argv[2]==='exhaustive')Object.defineProperty(process.versions,'brotli',{value:'unreviewed'});
+const compress=zlib.brotliCompressSync;
+let calls=0;
+zlib.brotliCompressSync=(...args)=>{calls++;return compress(...args)};
+syncBuiltinESMExports();
+process.on('exit',()=>writeFileSync('calls',String(calls)));
+`);
+  function runBuild(mode,expectedCalls) {
+    const result=spawnSync(process.execPath,['--import','./count.mjs','build.mjs',mode],{cwd:directory,encoding:'utf8'});
+    assert.equal(result.status,0,result.stderr);
+    assert.equal(Number(readFileSync(join(directory,'calls'),'utf8')),expectedCalls);
+    return {
+      report:JSON.parse(readFileSync(join(directory,'build-report.json'))),
+      body:readFileSync(join(directory,'public/index.html.br'))
+    };
+  }
+  const reference=runBuild('exhaustive',5988);
+  assert.equal(reference.report.brotliSource,'node:zlib');
+  assert.equal(reference.report.attempts,5988);
+  const calls=['1.2.0','1.2.1'].includes(process.versions.brotli)?1474:5988;
+  assert.deepEqual(runBuild('normal',calls),reference);
+  const tied=fixture('brotli-391/tied.br');
+  mkdirSync(join(directory,'compression'));
+  // A future encoder can produce a different stock length on this fixture.
+  writeFileSync(join(directory,'compression/index.html.br'),tied.length===reference.body.length?tied:reference.body);
+  assert.deepEqual(runBuild('normal',calls),reference);
+});
+
 test('precompressed Brotli rejects trailing bytes before publishing output',t=>{
   const candidate=Buffer.concat([fixtureSmaller,Buffer.from([0])]);
   assert.deepEqual(brotliDecompressSync(candidate),buildFixture);
