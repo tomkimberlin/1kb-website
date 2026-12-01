@@ -219,12 +219,19 @@ test('the December sample uses matched bodies, complete certificate messages and
   immutableSource:(commit,path)=>git(repo,['show',commit+':'+path])
  });
  const results=check(snapshot);
- assert.deepEqual(results.map(row=>row.body),[391,384,384,376,376,376]);
- assert.deepEqual(results.map(row=>row.tlsOverhead.median),[5247,5246,5240,5240,5240,5240]);
+ assert.deepEqual(results.map(row=>row.body),[391,384,384,376,376,376,376,376]);
+ assert.deepEqual(results.map(row=>row.tlsOverhead.median),[5247,5246,5240,5240,5240,5240,5240,5226]);
  assert.deepEqual(results[3].tls,{median:5616,minimum:5615,maximum:5617});
  assert.deepEqual(results[3].packetOverhead,{median:6932,minimum:6931,maximum:6933});
  assert.deepEqual(results[4].packetOverhead,{median:6880,minimum:6879,maximum:6984});
  assert.deepEqual(results[5].packetOverhead,{median:6932,minimum:6932,maximum:6933});
+ assert.deepEqual(results[6].tls,{median:5616,minimum:5615,maximum:5616});
+ assert.deepEqual(results[6].packetOverhead,{median:6932,minimum:6931,maximum:6932});
+ assert.deepEqual(results[7].tls,{median:5602,minimum:5602,maximum:5603});
+ assert.deepEqual(results[7].packetOverhead,{median:6919,minimum:6918,maximum:6970});
+ const historical=JSON.parse(git(repo,['show','43f617e51e1f000e0fe22bcc189570a45f01a868:measurements/cold-http2-20261201.json']));
+ assert.deepEqual(snapshot.phases.slice(0,6),historical.phases);
+ assert.deepEqual(check(historical),results.slice(0,6));
  const changed=structuredClone(snapshot);
  changed.phases[1].bodyBytes--;
  assert.throws(()=>check(changed),/measured page/);
@@ -234,6 +241,28 @@ test('the December sample uses matched bodies, complete certificate messages and
  const wrongEnvelope=structuredClone(snapshot);
  wrongEnvelope.certificates['tomkimberlin.com'].after.messageBytes--;
  assert.throws(()=>check(wrongEnvelope),/CompressedCertificate/);
+});
+test('new December phases bind the page, runtime, certificates and retained observations',()=>{
+ const snapshot=read(join(repo,'measurements/cold-http2-20261201.json'));
+ const source=(commit,path)=>git(repo,['show',commit+':'+path]);
+ const record=ref=>read(join(repo,ref.path));
+ for(const [change,message] of [
+  [v=>{v.phases.splice(6,1);},/capture phase/],
+  [v=>{v.phases[5].runs[0].packets--;},/original December/],
+  [v=>{v.phases[6].page=v.phases[4].page;},/native page/],
+  [v=>{v.phases[7].runs[0].certificateMessage=v.phases[6].runs[0].certificateMessage;},/different certificate/],
+  [v=>{v.certificateContexts.sourceCommit=v.certificateSourceCommit;},/context evidence/],
+  [v=>{v.certificateContexts.hosts['www.tomkimberlin.com'].sidecarSha256='9'.repeat(64);},/sidecar/],
+  [v=>{v.certificateContexts.hosts['tom.kimberlin.net'].after.certificateVerified=false;},/context observation/],
+  [v=>{v.certificateContexts.hosts['tomkimberlin.com'].after.payloadSha256=v.certificates['tomkimberlin.com'].after.payloadSha256;},/context observation/]
+ ]) {
+  const sample=structuredClone(snapshot);change(sample);
+  assert.throws(()=>checkColdSnapshot(sample,{record,immutableSource:source}),message);
+ }
+ const memory=snapshot.phases[6].runtimeComponents;
+ const invalid=record(memory);
+ invalid.http2.after.samples[0]['identity;q=1'].tlsRecordBytes[0]--;
+ assert.throws(()=>checkColdSnapshot(snapshot,{record:ref=>ref.path===memory.path ? invalid : record(ref),immutableSource:source}),/change in public HTTP\/2 record bytes/);
 });
 test('a published cold HTTP/2 snapshot requires a current pointer',t=>{
  const f=fixture(t);f.put('measurements/cold-http2-20261201.json',{kind:'cold-http2-snapshot'});

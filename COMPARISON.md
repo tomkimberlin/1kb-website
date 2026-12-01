@@ -32,16 +32,18 @@ Three fresh connections to the main site per row. Values are median (minimum–m
 | New page encoding | 376 | 5,616 (5,615–5,617) | 5,240 (5,239–5,241) | 7,308 (7,307–7,309) | 6,932 (6,931–6,933) |
 | Shorter HTML | 376 | 5,616 (5,615–5,616) | 5,240 (5,239–5,240) | 7,256 (7,255–7,360) | 6,880 (6,879–6,984) |
 | Static page delivery | 376 | 5,616 (5,616–5,617) | 5,240 (5,240–5,241) | 7,308 (7,308–7,309) | 6,932 (6,932–6,933) |
+| In-memory response buffering | 376 | 5,616 (5,615–5,616) | 5,240 (5,239–5,240) | 7,308 (7,307–7,308) | 6,932 (6,931–6,932) |
+| New certificate literal tables | 376 | 5,602 (5,602–5,603) | 5,226 (5,226–5,227) | 7,295 (7,294–7,346) | 6,919 (6,918–6,970) |
 
-HTTP/2 response headers and frame overhead added 105 B in each final run. Packet counts varied across connections. [Runs and probe details](measurements/cold-http2-20261201.json).
+HTTP/2 response headers and frame overhead added 105 B in each final run. Packet counts varied across connections. The memory change affects uncompressed responses. These connections requested Brotli. [Runs and probe details](measurements/cold-http2-20261201.json).
 
 Fresh TLS handshakes also measured the complete compressed certificate message for each host, including its 12-byte envelope.
 
-| Certificate | Before (B) | After (B) | Saved (B) |
-| --- | ---: | ---: | ---: |
-| tomkimberlin.com | 1,493 | 1,486 | 7 |
-| www.tomkimberlin.com | 1,495 | 1,491 | 4 |
-| tom.kimberlin.net | 1,504 | 1,496 | 8 |
+| Certificate | Baseline (B) | First codes (B) | Literal tables (B) | Saved overall (B) |
+| --- | ---: | ---: | ---: | ---: |
+| tomkimberlin.com | 1,493 | 1,486 | 1,472 | 21 |
+| www.tomkimberlin.com | 1,495 | 1,491 | 1,473 | 22 |
+| tom.kimberlin.net | 1,504 | 1,496 | 1,481 | 23 |
 <!-- comparison:cold-http2:end -->
 
 <!-- comparison:measured:start -->

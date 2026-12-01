@@ -288,6 +288,93 @@ function checkDeliveryRuntime(reference, record) {
   return runtime;
 }
 
+const coldPhases = [
+  ['baseline','Baseline'], ['pageTables','New page codes'], ['certificateTables','New certificate codes'],
+  ['pageParse','New page encoding'], ['pageHtml','Shorter HTML'], ['nativeDelivery','Static page delivery'],
+  ['memoryDelivery','In-memory response buffering'], ['certificateContexts','New certificate literal tables']
+];
+const oldColdCommit = '43f617e51e1f000e0fe22bcc189570a45f01a868';
+const contextCommit = 'da7a2f7ab06921abe0bc08b3b5f55160f0bff865';
+
+function checkColdMemoryRuntime(reference,record,certificates,pageReference) {
+  need(reference.path === 'measurements/delivery-memory-20261201-live.json','Missing public memory runtime reference');
+  const runtime=record(reference), page=record(pageReference), change=runtime.imageSwitch;
+  need(runtime.kind==='public-delivery-runtime' && runtime.url===target
+    && runtime.runtimeSource==='6206b8229d7c4104a7b13b58856a56096af8ba01'
+    && change.candidateImage==='sha256:8d6a579c86b7e705f1e5f1e5967ea4569f8a8c39bb516e4fcef821c3d079f856'
+    && change.originalImage==='sha256:2f55378861c1f480a4e1b766ac95b39ba6c98a3a29d1a069ad7eae32d598218b'
+    && compareStamps(change.startedAt,change.verifiedAt)<0, 'Cold memory phase differs from its public runtime');
+  need(equal(runtime.certificates.map(row=>row.host),componentHosts),'Missing certificate hosts on the memory runtime');
+  for(const row of runtime.certificates) {
+    const old=certificates[row.host];
+    need(row.certificateBodyBytes===old.inputBytes && row.certificateBodySha256===old.inputSha256
+      && [row.before.brotli,row.after.brotli].every(r=>r.messageBytes===old.after.messageBytes && r.payloadSha256===old.after.payloadSha256),
+      'Brotli certificate changed on the memory runtime');
+  }
+  const responseBytes=(sample)=>sample.tlsRecordBytes.reduce((a,b)=>a+b,0)-sample.otherStreamBytes;
+  const codings={identity:'html',br:'brotli',gzip:'gzip',deflate:'deflate'};
+  for(const side of ['before','after']) {
+    const samples=runtime.http2[side].samples, checks=runtime.verification[side];
+    need(checks.freshCertificateHandshakes===12 && checks.liveHttp1AndHttp2Checks===120 && checks.aliasChecks===12
+      && checks.http3Checks===36 && digest(checks.certificateLogSha256) && digest(checks.tlsRecordLogSha256)
+      && samples.length===3, 'Missing public memory runtime checks');
+    for(const [i, sample] of samples.entries()) {
+      for(const [coding,key] of Object.entries(codings)) {
+        for(const header of [coding,coding+';q=1']) {
+          const result=sample[header], records=result?.tlsRecordBytes;
+          const count=coding==='identity' && (side==='before'||header==='identity') ? 2 : 1;
+          need(result?.bodySha256===page[key+'Sha256'] && integer(result.otherStreamBytes)
+            && Array.isArray(records) && records.length===count && records.every(n=>integer(n)&&n>22)
+            && responseBytes(result)>page[key], 'Incorrect public HTTP/2 record or page bytes');
+          if(side==='after') {
+            const before=runtime.http2.before.samples[i][header];
+            need(responseBytes(before)-responseBytes(result)===(header==='identity;q=1'?22:0),
+              'Incorrect change in public HTTP/2 record bytes');
+          }
+        }
+      }
+    }
+  }
+  need(compareStamps(runtime.http2.before.utc,change.startedAt)<0 && compareStamps(change.verifiedAt,runtime.http2.after.utc)<0,
+    'Public HTTP/2 record samples do not bracket the memory runtime');
+  return runtime.http2.after.utc;
+}
+
+function checkCertificateContexts(snapshot, immutableSource) {
+  const context = snapshot.certificateContexts;
+  need(context.sourceCommit === contextCommit && keys(context.hosts, componentHosts)
+    && digest(context.logSha256?.before) && digest(context.logSha256?.after)
+    && context.logSha256.before !== context.logSha256.after, 'Missing public certificate context evidence');
+  let verifiedThrough;
+  for (const host of componentHosts) {
+    const old = snapshot.certificates[host], row = context.hosts[host];
+    const prefix = 'compression/certificates/' + old.inputSha256;
+    const blob = immutableSource(contextCommit, prefix + '.br');
+    const sidecarBytes = immutableSource(contextCommit, prefix + '.json');
+    const plan = JSON.parse(sidecarBytes);
+    const decoded = brotliDecompressSync(blob, {info:true,maxOutputLength:65536});
+    need(hash(sidecarBytes) === row.sidecarSha256 && plan.inputFormat === 'TLS 1.3 Certificate body'
+      && plan.inputSha256 === old.inputSha256 && plan.inputBytes === old.inputBytes
+      && decoded.engine.bytesWritten === blob.length && decoded.buffer.length === old.inputBytes
+      && hash(decoded.buffer) === old.inputSha256 && plan.brotliBytes === blob.length && plan.brotliSha256 === hash(blob)
+      && plan.previous.commit === snapshot.certificateSourceCommit && plan.previous.brotliBytes === old.after.payloadBytes
+      && plan.previous.brotliSha256 === old.after.payloadSha256, 'Certificate context sidecar or stream differs from its immutable sources');
+    for (const [side, bytes, fingerprint] of [
+      ['before',old.after.payloadBytes,old.after.payloadSha256], ['after',blob.length,plan.brotliSha256]
+    ]) {
+      const pub = row[side];
+      need(pub?.host === host && pub.algorithm === 2 && equal(pub.offered,[2]) && pub.fresh === true
+        && pub.certificateVerified === true && pub.tls === '1.3' && pub.alpn === 'h2'
+        && pub.rawBytes === old.inputBytes && pub.rawSha256 === old.inputSha256
+        && pub.messageBytes === bytes + 12 && pub.payloadSha256 === fingerprint
+        && pub.utc.slice(0,10) === snapshot.date && stamp(pub.utc)>0, 'Public certificate context observation differs');
+    }
+    need(compareStamps(row.before.utc,row.after.utc)<0,'Certificate context observations out of order');
+    if (!verifiedThrough || compareStamps(row.after.utc,verifiedThrough)>0) verifiedThrough=row.after.utc;
+  }
+  return verifiedThrough;
+}
+
 // Keep the December origin-host captures separate from the archived peer study.
 export function checkColdSnapshot(snapshot,{record,immutableSource}) {
   need(snapshot.kind==='cold-http2-snapshot'&&snapshot.date==='2026-12-01'&&snapshot.url===target,'Invalid December HTTP/2 snapshot');
@@ -306,7 +393,12 @@ export function checkColdSnapshot(snapshot,{record,immutableSource}) {
     need(body.length===cert.after.payloadBytes&&hash(body)===cert.after.payloadSha256&&decoded.engine.bytesWritten===body.length
       &&decoded.buffer.length===cert.inputBytes&&hash(decoded.buffer)===cert.inputSha256,'Served certificate differs from committed encoding');
   }
-  need(Array.isArray(phases)&&equal(phases.map(p=>p.id),['baseline','pageTables','certificateTables','pageParse','pageHtml','nativeDelivery']),'Missing December capture phase');
+  const memory = phases?.[6]?.runtimeComponents, context = snapshot.certificateContexts;
+  const count = context ? 8 : memory ? 7 : 6;
+  need(Array.isArray(phases) && equal(phases.map(p=>p.id),coldPhases.slice(0,count).map(([id])=>id))
+    && (!context || memory),'Missing December capture phase');
+  const contextVerified = context ? checkCertificateContexts(snapshot,immutableSource) : null;
+  const memoryVerified = memory ? checkColdMemoryRuntime(memory,record,certificates,phases[5].page) : null;
   const seen=new Set();
   let last;
   for(const [index,phase] of phases.entries()) {
@@ -323,9 +415,19 @@ export function checkColdSnapshot(snapshot,{record,immutableSource}) {
       }
       need(row.kernelPackets>=row.packets&&row.responseHttpPlain>=phase.bodyBytes&&row.tlsReceived>=row.responseHttpPlain
         &&row.ipv4TcpAt1500Mtu>=row.tlsSent+row.tlsReceived,'Invalid cold capture accounting');
-      const cert=certificates['tomkimberlin.com'][index<2?'before':'after'];
-      need(row.certificateMessage===cert.messageBytes&&(index<2?compareStamps(row.at,cert.at)<0:compareStamps(row.at,cert.at)>0),'Cold phase uses a different certificate');
+      const cert=index===7 ? context.hosts['tomkimberlin.com'].after : certificates['tomkimberlin.com'][index<2?'before':'after'];
+      const certTime=index===7 ? contextVerified : cert.at;
+      need(row.certificateMessage===cert.messageBytes&&(index<2?compareStamps(row.at,certTime)<0:compareStamps(row.at,certTime)>0),'Cold phase uses a different certificate');
+      if(index>=6) {
+        need(equal(phase.page,phases[5].page) && compareStamps(row.at,memoryVerified)>0,'Cold sample differs from its native page or runtime');
+        if(index===6 && context) need(compareStamps(row.at,context.hosts['tomkimberlin.com'].after.utc)<0,'Memory phase overlaps the new certificate');
+      }
     }
+  }
+  if (memory) {
+    const original=JSON.parse(immutableSource(oldColdCommit,'measurements/cold-http2-20261201.json'));
+    need(equal(phases.slice(0,6),original.phases) && ['method','certificateSourceCommit','certificateLogSha256','certificates','runtimeComponents'].every(
+      key=>equal(snapshot[key],original[key])),'The six original December cold phases and observations must be retained');
   }
   checkDeliveryRuntime(snapshot.runtimeComponents,record);
   return phases.map(phase=>{
@@ -339,20 +441,27 @@ export function checkColdSnapshot(snapshot,{record,immutableSource}) {
 export function renderColdSnapshot(snapshot,summaries,reference) {
   const number=n=>n.toLocaleString('en-US');
   const range=s=>number(s.median)+' ('+number(s.minimum)+'–'+number(s.maximum)+')';
-  const label=['Baseline','New page codes','New certificate codes','New page encoding','Shorter HTML','Static page delivery'];
-  const rows=summaries.map((s,i)=>'| '+[label[i],number(s.body),range(s.tls),range(s.tlsOverhead),range(s.packet),range(s.packetOverhead)].join(' | ')+' |');
+  const rows=summaries.map((s,i)=>'| '+[coldPhases[i][1],number(s.body),range(s.tls),range(s.tlsOverhead),range(s.packet),range(s.packetOverhead)].join(' | ')+' |');
   const certificates=componentHosts.map(host=>{
     const {before,after}=snapshot.certificates[host];
-    return '| '+[host,number(before.messageBytes),number(after.messageBytes),before.messageBytes-after.messageBytes].join(' | ')+' |';
+    const context=snapshot.certificateContexts?.hosts[host].after;
+    const messages=context ? [before.messageBytes,after.messageBytes,context.messageBytes,before.messageBytes-context.messageBytes]
+      : [before.messageBytes,after.messageBytes,before.messageBytes-after.messageBytes];
+    return '| '+[host,...messages.map(number)].join(' | ')+' |';
   });
   const http=summaries.at(-1).httpOverhead;
   const plaintext=http.minimum===http.maximum?bytes(http.median)+' in each final run':range(http)+' B across the final runs';
   return [markers('cold-http2')[0],'## Cold HTTP/2 measurements on December 1, 2026','',
     'Three fresh connections to the main site per row. Values are median (minimum–maximum), in bytes. TLS counts both directions through receipt of the first document. The IPv4 TCP and DNS estimate includes packets through connection close. Each overhead column subtracts the complete Brotli body.','',
     '| Stage | Body | TLS total | TLS overhead | TCP/IP + DNS total | TCP/IP + DNS overhead |','| --- | ---: | ---: | ---: | ---: | ---: |',...rows,'',
-    'HTTP/2 response headers and frame overhead added '+plaintext+'. Packet counts varied across connections. [Runs and probe details]('+reference.path+').','',
+    'HTTP/2 response headers and frame overhead added '+plaintext+'. Packet counts varied across connections.'
+      +(snapshot.phases.length>6?' The memory change affects uncompressed responses. These connections requested Brotli.':'')
+      +' [Runs and probe details]('+reference.path+').','',
     'Fresh TLS handshakes also measured the complete compressed certificate message for each host, including its 12-byte envelope.','',
-    '| Certificate | Before (B) | After (B) | Saved (B) |','| --- | ---: | ---: | ---: |',...certificates,markers('cold-http2')[1]].join('\n');
+    ...(snapshot.certificateContexts
+      ? ['| Certificate | Baseline (B) | First codes (B) | Literal tables (B) | Saved overall (B) |','| --- | ---: | ---: | ---: | ---: |']
+      : ['| Certificate | Before (B) | After (B) | Saved (B) |','| --- | ---: | ---: | ---: |']),
+    ...certificates,markers('cold-http2')[1]].join('\n');
 }
 
 export function renderMeasuredHistory(args,archived=false) {
