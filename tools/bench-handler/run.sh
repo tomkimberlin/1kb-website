@@ -1,7 +1,10 @@
 #!/bin/sh
 # Run on an isolated Linux Docker host. Accepts paths to two handlers and one prebuilt representation map.
 set -eu
-if [ "$#" -ne 3 ]; then echo "Usage: $0 old/site.js new/site.js public/representations.json" >&2; exit 2; fi
+case "$#" in
+  3|4) ;;
+  *) echo "Usage: $0 old/site.js new/site.js public/representations.json [server/nginx.conf]" >&2; exit 2 ;;
+esac
 dir=$(CDPATH= cd -- "$(dirname "$0")" && pwd)
 runtime=${NGINX_IMAGE:-sha256:9076356c311a22cf274c1936f9b15ffd47ed707feff1174e3b136779ffedb7a2}
 python_image=${PYTHON_IMAGE:-sha256:2893cf9f584f34cfa2d0b8dd6ba9e63dfacd1e1105a304bb4f72317b00f89029}
@@ -38,6 +41,32 @@ http {
     server { listen 127.0.0.1:10444 ssl; server_name tomkimberlin.com; location / { js_content candidate.serve; js_header_filter candidate.headers; } }
 }
 CONF
+# The optional configuration benchmarks the deployed static location and its
+# fallback on the second listener. Both listeners use the same worker and TLS.
+if [ "$#" -eq 4 ]; then
+    mkdir "$temp/page"
+    pages=$(dirname -- "$3")
+    for file in index.html index.html.br index.html.gz index.html.deflate; do
+        cp "$pages/$file" "$temp/page/$file"
+    done
+    awk -v maps="$temp/page-maps.conf" -v locations="$temp/page-locations.conf" '
+        /^    map \$http_accept_encoding \$page_coding / { mapping=1; map_count++ }
+        mapping { print > maps }
+        /^    map \$server_protocol \$page_length / { mapping=0 }
+        /^        location = \/ \{/ { location=1; location_count++ }
+        location {
+            gsub("/srv/current/", "/bench/page/");
+            gsub("site\\.", "candidate.");
+            print > locations
+        }
+        /^        location @page_handler / { location=0 }
+        END { if (map_count!=1 || location_count!=1 || mapping || location) exit 1 }
+    ' "$4"
+    sed -e '/^    js_preload_object/i\
+    include /bench/page-maps.conf;
+' -e 's@server_name tomkimberlin.com; location / { js_content candidate@server_name tomkimberlin.com; include /bench/page-locations.conf; location / { js_content candidate@' "$temp/nginx.conf" > "$temp/native.conf"
+    mv "$temp/native.conf" "$temp/nginx.conf"
+fi
 chmod 755 "$temp"
 docker run -d --name "$name-server" --network none --cpuset-cpus "${SERVER_CPU:-8}" --read-only --tmpfs /tmp --tmpfs /var/cache/nginx --tmpfs /var/run --mount "type=bind,src=$temp,dst=/bench,readonly" --entrypoint nginx "$runtime" -c /bench/nginx.conf -g 'daemon off;' >/dev/null
 docker run --rm --name "$name-client" --network "container:$name-server" --pid "container:$name-server" --cap-drop ALL --read-only --cpuset-cpus "${CLIENT_CPU:-9}" --mount "type=bind,src=$temp,dst=/bench,readonly" --entrypoint python "$python_image" -B /bench/client.py || { docker logs "$name-server" >&2; exit 1; }

@@ -1,0 +1,62 @@
+--- a/src/http/modules/ngx_http_ssl_brotli_cache.h
++++ b/src/http/modules/ngx_http_ssl_brotli_cache.h
+@@ -5,6 +5,7 @@
+ #include <openssl/err.h>
+ #include <openssl/evp.h>
+ #include <brotli/decode.h>
++#include <zstd.h>
+ #include <sys/stat.h>
+ #include <fcntl.h>
+ #include <unistd.h>
+@@ -47,6 +48,43 @@
+         do { count++; } while (SSL_CTX_set_current_cert(ctx, SSL_CERT_SET_NEXT));
+     }
+     return SSL_CTX_select_current_cert(ctx, selected) && count == 1;
++}
++
++/* Improve only the precomputed Zstandard certificate. The context retains
++ * its original stream whenever the optional trial fails or does not fit. */
++static void
++ngx_ssl_cert_cache_try_zstd(SSL_CTX *ctx, const unsigned char *body,
++    size_t raw, unsigned char *decoded)
++{
++    unsigned char *normal = NULL;
++    size_t length, normal_raw = 0, trial;
++
++    if (raw > 16 * 1024) {
++        return;
++    }
++
++    length = SSL_CTX_get1_compressed_cert(ctx, TLSEXT_comp_cert_zstd,
++                                         &normal, &normal_raw);
++    if (length <= 1 || normal_raw != raw
++        || ZSTD_findFrameCompressedSize(normal, length) != length
++        || ZSTD_decompress(decoded, raw, normal, length) != raw
++        || memcmp(body, decoded, raw) != 0)
++    {
++        goto done;
++    }
++
++    trial = ZSTD_compress(normal, length - 1, body, raw, 16);
++    if (!ZSTD_isError(trial)
++        && ZSTD_findFrameCompressedSize(normal, trial) == trial
++        && ZSTD_decompress(decoded, raw, normal, trial) == raw
++        && memcmp(body, decoded, raw) == 0)
++    {
++        (void) SSL_CTX_set1_compressed_cert(ctx, TLSEXT_comp_cert_zstd,
++                                            normal, trial, raw);
++    }
++
++done:
++    OPENSSL_free(normal);
+ }
+ 
+ /* 1 installs; 0 preserves the normal cache. NULL reason is an ordinary miss. */
+@@ -80,6 +118,7 @@
+     {
+         goto done;
+     }
++    ngx_ssl_cert_cache_try_zstd(ctx, body, raw, decoded);
+     if (!EVP_Digest(body, raw, digest, &digest_len, EVP_sha256(), NULL)
+         || digest_len != 32)
+     {

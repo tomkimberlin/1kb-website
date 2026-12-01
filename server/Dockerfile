@@ -1,4 +1,4 @@
-FROM nginx@sha256:dc5069ad14f19660b141b21236140b91656bf89bbc3e2417c70ae650cd66104c AS build
+FROM nginx@sha256:0e52bd054126cdc040b1276c0af347aeb02a41b9cfe305d6094767ac30e97949 AS build
 RUN apk add --no-cache build-base perl linux-headers curl brotli-dev zlib-dev zstd-dev
 WORKDIR /build
 RUN curl -fLsS https://www.openssl.org/source/openssl-3.5.9.tar.gz -o openssl.tar.gz \
@@ -26,20 +26,24 @@ COPY tools/verify-ticket-nonce.c /build/verify-ticket-nonce.c
 RUN cc -O2 -Wall -Wextra -Werror -Wno-unused-parameter -I/build/openssl-3.5.9 -I/build/openssl-3.5.9/include /build/verify-ticket-nonce.c /build/openssl-3.5.9/libssl.a /build/openssl-3.5.9/libcrypto.a -lbrotlienc -lbrotlidec -lbrotlicommon -lzstd -lz -ldl -pthread -o /build/verify-ticket-nonce \
  && /build/verify-ticket-nonce
 
-FROM nginx@sha256:dc5069ad14f19660b141b21236140b91656bf89bbc3e2417c70ae650cd66104c AS headers
-RUN apk add --no-cache build-base curl pcre2-dev zlib-dev brotli-dev linux-headers
+FROM nginx@sha256:0e52bd054126cdc040b1276c0af347aeb02a41b9cfe305d6094767ac30e97949 AS headers
+RUN apk add --no-cache build-base curl pcre2-dev zlib-dev brotli-dev zstd-dev linux-headers
 WORKDIR /build
-RUN curl -fLsS https://nginx.org/download/nginx-1.30.4.tar.gz -o nginx.tar.gz \
- && echo '4261dc90e9e47c1c4041276e9aaa3d48ebe2e664f728e14fa95ae6c67d57a08b  nginx.tar.gz' | sha256sum -c - \
+RUN curl -fLsS https://nginx.org/download/nginx-1.30.7.tar.gz -o nginx.tar.gz \
+ && echo '2565b5c837050e958f70fb0f73c48e2bca4542ad349fd356f46fb0c72610bc6e  nginx.tar.gz' | sha256sum -c - \
  && curl -fLsS https://github.com/openresty/headers-more-nginx-module/archive/refs/tags/v0.40.tar.gz -o headers.tar.gz \
  && echo 'c14cb5e6c998590c209efbf77bd7637ce2cab02332e4192756a8af5b26ba4284  headers.tar.gz' | sha256sum -c - \
  && tar xzf nginx.tar.gz && tar xzf headers.tar.gz
 COPY --from=compression-test /opt/openssl /opt/openssl
-WORKDIR /build/nginx-1.30.4
+WORKDIR /build/nginx-1.30.7
 COPY server/small-responses.patch /build/small-responses.patch
 RUN patch --fuzz=0 -p1 < /build/small-responses.patch
+COPY server/static-responses.patch /build/static-responses.patch
+RUN patch --fuzz=0 -p1 < /build/static-responses.patch
 COPY server/status-encoding.patch /build/status-encoding.patch
 RUN patch --fuzz=0 -p1 < /build/status-encoding.patch
+COPY server/http2-public-fields.patch /build/http2-public-fields.patch
+RUN patch --fuzz=0 -p1 < /build/http2-public-fields.patch
 COPY server/quic-defaults.patch /build/quic-defaults.patch
 RUN patch --fuzz=0 -p1 < /build/quic-defaults.patch
 COPY server/quic-backend-defaults.patch /build/quic-backend-defaults.patch
@@ -54,7 +58,9 @@ COPY server/quic-adjacent-stream.patch /build/quic-adjacent-stream.patch
 RUN patch --fuzz=0 -p1 < /build/quic-adjacent-stream.patch
 COPY server/certificate-cache.patch /build/certificate-cache.patch
 RUN patch --fuzz=0 -p1 < /build/certificate-cache.patch
-RUN ./configure --prefix=/etc/nginx --sbin-path=/usr/sbin/nginx --modules-path=/usr/lib/nginx/modules --conf-path=/etc/nginx/nginx.conf --error-log-path=/dev/stderr --http-log-path=/dev/stdout --pid-path=/tmp/nginx.pid --lock-path=/tmp/nginx.lock --http-client-body-temp-path=/var/cache/nginx/client_temp --http-proxy-temp-path=/var/cache/nginx/proxy_temp --http-fastcgi-temp-path=/var/cache/nginx/fastcgi_temp --http-uwsgi-temp-path=/var/cache/nginx/uwsgi_temp --http-scgi-temp-path=/var/cache/nginx/scgi_temp --with-cc-opt="-DNGX_SSL_CERT_BROTLI_CACHE=1 -I/opt/openssl/include -Os -fstack-clash-protection -Wformat -Werror=format-security -fno-plt" --with-ld-opt="-L/opt/openssl/lib -lbrotlidec -Wl,--as-needed,-O1,--sort-common -Wl,-z,pack-relative-relocs" --with-compat --with-http_ssl_module --with-http_v2_module --with-http_v3_module --add-dynamic-module=/build/headers-more-nginx-module-0.40 >/tmp/configure.log \
+COPY server/zstd-certificate.patch /build/zstd-certificate.patch
+RUN patch --fuzz=0 -p1 < /build/zstd-certificate.patch
+RUN ./configure --prefix=/etc/nginx --sbin-path=/usr/sbin/nginx --modules-path=/usr/lib/nginx/modules --conf-path=/etc/nginx/nginx.conf --error-log-path=/dev/stderr --http-log-path=/dev/stdout --pid-path=/tmp/nginx.pid --lock-path=/tmp/nginx.lock --http-client-body-temp-path=/var/cache/nginx/client_temp --http-proxy-temp-path=/var/cache/nginx/proxy_temp --http-fastcgi-temp-path=/var/cache/nginx/fastcgi_temp --http-uwsgi-temp-path=/var/cache/nginx/uwsgi_temp --http-scgi-temp-path=/var/cache/nginx/scgi_temp --with-cc-opt="-DNGX_SSL_CERT_BROTLI_CACHE=1 -I/opt/openssl/include -Os -fstack-clash-protection -Wformat -Werror=format-security -fno-plt" --with-ld-opt="-L/opt/openssl/lib -lbrotlidec -lzstd -Wl,--as-needed,-O1,--sort-common -Wl,-z,pack-relative-relocs" --with-compat --with-http_ssl_module --with-http_v2_module --with-http_v3_module --add-dynamic-module=/build/headers-more-nginx-module-0.40 >/tmp/configure.log \
  && make -j4 >/tmp/modules.log
 FROM headers AS quic-transport-test
 COPY tools/verify-quic-transport.c tools/quic-transport-test.mk /build/tests/
@@ -72,7 +78,7 @@ COPY tools/verify-quic-fin.c tools/quic-fin-test.mk tools/extract-quic-fin-fixtu
 RUN make -f objs/Makefile -f /build/tests/quic-fin-test.mk verify-quic-fin QUIC_FIN_TEST_SOURCE=/build/tests/verify-quic-fin.c QUIC_FIN_TEST_EXTRACTOR=/build/tests/extract-quic-fin-fixtures.sh QUIC_FIN_TEST_OUTPUT=/build/verify-quic-fin
 
 FROM compression-test AS certificate-cache-test
-COPY --from=headers /build/nginx-1.30.4/src/http/modules/ngx_http_ssl_brotli_cache.h /build/
+COPY --from=headers /build/nginx-1.30.7/src/http/modules/ngx_http_ssl_brotli_cache.h /build/
 COPY tools/verify-certificate-cache.c /build/verify-certificate-cache.c
 COPY tools/fixtures/certificate-cache.pem tools/fixtures/certificate-cache.br /build/fixtures/
 RUN cc -O2 -Wall -Wextra -Werror -Wno-unused-parameter -I/build -I/build/openssl-3.5.9 -I/build/openssl-3.5.9/include /build/verify-certificate-cache.c /build/openssl-3.5.9/libssl.a /build/openssl-3.5.9/libcrypto.a -lbrotlienc -lbrotlidec -lbrotlicommon -lzstd -lz -ldl -pthread -o /build/verify-certificate-cache \
@@ -90,23 +96,23 @@ FROM quic-packet-end-len-test AS quic-adjacent-test
 COPY tools/verify-quic-adjacent.c tools/quic-adjacent-test.mk tools/extract-quic-adjacent-fixtures.sh /build/tests/
 RUN make -f objs/Makefile -f /build/tests/quic-adjacent-test.mk verify-quic-adjacent QUIC_ADJACENT_TEST_SOURCE=/build/tests/verify-quic-adjacent.c QUIC_ADJACENT_TEST_EXTRACTOR=/build/tests/extract-quic-adjacent-fixtures.sh QUIC_ADJACENT_FIN_EXTRACTOR=/build/tests/extract-quic-fin-fixtures.sh QUIC_ADJACENT_SCAFFOLD=/build/tests/verify-quic-fin.c QUIC_ADJACENT_TEST_OUTPUT=/build/verify-quic-adjacent
 
-FROM nginx@sha256:dc5069ad14f19660b141b21236140b91656bf89bbc3e2417c70ae650cd66104c AS certificate-encoder
+FROM nginx@sha256:0e52bd054126cdc040b1276c0af347aeb02a41b9cfe305d6094767ac30e97949 AS certificate-encoder
 RUN apk add --no-cache build-base python3
 COPY tools/optimize-certificates.py /opt/optimize-certificates.py
 RUN python3 /opt/optimize-certificates.py --build-encoder /opt/onekb-encoder.so
 
-FROM nginx@sha256:dc5069ad14f19660b141b21236140b91656bf89bbc3e2417c70ae650cd66104c AS certificate-optimizer
+FROM nginx@sha256:0e52bd054126cdc040b1276c0af347aeb02a41b9cfe305d6094767ac30e97949 AS certificate-optimizer
 RUN apk add --no-cache python3
 COPY --from=certificate-encoder /opt/onekb-encoder.so /opt/onekb-encoder.so
 COPY --from=certificate-encoder /opt/onekb-encoder.so.json /opt/onekb-encoder.so.json
 COPY tools/optimize-certificates.py /opt/optimize-certificates.py
 ENTRYPOINT ["python3","/opt/optimize-certificates.py","--encoder","/opt/onekb-encoder.so"]
 
-FROM nginx@sha256:dc5069ad14f19660b141b21236140b91656bf89bbc3e2417c70ae650cd66104c
+FROM nginx@sha256:bef154735288bc38d99fac41ae63730684bcc661503673a04a0f9bc526ba8598
 RUN apk add --no-cache brotli-libs zlib zstd-libs
 COPY --from=certificate-cache-test /opt/openssl/lib/libssl.so.3 /opt/openssl/lib/libcrypto.so.3 /opt/openssl/lib/
 COPY --from=certificate-cache-test /opt/openssl/bin/openssl /opt/openssl/bin/openssl
 ENV LD_LIBRARY_PATH=/opt/openssl/lib
-COPY --from=quic-adjacent-test /build/nginx-1.30.4/objs/ngx_http_headers_more_filter_module.so /usr/lib/nginx/modules/
+COPY --from=quic-adjacent-test /build/nginx-1.30.7/objs/ngx_http_headers_more_filter_module.so /usr/lib/nginx/modules/
 
-COPY --from=quic-adjacent-test /build/nginx-1.30.4/objs/nginx /usr/sbin/nginx
+COPY --from=quic-adjacent-test /build/nginx-1.30.7/objs/nginx /usr/sbin/nginx

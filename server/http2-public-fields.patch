@@ -1,0 +1,260 @@
+--- a/src/http/v2/ngx_http_v2.h
++++ b/src/http/v2/ngx_http_v2.h
+@@ -167,6 +167,11 @@
+     time_t                           lingering_time;
+ 
+     unsigned                         settings_ack:1;
++    u_char                           public_date[32];
++    u_char                           public_date_len;
++    u_char                           public_seed;
++    u_char                           public_dates;
++    unsigned                         public_disabled:1;
+     unsigned                         table_update:1;
+     unsigned                         blocked:1;
+     unsigned                         goaway:1;
+@@ -404,6 +409,8 @@
+ #define NGX_HTTP_V2_STATUS_404_INDEX      13
+ #define NGX_HTTP_V2_STATUS_500_INDEX      14
+ 
++#define NGX_HTTP_V2_CACHE_CONTROL_INDEX   24
++#define NGX_HTTP_V2_CONTENT_ENCODING_INDEX 26
+ #define NGX_HTTP_V2_CONTENT_LENGTH_INDEX  28
+ #define NGX_HTTP_V2_CONTENT_TYPE_INDEX    31
+ #define NGX_HTTP_V2_DATE_INDEX            33
+--- a/src/http/v2/ngx_http_v2.c
++++ b/src/http/v2/ngx_http_v2.c
+@@ -2255,8 +2255,10 @@
+ 
+         case NGX_HTTP_V2_HEADER_TABLE_SIZE_SETTING:
+ 
+-            /* No dynamic indices are referenced by this encoder. */
++            /* A reduced table disables public-field reuse on this connection. */
+             if (value < 4096) {
++                h2c->public_disabled = 1;
++                h2c->public_seed = 0;
+                 h2c->table_update = 1;
+             }
+             break;
+--- a/src/http/v2/ngx_http_v2_filter_module.c
++++ b/src/http/v2/ngx_http_v2_filter_module.c
+@@ -103,9 +103,129 @@
+ static ngx_http_output_header_filter_pt  ngx_http_next_early_hints_filter;
+ 
+ 
++/* A single public HTML response seeds these incremental HPACK entries. Reuse
++ * them until a different block or table-size update invalidates the seed. */
++typedef struct {
++    size_t  len;
++    u_char  data[64];
++} ngx_http_v2_public_tail_t;
++
++#define NGX_HTTP_V2_PUBLIC_PROFILES  4
++#define NGX_HTTP_V2_PUBLIC_DATES     56
++
++static ngx_http_v2_public_tail_t
++    ngx_http_v2_public_tail[NGX_HTTP_V2_PUBLIC_PROFILES];
++
++
++static void
++ngx_http_v2_init_public_tails(void)
++{
++    ngx_uint_t                i;
++    u_char                   *p, tmp[64];
++    static ngx_str_t          coding[] = {
++        ngx_null_string, ngx_string("br"), ngx_string("gzip"),
++        ngx_string("deflate")
++    };
++
++    for (i = 0; i < NGX_HTTP_V2_PUBLIC_PROFILES; i++) {
++        p = ngx_http_v2_public_tail[i].data;
++        *p++ = ngx_http_v2_inc_indexed(NGX_HTTP_V2_CONTENT_TYPE_INDEX);
++        p = ngx_http_v2_write_value(p, (u_char *) "text/html",
++                                    sizeof("text/html") - 1, tmp);
++        *p++ = ngx_http_v2_inc_indexed(NGX_HTTP_V2_VARY_INDEX);
++        p = ngx_http_v2_write_value(p, (u_char *) "accept-encoding",
++                                    sizeof("accept-encoding") - 1, tmp);
++        *p++ = ngx_http_v2_inc_indexed(NGX_HTTP_V2_CACHE_CONTROL_INDEX);
++        p = ngx_http_v2_write_value(p, (u_char *) "max-age=86400",
++                                    sizeof("max-age=86400") - 1, tmp);
++        if (coding[i].len) {
++            *p++ = ngx_http_v2_inc_indexed(NGX_HTTP_V2_CONTENT_ENCODING_INDEX);
++            p = ngx_http_v2_write_value(p, coding[i].data, coding[i].len, tmp);
++        }
++        ngx_http_v2_public_tail[i].len = p - ngx_http_v2_public_tail[i].data;
++    }
++}
++
++
++static u_char *
++ngx_http_v2_reuse_public_fields(ngx_http_v2_connection_t *h2c, u_char *start,
++    u_char *end, ngx_uint_t *seed, ngx_uint_t *dates)
++{
++    size_t                      date_len, tail_len;
++    ngx_uint_t                  i, fields;
++    u_char                     *p, *tail;
++    ngx_http_v2_public_tail_t   *known;
++
++    *seed = 0;
++    *dates = 0;
++    if (h2c->public_disabled || end - start < 3
++        || start[0] != ngx_http_v2_indexed(NGX_HTTP_V2_STATUS_200_INDEX)
++        || start[1] != ngx_http_v2_inc_indexed(NGX_HTTP_V2_DATE_INDEX))
++    {
++        return end;
++    }
++    date_len = 1 + (start[2] & 0x7f);
++    if (date_len > sizeof(h2c->public_date)
++        || (size_t) (end - start - 2) < date_len)
++    {
++        return end;
++    }
++
++    tail = start + 2 + date_len;
++    tail_len = end - tail;
++    for (i = 0; i < NGX_HTTP_V2_PUBLIC_PROFILES; i++) {
++        known = &ngx_http_v2_public_tail[i];
++        if (tail_len == known->len
++            && ngx_memcmp(tail, known->data, tail_len) == 0)
++        {
++            break;
++        }
++    }
++    if (i == NGX_HTTP_V2_PUBLIC_PROFILES) {
++        return end;
++    }
++
++    *seed = i + 1;
++    if (h2c->public_seed != *seed) {
++        /* Ship the unmodified block. Its final 4 or 5 insertions fit within
++         * the default 4096-byte table, irrespective of all older entries. */
++        return end;
++    }
++
++    fields = i ? 4 : 3;
++    *dates = h2c->public_dates;
++    if (h2c->public_date_len == date_len
++        && ngx_memcmp(start + 2, h2c->public_date, date_len) == 0)
++    {
++        p = start + 1;
++        *p++ = ngx_http_v2_indexed(*dates ? 62 : 62 + fields);
++
++    } else if (*dates < NGX_HTTP_V2_PUBLIC_DATES) {
++        /* The normal date literal inserts at index 62. Each new HTTP date
++         * costs 32 + 4 + 29 table bytes (RFC 7541 section 4.1). At most
++         * 56 new dates plus the five public seed entries fit in 4096 bytes.
++         * All referenced indices also fit in a single octet. */
++        (*dates)++;
++        p = tail;
++
++    } else {
++        *dates = 0;
++        return end;
++    }
++
++    while (fields) {
++        *p++ = ngx_http_v2_indexed(61 + fields + *dates);
++        fields--;
++    }
++    return p;
++}
++
++
+ static ngx_int_t
+ ngx_http_v2_header_filter(ngx_http_request_t *r)
+ {
++    ngx_uint_t                  public_seed, public_dates;
++    u_char                     *short_end;
+     u_char                     status, *pos, *start, *p, *tmp;
+     u_char                     status_line[NGX_INT_T_LEN];
+     size_t                     len, tmp_len;
+@@ -604,13 +724,13 @@
+             && ngx_strncasecmp(header[i].key.data,
+                                (u_char *) "cache-control", 13) == 0)
+         {
+-            *pos++ = ngx_http_v2_inc_indexed(24);
++            *pos++ = ngx_http_v2_inc_indexed(NGX_HTTP_V2_CACHE_CONTROL_INDEX);
+ 
+         } else if (header[i].key.len == 16
+                    && ngx_strncasecmp(header[i].key.data,
+                                       (u_char *) "content-encoding", 16) == 0)
+         {
+-            *pos++ = ngx_http_v2_inc_indexed(26);
++            *pos++ = ngx_http_v2_inc_indexed(NGX_HTTP_V2_CONTENT_ENCODING_INDEX);
+ 
+         } else if (header[i].key.len == 4
+                    && ngx_strncasecmp(header[i].key.data,
+@@ -632,12 +752,26 @@
+           || (r->headers_out.content_length_n == 0 && !r->expect_trailers);
+ 
+     /* Deferred headers must flush even if the body filter buffers output. */
+-    frame = ngx_http_v2_create_headers_frame(r, start, pos, fin,
++    public_seed = 0;
++    public_dates = 0;
++    short_end = r->headers_out.date ? pos
++                : ngx_http_v2_reuse_public_fields(h2c, start, pos, &public_seed,
++                                                 &public_dates);
++    frame = ngx_http_v2_create_headers_frame(r, start, short_end, fin,
+                                              stream->coalesce_headers);
+     if (frame == NULL) {
+         return NGX_ERROR;
+     }
+ 
++    /* Blocked header frames retain FIFO order and survive stream cleanup. */
++    if (public_seed && (public_seed != h2c->public_seed
++                        || public_dates != h2c->public_dates))
++    {
++        h2c->public_date_len = 1 + (start[2] & 0x7f);
++        ngx_memcpy(h2c->public_date, start + 2, h2c->public_date_len);
++    }
++    h2c->public_seed = public_seed;
++    h2c->public_dates = public_dates;
+     ngx_http_v2_queue_blocked_frame(h2c, frame);
+ 
+     stream->queued++;
+@@ -835,6 +969,8 @@
+                                       header[i].value.len, tmp);
+     }
+ 
++    /* The 103 status literal is inserted ahead of the saved fields. */
++    h2c->public_seed = 0;
+     frame = ngx_http_v2_create_headers_frame(r, start, pos, 0, 1);
+     if (frame == NULL) {
+         return NGX_ERROR;
+@@ -1053,6 +1189,8 @@
+         return NGX_HTTP_V2_NO_TRAILERS;
+     }
+ 
++    len += r->stream->connection->table_update ? 1 : 0;
++
+     tmp = ngx_palloc(r->pool, tmp_len);
+     pos = ngx_pnalloc(r->pool, len);
+ 
+@@ -1062,6 +1200,10 @@
+ 
+     start = pos;
+ 
++    if (r->stream->connection->table_update) {
++        *pos++ = (1 << 5) | 0;
++    }
++
+     part = &r->headers_out.trailers.part;
+     header = part->elts;
+ 
+@@ -1294,6 +1436,7 @@
+ 
+             if (trailers != NGX_HTTP_V2_NO_TRAILERS) {
+                 ngx_http_v2_queue_frame(h2c, trailers);
++                h2c->table_update = 0;
+                 stream->queued++;
+             }
+ 
+@@ -1822,7 +1965,9 @@
+ static ngx_int_t
+ ngx_http_v2_filter_init(ngx_conf_t *cf)
+ {
++    ngx_http_v2_init_public_tails();
++
+     ngx_http_next_header_filter = ngx_http_top_header_filter;
+     ngx_http_top_header_filter = ngx_http_v2_header_filter;
+ 
+     ngx_http_next_early_hints_filter = ngx_http_top_early_hints_filter;

@@ -73,6 +73,11 @@ verify_release() (
   trap - EXIT HUP INT TERM
   expected_directory=$1
   expected_marker=$2
+  accepted_values='br gzip deflate identity'
+  # The native location also has a separate, preloaded handler fallback.
+  if grep -Fq 'location @page_handler ' nginx/nginx.conf; then
+    accepted_values="$accepted_values br;q=1 gzip;q=1 deflate;q=1 identity;q=1"
+  fi
   for attempt in 1 2 3 4 5; do
     verified=true
     if test -n "$expected_marker"; then
@@ -84,11 +89,11 @@ verify_release() (
         continue
       fi
     fi
-    for pair in br:br gzip:gz deflate:deflate identity:html; do
-      encoding=${pair%:*}; suffix=${pair#*:}
-      case "$suffix" in html) file=index.html;; *) file=index.html.$suffix;; esac
+    for accepted in $accepted_values; do
+      encoding=${accepted%%\;*}
+      case "$encoding" in identity) file=index.html;; gzip) file=index.html.gz;; *) file=index.html.$encoding;; esac
       if ! status=$(curl -q -fsS --max-time 20 --noproxy '*' --connect-to tomkimberlin.com:443:192.168.0.2:8443 \
-        -H "Accept-Encoding: $encoding" https://tomkimberlin.com/ -D "backups/headers-$release" \
+        -H "Accept-Encoding: $accepted" https://tomkimberlin.com/ -D "backups/headers-$release" \
         -o "backups/check-$release" -w '%{http_code}') || test "$status" != 200 || \
         ! cmp -s "backups/check-$release" "$expected_directory/$file"; then verified=false; break; fi
       received_encoding=$(awk '

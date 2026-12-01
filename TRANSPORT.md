@@ -42,6 +42,10 @@ The [October 22 bounded distance search](measurements/certificate-distance-pool-
 
 The [October 23 cache update](measurements/deployment-20261023-certificate.json) saves another 1 B on the main host and 3 B on `www`, preserving the exact decoded certificates. Complete messages are 1,498/1,502/1,503 B. The [saved streams](compression/certificates/README.md) retain their original producer metadata; the deployed encoder and renewal recipe are unchanged.
 
+## Repeated HTTP/2 page requests
+
+nginx can reuse the public HTML headers it already sent on a connection. In a test with the production nginx build, the first Brotli response used a 63 B header block. A repeat used 6 B with the same HTTP date and 29 B with a new date. The page, cache policy and date delivered to the client were the same in both builds. A client that reduces the header table below 4,096 B keeps the original encoding. [Measurements and replay command](measurements/http2-public-fields-20261201-local.json).
+
 ## TLS handshake records
 
 The runtime includes the [TLS flight patch](server/tls-flight.patch). The patch combines the server's encrypted TLS 1.3 handshake messages into fewer records. With the tested AES-128-GCM cipher and no padding, each record adds 22 bytes: a five-byte header, one inner content-type byte and a 16-byte authentication tag.
@@ -127,6 +131,9 @@ For an already built nginx with these patches and statically linked njs and head
 ```
 
 The runner binds only to loopback, serves identical current page files through the baseline and current handlers, and stops its nginx process on success or failure. `--cert` supplies a separate server chain when `--ca` is an issuer certificate. The probes verify against that explicit CA; they do not change system trust. The local checks include HTTP/1.0 reuse, encoding whitespace, HTTP/2 headers split across CONTINUATION frames, request bodies larger than the initial receive window, and response delivery after connection credit is exhausted. Building nginx and the OpenSSL C harnesses remains a separate step; the measurement records the tested source versions and build configuration.
+
+To run the buffering probe against regular files, run `python3 tools/fixtures/static-response-buffering.py NEW_DIRECTORY`. Mount that directory at `/response-static`, keep the `coalescing` JavaScript import, and include `/response-static/locations.conf` inside the test server. Run the baseline first, then pass its report to the candidate with `--compare BASELINE.json --expect-coalesced-records`.
+
 
 The separate [HTTP/3 regression probe](tools/verify-http3.py) requires a QUIC listener. With the same test certificate, run `.venv/bin/python tools/verify-http3.py --ip 127.0.0.1 --port TEST_PORT --ca /path/to/test-certificate.pem --public-dir public --out optimization/http3-checks.json`. Its 36 checks cover the four exact representations, HEAD, encoding whitespace, redirects, errors, aliases and 16 concurrent requests. The local measurements include decoded QPACK fields and cold/resumed exchanges; the HTTP/1–2 runner does not launch QUIC.
 

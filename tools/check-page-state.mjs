@@ -29,8 +29,11 @@ const reviewedTools={
 };
 // Both reviewed builds select the first shortest stock stream. Keep the
 // independent exhaustive replay below for historical and current commits.
-const reviewedToolSets=[reviewedTools,{...reviewedTools,
+const currentBuildTools={...reviewedTools,
  'build.mjs':'1b28a5ab281143e448f99ad7c5833f336b7028cdb5009e6fdd3e3953ab455f7d'
+};
+const reviewedToolSets=[reviewedTools,currentBuildTools,{...currentBuildTools,
+ 'server/deploy.sh':'54a43ade098ca929edce9da194dae5f86a48fcb773f70cd68852bbe669a87a49'
 }];
 
 function browserMatrix(rows,source,label) {

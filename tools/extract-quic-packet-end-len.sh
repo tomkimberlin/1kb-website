@@ -60,7 +60,7 @@ if [ -e "$destination" ] && [ "$source" -ef "$destination" ]; then
     echo 'Output aliases an implementation source' >&2
     exit 1
 fi
-if [ "$(checksum "$source")" != bb62e7abf0a3fd37deadd632ad1543f18b39f7e298b4ab2431305f5fbc7af598 ]; then
+if [ "$(checksum "$source")" != 190e36c2f1d274160b57d967698afd438cf637c864f4c9cce67c35fbf0ee0cd4 ]; then
     echo 'Pinned nginx source changed: ngx_event_quic_streams.c' >&2
     exit 1
 fi

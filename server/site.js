@@ -6,12 +6,12 @@ function selectEncoding(value) {
   const items = value.toLowerCase().split(',');
   for (let i = 0; i < items.length; i++) {
     const item = items[i];
-    const parts = item.trim().split(';');
-    const name = parts.shift().trim();
+    const semicolon = item.indexOf(';');
+    const name = (semicolon < 0 ? item : item.slice(0, semicolon)).trim();
     if (!name) continue;
-    const parameter = parts.find(p => /^\s*q\s*=/.test(p));
-    const q = parameter === undefined ? 1 : Number(parameter.split('=')[1]);
-    weights[name] = Number.isFinite(q) && q >= 0 && q <= 1 ? q : 0;
+    const parameter = semicolon < 0 ? null : /;\s*q\s*=([^;=]*)/.exec(item);
+    const q = parameter ? Number(parameter[1]) : 1;
+    weights[name] = q >= 0 && q <= 1 ? q : 0;
   }
   let selected, best = 0;
   const names = ['br', 'deflate', 'gzip'];

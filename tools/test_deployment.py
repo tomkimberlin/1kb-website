@@ -75,13 +75,15 @@ if name=='scp':
 if name=='curl':
  if args[0]!='-q' or args[args.index('--noproxy')+1]!='*':raise RuntimeError('health checks must ignore curlrc and proxy settings')
  if os.environ.get('MOCK_INTERRUPT')=='1':os.kill(os.getppid(),signal.SIGTERM);sys.exit(1)
- encoding=args[args.index('-H')+1].split(': ',1)[1];suffix={'br':'.br','gzip':'.gz','deflate':'.deflate','identity':''}[encoding]
+ accepted=args[args.index('-H')+1].split(': ',1)[1];encoding=accepted.split(';',1)[0];suffix={'br':'.br','gzip':'.gz','deflate':'.deflate','identity':''}[encoding]
  if os.environ.get('MOCK_CURL_FAIL')=='1':sys.exit(22)
  apply_page_generation()
  generation=(base/'active-generation').read_text() if (base/'active-generation').exists() else 'releases/old'
  if (os.environ.get('MOCK_FORWARD_BAD_BODY')=='1' and generation!='releases/old') or (os.environ.get('MOCK_ROLLBACK_BAD_BODY')=='1' and generation=='releases/old'):Path(args[args.index('-o')+1]).write_text('wrong-body')
- else:shutil.copyfile(base/'site'/generation/('index.html'+suffix),args[args.index('-o')+1])
- event('page-body-probe',generation=generation,encoding=encoding)
+ else:
+  source_generation='releases/old' if ';' in accepted and os.environ.get('MOCK_STALE_SNAPSHOT')=='1' else generation
+  shutil.copyfile(base/'site'/source_generation/('index.html'+suffix),args[args.index('-o')+1])
+ event('page-body-probe',generation=generation,encoding=accepted)
  status=os.environ.get('MOCK_HTTP_STATUS','200')
  if '-D' in args:
   response_encoding='' if encoding=='identity' or os.environ.get('MOCK_BAD_ENCODING')=='1' else 'Content-Encoding:'+encoding+'\r\n'
@@ -197,7 +199,7 @@ class DeploymentTests(unittest.TestCase):
   (client/'build.mjs').write_text('// mocked build')
   for suffix in ['', '.br','.gz','.deflate']:(client/'public'/('index.html'+suffix)).write_text((body or label)+suffix)
   (client/'server/site.js').write_text('HANDLER:'+label)
-  (client/'server/nginx.conf').write_text('js_import site from /srv/current/site.js;\njs_preload_object onekbRepresentations from /srv/current/representations.json;\nMARKER:'+label)
+  (client/'server/nginx.conf').write_text('js_import site from /srv/current/site.js;\njs_preload_object onekbRepresentations from /srv/current/representations.json;\nroot /srv/current/;\nlocation @page_handler { js_content site.serve; }\nMARKER:'+label)
   return script
  def run_script(self,name,extra=None,label='A',body=None):
   script=self.script(name,label,body);env=dict(self.env,MOCK_LABEL=label,**(extra or {}));return subprocess.run(['sh',str(script),*(['fixture-host'] if name=='deploy.sh' else [])],env=env,capture_output=True,text=True,timeout=12)
@@ -215,6 +217,7 @@ class DeploymentTests(unittest.TestCase):
    self.assertNotIn('/srv/current/',event['config'])
    self.assertIn('/srv/'+event['current']+'/site.js',event['config'])
    self.assertIn('/srv/'+event['current']+'/representations.json',event['config'])
+   self.assertIn('root /srv/'+event['current']+'/;',event['config'])
  def test_same_second_same_html_gets_distinct_releases(self):
   releases=[]
   for label in ['A','B']:
@@ -307,6 +310,12 @@ class DeploymentTests(unittest.TestCase):
   self.assertNotEqual(result.returncode,0)
   self.assertFalse((self.base/'tls/current').is_symlink())
   self.assertFalse((self.base/'state/certificate-fingerprint').exists())
+ def test_stale_weighted_snapshot_rolls_back_after_static_files_pass(self):
+  result=self.run_script('deploy.sh',{'MOCK_STALE_SNAPSHOT':'1'})
+  self.assertNotEqual(result.returncode,0)
+  self.assertEqual(os.readlink(self.base/'site/current'),'releases/old')
+  forward=[x['encoding'] for x in self.events() if x['kind']=='page-body-probe' and x['generation']!='releases/old']
+  self.assertEqual(forward[:5],['br','gzip','deflate','identity','br;q=1'])
  def test_deploy_wrong_encoding_rolls_back(self):
   result=self.run_script('deploy.sh',{'MOCK_BAD_ENCODING':'1'})
   self.assertNotEqual(result.returncode,0)
@@ -344,7 +353,7 @@ class DeploymentTests(unittest.TestCase):
     time.sleep(.01)
    self.script('deploy.sh','A',body='B')
    (script.parent/'site.js').write_text('HANDLER:B')
-   (script.parent/'nginx.conf').write_text('js_import site from /srv/current/site.js;\njs_preload_object onekbRepresentations from /srv/current/representations.json;\nMARKER:B')
+   (script.parent/'nginx.conf').write_text('js_import site from /srv/current/site.js;\njs_preload_object onekbRepresentations from /srv/current/representations.json;\nroot /srv/current/;\nlocation @page_handler { js_content site.serve; }\nMARKER:B')
    processes.append(subprocess.Popen(['sh',str(script),'fixture-host'],env=dict(self.env,MOCK_LABEL='B',MOCK_RACE='1',MOCK_SAME_CHECKOUT='1'),stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True))
    for process in processes:
     out,err=process.communicate(timeout=12);self.assertEqual(process.returncode,0,out+err)

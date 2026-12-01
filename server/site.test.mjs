@@ -32,6 +32,7 @@ const cases=[
   ['gzip;q=1,br;q=0.2','gzip'],['identity;q=1,br;q=0.5','identity'],
   ['*;q=1','br'],['*;q=0,identity;q=1','identity'],['BR; Q=1','br'],
   ['br;q=0,*;q=1','deflate'],['br;q=banana,gzip','gzip'],
+  ['br;q=0=1,gzip;q=.1','gzip'],['br;extra=x;Q=.4; q=1,gzip;q=.7','gzip'],
   ['br ; q=1','br'],['gzip\t; q=1, br ;q=0','gzip'],
   ['br ;q=0, * ;q=1','deflate'],['identity ;q=1,br;q=0.5','identity']
 ];
