@@ -10,4 +10,12 @@ To regenerate in scratch, start from the pinned Brotli 1.2.1 recipe in [the base
 
 Run `python3 tools/test_saved_certificates.py` with [the Python dependencies](../../tools/gallery-requirements.txt) installed to check complete decoding, Certificate framing and hashes. Install only the selected `.br`/`.json` pair under the existing certificate locks, preserve original ownership/modes, retain backups, test nginx and verify the actually served component. The [hosting guide](../../server/README.md#certificates-and-dns) covers the existing cache and fallback.
 
-The December files use shorter Huffman codes for the current public chains. Each sidecar records the input hash, the tables and the output hash. Certificate renewal selects a new cache key. To replay a December file, pass the previous compressed stream, its new sidecar and an output path to [the replay tool](../../tools/reproduce-certificate-tables-20261201.py).
+The [first December encodings](https://github.com/tomkimberlin/1kb-website/tree/2034077847616eb04bc45cf8016e82db6574d7c3/compression/certificates) reused the encoder’s original matches and shortened its Huffman tables. A second pass searched for repeated byte sequences and split the remaining literals between two Huffman tables. The preceding two decoded bytes select the table. The aliases also switch between two context maps at saved literal offsets.
+
+| Certificate | TLS body | First December Brotli | New Brotli |
+| --- | ---: | ---: | ---: |
+| tomkimberlin.com | 2,206 B | 1,474 B | 1,460 B |
+| www.tomkimberlin.com | 2,221 B | 1,479 B | 1,461 B |
+| tom.kimberlin.net | 2,215 B | 1,484 B | 1,469 B |
+
+To replay a stream, decompress any saved encoding of the same certificate to obtain `body.bin`, then run `python3 tools/reproduce-certificate-contexts.py body.bin <sidecar.json> <new-file.br>`. The sidecar pins both the decoded certificate and the encoded result.
