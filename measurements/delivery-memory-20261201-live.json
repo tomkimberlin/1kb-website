@@ -1,0 +1,565 @@
+{
+  "kind": "public-delivery-runtime",
+  "url": "https://tomkimberlin.com/",
+  "runtimeSource": "6206b8229d7c4104a7b13b58856a56096af8ba01",
+  "imageSwitch": {
+    "startedAt": "2026-12-01T20:54:44Z",
+    "verifiedAt": "2026-12-01T20:54:55Z",
+    "originalImage": "sha256:2f55378861c1f480a4e1b766ac95b39ba6c98a3a29d1a069ad7eae32d598218b",
+    "candidateImage": "sha256:8d6a579c86b7e705f1e5f1e5967ea4569f8a8c39bb516e4fcef821c3d079f856",
+    "originalTag": "onekb-nginx:20261201a",
+    "candidateTag": "onekb-nginx:20261201b"
+  },
+  "certificates": [
+    {
+      "host": "tomkimberlin.com",
+      "certificateBodySha256": "a06bcd7a74dc9dade04c40a196137141c790add620d9ad5fa64e60073887e8d1",
+      "certificateBodyBytes": 2206,
+      "chainDerSha256": [
+        "5f7a4015e56d9108fc57e51e432ba26aae58398e5a16ccfa84f9a0c4c541a62c",
+        "a2372d06431e9716365eeed47ec020351497d182fcc038e457e58168a03cac07",
+        "0fc0901cca2bae9e9fdbb02d50d02f1094f7b36672086991b9e897626dc485f0"
+      ],
+      "before": {
+        "uncompressed": {
+          "time": "2026-12-01T20:54:49.065002+00:00",
+          "messageBytes": 2210,
+          "payloadSha256": "a06bcd7a74dc9dade04c40a196137141c790add620d9ad5fa64e60073887e8d1"
+        },
+        "zlib": {
+          "time": "2026-12-01T20:54:49.090282+00:00",
+          "messageBytes": 1589,
+          "payloadSha256": "e658e3d46ce42171e5f515cb84540c63145720504ae1bf5167fb3f6ba6e07e38"
+        },
+        "brotli": {
+          "time": "2026-12-01T20:54:49.108543+00:00",
+          "messageBytes": 1486,
+          "payloadSha256": "15b05ab5b48bb4ecd40421cfa7119fa5cf3d3ac793eef5887c2fb2790cbb15f4"
+        },
+        "zstd": {
+          "time": "2026-12-01T20:54:49.137044+00:00",
+          "messageBytes": 1551,
+          "payloadSha256": "744c42a41da8c60c70774b3311468d1d3eda7022ad9893db9902fc946b328cdf"
+        }
+      },
+      "after": {
+        "uncompressed": {
+          "time": "2026-12-01T20:54:54.426401+00:00",
+          "messageBytes": 2210,
+          "payloadSha256": "a06bcd7a74dc9dade04c40a196137141c790add620d9ad5fa64e60073887e8d1"
+        },
+        "zlib": {
+          "time": "2026-12-01T20:54:54.454534+00:00",
+          "messageBytes": 1570,
+          "payloadSha256": "9f30481a975babd445b6c15b2586717d8bf2f9392077c242187042a03fc558f6"
+        },
+        "brotli": {
+          "time": "2026-12-01T20:54:54.481504+00:00",
+          "messageBytes": 1486,
+          "payloadSha256": "15b05ab5b48bb4ecd40421cfa7119fa5cf3d3ac793eef5887c2fb2790cbb15f4"
+        },
+        "zstd": {
+          "time": "2026-12-01T20:54:54.498135+00:00",
+          "messageBytes": 1551,
+          "payloadSha256": "744c42a41da8c60c70774b3311468d1d3eda7022ad9893db9902fc946b328cdf"
+        }
+      }
+    },
+    {
+      "host": "www.tomkimberlin.com",
+      "certificateBodySha256": "354f83e7797c442827915be08efabf0844693066382d213f64fe2b56dbd194c6",
+      "certificateBodyBytes": 2221,
+      "chainDerSha256": [
+        "78a91f8f54936c4c895aa0107eb93e2c75b73a0b0ec59c93730b68b1176b2b2c",
+        "97658de8c68dfa98ace1e5028a63d54a1aae911b3e21471076c6850cd08cbab4",
+        "0fc0901cca2bae9e9fdbb02d50d02f1094f7b36672086991b9e897626dc485f0"
+      ],
+      "before": {
+        "uncompressed": {
+          "time": "2026-12-01T20:54:49.164361+00:00",
+          "messageBytes": 2225,
+          "payloadSha256": "354f83e7797c442827915be08efabf0844693066382d213f64fe2b56dbd194c6"
+        },
+        "zlib": {
+          "time": "2026-12-01T20:54:49.191778+00:00",
+          "messageBytes": 1593,
+          "payloadSha256": "9e1eb8ea9d163e07d335dc3e32b93c8d208cd63a62748b64fad2b88c980901ec"
+        },
+        "brotli": {
+          "time": "2026-12-01T20:54:49.209623+00:00",
+          "messageBytes": 1491,
+          "payloadSha256": "f3d8e173a32b192c736ffdcddf62b89962812026acb6a26e6823110529261a0f"
+        },
+        "zstd": {
+          "time": "2026-12-01T20:54:49.235258+00:00",
+          "messageBytes": 1555,
+          "payloadSha256": "6a4e5822963a79b9d1b7c344dde36939d942e1e10131dfc3a44009c1945d307c"
+        }
+      },
+      "after": {
+        "uncompressed": {
+          "time": "2026-12-01T20:54:54.515584+00:00",
+          "messageBytes": 2225,
+          "payloadSha256": "354f83e7797c442827915be08efabf0844693066382d213f64fe2b56dbd194c6"
+        },
+        "zlib": {
+          "time": "2026-12-01T20:54:54.543705+00:00",
+          "messageBytes": 1575,
+          "payloadSha256": "9d9f6de3c88de45884354c46ba5640d854a27bed50edce4051cf3910b274c9a2"
+        },
+        "brotli": {
+          "time": "2026-12-01T20:54:54.562030+00:00",
+          "messageBytes": 1491,
+          "payloadSha256": "f3d8e173a32b192c736ffdcddf62b89962812026acb6a26e6823110529261a0f"
+        },
+        "zstd": {
+          "time": "2026-12-01T20:54:54.589683+00:00",
+          "messageBytes": 1555,
+          "payloadSha256": "6a4e5822963a79b9d1b7c344dde36939d942e1e10131dfc3a44009c1945d307c"
+        }
+      }
+    },
+    {
+      "host": "tom.kimberlin.net",
+      "certificateBodySha256": "c6c94966ec285a4ef4e61eda3fff9e0d60632865050827ac9df7cfc74bb20eea",
+      "certificateBodyBytes": 2215,
+      "chainDerSha256": [
+        "9c82d3c80d3d53548a75c6335977007ca5ded9b469bc0225fdc1fff62288716c",
+        "a2372d06431e9716365eeed47ec020351497d182fcc038e457e58168a03cac07",
+        "0fc0901cca2bae9e9fdbb02d50d02f1094f7b36672086991b9e897626dc485f0"
+      ],
+      "before": {
+        "uncompressed": {
+          "time": "2026-12-01T20:54:49.253712+00:00",
+          "messageBytes": 2219,
+          "payloadSha256": "c6c94966ec285a4ef4e61eda3fff9e0d60632865050827ac9df7cfc74bb20eea"
+        },
+        "zlib": {
+          "time": "2026-12-01T20:54:49.281960+00:00",
+          "messageBytes": 1598,
+          "payloadSha256": "cb6b452bf3b04f34f36192594868c5feab2d9e756c8d9cb03f1c6c1040c47376"
+        },
+        "brotli": {
+          "time": "2026-12-01T20:54:49.300872+00:00",
+          "messageBytes": 1496,
+          "payloadSha256": "7876743b7c1e573ea93b87cf42904d8b86191f4411cffea4bddccfae1883d21f"
+        },
+        "zstd": {
+          "time": "2026-12-01T20:54:49.326979+00:00",
+          "messageBytes": 1562,
+          "payloadSha256": "ed3f81182a50a54591b6408137ffd49d534dedf15674879958827138697bed00"
+        }
+      },
+      "after": {
+        "uncompressed": {
+          "time": "2026-12-01T20:54:54.607137+00:00",
+          "messageBytes": 2219,
+          "payloadSha256": "c6c94966ec285a4ef4e61eda3fff9e0d60632865050827ac9df7cfc74bb20eea"
+        },
+        "zlib": {
+          "time": "2026-12-01T20:54:54.624170+00:00",
+          "messageBytes": 1575,
+          "payloadSha256": "8951182e189d0cd51b9b7f1433e0aee35208b52434a2116db6c5748ca501aeb6"
+        },
+        "brotli": {
+          "time": "2026-12-01T20:54:54.640858+00:00",
+          "messageBytes": 1496,
+          "payloadSha256": "7876743b7c1e573ea93b87cf42904d8b86191f4411cffea4bddccfae1883d21f"
+        },
+        "zstd": {
+          "time": "2026-12-01T20:54:54.666775+00:00",
+          "messageBytes": 1562,
+          "payloadSha256": "ed3f81182a50a54591b6408137ffd49d534dedf15674879958827138697bed00"
+        }
+      }
+    }
+  ],
+  "http2": {
+    "before": {
+      "utc": "2026-12-01T20:50:43.279833+00:00",
+      "samples": [
+        {
+          "br": {
+            "tlsRecordBytes": [
+              488
+            ],
+            "otherStreamBytes": 9,
+            "bodySha256": "cca6554b6727bb058abd89fc4e6e815f556d7864f2cc2d11978cd9c5b26ef77c"
+          },
+          "br;q=1": {
+            "tlsRecordBytes": [
+              488
+            ],
+            "otherStreamBytes": 9,
+            "bodySha256": "cca6554b6727bb058abd89fc4e6e815f556d7864f2cc2d11978cd9c5b26ef77c"
+          },
+          "deflate": {
+            "tlsRecordBytes": [
+              637
+            ],
+            "otherStreamBytes": 9,
+            "bodySha256": "db61ddd0f057e4aab22b9be620359e9fe2b317a0d457678ec28cdf0194297fa6"
+          },
+          "deflate;q=1": {
+            "tlsRecordBytes": [
+              637
+            ],
+            "otherStreamBytes": 9,
+            "bodySha256": "db61ddd0f057e4aab22b9be620359e9fe2b317a0d457678ec28cdf0194297fa6"
+          },
+          "gzip": {
+            "tlsRecordBytes": [
+              647
+            ],
+            "otherStreamBytes": 9,
+            "bodySha256": "99558a1599cad03e52b75fa90201ae2d96ed7353f82b4f5403c819a07d5a62db"
+          },
+          "gzip;q=1": {
+            "tlsRecordBytes": [
+              647
+            ],
+            "otherStreamBytes": 9,
+            "bodySha256": "99558a1599cad03e52b75fa90201ae2d96ed7353f82b4f5403c819a07d5a62db"
+          },
+          "identity": {
+            "tlsRecordBytes": [
+              99,
+              1069
+            ],
+            "otherStreamBytes": 9,
+            "bodySha256": "54c2cfd40cf8b9844f1ffb75ae6114b4d1b25211f1ca4b3224105d75ee74b900"
+          },
+          "identity;q=1": {
+            "tlsRecordBytes": [
+              99,
+              1069
+            ],
+            "otherStreamBytes": 9,
+            "bodySha256": "54c2cfd40cf8b9844f1ffb75ae6114b4d1b25211f1ca4b3224105d75ee74b900"
+          }
+        },
+        {
+          "br": {
+            "tlsRecordBytes": [
+              488
+            ],
+            "otherStreamBytes": 9,
+            "bodySha256": "cca6554b6727bb058abd89fc4e6e815f556d7864f2cc2d11978cd9c5b26ef77c"
+          },
+          "br;q=1": {
+            "tlsRecordBytes": [
+              488
+            ],
+            "otherStreamBytes": 9,
+            "bodySha256": "cca6554b6727bb058abd89fc4e6e815f556d7864f2cc2d11978cd9c5b26ef77c"
+          },
+          "deflate": {
+            "tlsRecordBytes": [
+              637
+            ],
+            "otherStreamBytes": 9,
+            "bodySha256": "db61ddd0f057e4aab22b9be620359e9fe2b317a0d457678ec28cdf0194297fa6"
+          },
+          "deflate;q=1": {
+            "tlsRecordBytes": [
+              637
+            ],
+            "otherStreamBytes": 9,
+            "bodySha256": "db61ddd0f057e4aab22b9be620359e9fe2b317a0d457678ec28cdf0194297fa6"
+          },
+          "gzip": {
+            "tlsRecordBytes": [
+              647
+            ],
+            "otherStreamBytes": 9,
+            "bodySha256": "99558a1599cad03e52b75fa90201ae2d96ed7353f82b4f5403c819a07d5a62db"
+          },
+          "gzip;q=1": {
+            "tlsRecordBytes": [
+              647
+            ],
+            "otherStreamBytes": 9,
+            "bodySha256": "99558a1599cad03e52b75fa90201ae2d96ed7353f82b4f5403c819a07d5a62db"
+          },
+          "identity": {
+            "tlsRecordBytes": [
+              99,
+              1069
+            ],
+            "otherStreamBytes": 9,
+            "bodySha256": "54c2cfd40cf8b9844f1ffb75ae6114b4d1b25211f1ca4b3224105d75ee74b900"
+          },
+          "identity;q=1": {
+            "tlsRecordBytes": [
+              99,
+              1069
+            ],
+            "otherStreamBytes": 9,
+            "bodySha256": "54c2cfd40cf8b9844f1ffb75ae6114b4d1b25211f1ca4b3224105d75ee74b900"
+          }
+        },
+        {
+          "br": {
+            "tlsRecordBytes": [
+              488
+            ],
+            "otherStreamBytes": 9,
+            "bodySha256": "cca6554b6727bb058abd89fc4e6e815f556d7864f2cc2d11978cd9c5b26ef77c"
+          },
+          "br;q=1": {
+            "tlsRecordBytes": [
+              488
+            ],
+            "otherStreamBytes": 9,
+            "bodySha256": "cca6554b6727bb058abd89fc4e6e815f556d7864f2cc2d11978cd9c5b26ef77c"
+          },
+          "deflate": {
+            "tlsRecordBytes": [
+              637
+            ],
+            "otherStreamBytes": 9,
+            "bodySha256": "db61ddd0f057e4aab22b9be620359e9fe2b317a0d457678ec28cdf0194297fa6"
+          },
+          "deflate;q=1": {
+            "tlsRecordBytes": [
+              637
+            ],
+            "otherStreamBytes": 9,
+            "bodySha256": "db61ddd0f057e4aab22b9be620359e9fe2b317a0d457678ec28cdf0194297fa6"
+          },
+          "gzip": {
+            "tlsRecordBytes": [
+              647
+            ],
+            "otherStreamBytes": 9,
+            "bodySha256": "99558a1599cad03e52b75fa90201ae2d96ed7353f82b4f5403c819a07d5a62db"
+          },
+          "gzip;q=1": {
+            "tlsRecordBytes": [
+              647
+            ],
+            "otherStreamBytes": 9,
+            "bodySha256": "99558a1599cad03e52b75fa90201ae2d96ed7353f82b4f5403c819a07d5a62db"
+          },
+          "identity": {
+            "tlsRecordBytes": [
+              99,
+              1069
+            ],
+            "otherStreamBytes": 9,
+            "bodySha256": "54c2cfd40cf8b9844f1ffb75ae6114b4d1b25211f1ca4b3224105d75ee74b900"
+          },
+          "identity;q=1": {
+            "tlsRecordBytes": [
+              99,
+              1069
+            ],
+            "otherStreamBytes": 9,
+            "bodySha256": "54c2cfd40cf8b9844f1ffb75ae6114b4d1b25211f1ca4b3224105d75ee74b900"
+          }
+        }
+      ]
+    },
+    "after": {
+      "utc": "2026-12-01T20:55:13.694479+00:00",
+      "samples": [
+        {
+          "br": {
+            "tlsRecordBytes": [
+              488
+            ],
+            "otherStreamBytes": 9,
+            "bodySha256": "cca6554b6727bb058abd89fc4e6e815f556d7864f2cc2d11978cd9c5b26ef77c"
+          },
+          "br;q=1": {
+            "tlsRecordBytes": [
+              488
+            ],
+            "otherStreamBytes": 9,
+            "bodySha256": "cca6554b6727bb058abd89fc4e6e815f556d7864f2cc2d11978cd9c5b26ef77c"
+          },
+          "deflate": {
+            "tlsRecordBytes": [
+              637
+            ],
+            "otherStreamBytes": 9,
+            "bodySha256": "db61ddd0f057e4aab22b9be620359e9fe2b317a0d457678ec28cdf0194297fa6"
+          },
+          "deflate;q=1": {
+            "tlsRecordBytes": [
+              637
+            ],
+            "otherStreamBytes": 9,
+            "bodySha256": "db61ddd0f057e4aab22b9be620359e9fe2b317a0d457678ec28cdf0194297fa6"
+          },
+          "gzip": {
+            "tlsRecordBytes": [
+              647
+            ],
+            "otherStreamBytes": 9,
+            "bodySha256": "99558a1599cad03e52b75fa90201ae2d96ed7353f82b4f5403c819a07d5a62db"
+          },
+          "gzip;q=1": {
+            "tlsRecordBytes": [
+              647
+            ],
+            "otherStreamBytes": 9,
+            "bodySha256": "99558a1599cad03e52b75fa90201ae2d96ed7353f82b4f5403c819a07d5a62db"
+          },
+          "identity": {
+            "tlsRecordBytes": [
+              99,
+              1069
+            ],
+            "otherStreamBytes": 9,
+            "bodySha256": "54c2cfd40cf8b9844f1ffb75ae6114b4d1b25211f1ca4b3224105d75ee74b900"
+          },
+          "identity;q=1": {
+            "tlsRecordBytes": [
+              1146
+            ],
+            "otherStreamBytes": 9,
+            "bodySha256": "54c2cfd40cf8b9844f1ffb75ae6114b4d1b25211f1ca4b3224105d75ee74b900"
+          }
+        },
+        {
+          "br": {
+            "tlsRecordBytes": [
+              488
+            ],
+            "otherStreamBytes": 9,
+            "bodySha256": "cca6554b6727bb058abd89fc4e6e815f556d7864f2cc2d11978cd9c5b26ef77c"
+          },
+          "br;q=1": {
+            "tlsRecordBytes": [
+              488
+            ],
+            "otherStreamBytes": 9,
+            "bodySha256": "cca6554b6727bb058abd89fc4e6e815f556d7864f2cc2d11978cd9c5b26ef77c"
+          },
+          "deflate": {
+            "tlsRecordBytes": [
+              637
+            ],
+            "otherStreamBytes": 9,
+            "bodySha256": "db61ddd0f057e4aab22b9be620359e9fe2b317a0d457678ec28cdf0194297fa6"
+          },
+          "deflate;q=1": {
+            "tlsRecordBytes": [
+              637
+            ],
+            "otherStreamBytes": 9,
+            "bodySha256": "db61ddd0f057e4aab22b9be620359e9fe2b317a0d457678ec28cdf0194297fa6"
+          },
+          "gzip": {
+            "tlsRecordBytes": [
+              647
+            ],
+            "otherStreamBytes": 9,
+            "bodySha256": "99558a1599cad03e52b75fa90201ae2d96ed7353f82b4f5403c819a07d5a62db"
+          },
+          "gzip;q=1": {
+            "tlsRecordBytes": [
+              647
+            ],
+            "otherStreamBytes": 9,
+            "bodySha256": "99558a1599cad03e52b75fa90201ae2d96ed7353f82b4f5403c819a07d5a62db"
+          },
+          "identity": {
+            "tlsRecordBytes": [
+              99,
+              1069
+            ],
+            "otherStreamBytes": 9,
+            "bodySha256": "54c2cfd40cf8b9844f1ffb75ae6114b4d1b25211f1ca4b3224105d75ee74b900"
+          },
+          "identity;q=1": {
+            "tlsRecordBytes": [
+              1146
+            ],
+            "otherStreamBytes": 9,
+            "bodySha256": "54c2cfd40cf8b9844f1ffb75ae6114b4d1b25211f1ca4b3224105d75ee74b900"
+          }
+        },
+        {
+          "br": {
+            "tlsRecordBytes": [
+              488
+            ],
+            "otherStreamBytes": 9,
+            "bodySha256": "cca6554b6727bb058abd89fc4e6e815f556d7864f2cc2d11978cd9c5b26ef77c"
+          },
+          "br;q=1": {
+            "tlsRecordBytes": [
+              488
+            ],
+            "otherStreamBytes": 9,
+            "bodySha256": "cca6554b6727bb058abd89fc4e6e815f556d7864f2cc2d11978cd9c5b26ef77c"
+          },
+          "deflate": {
+            "tlsRecordBytes": [
+              637
+            ],
+            "otherStreamBytes": 9,
+            "bodySha256": "db61ddd0f057e4aab22b9be620359e9fe2b317a0d457678ec28cdf0194297fa6"
+          },
+          "deflate;q=1": {
+            "tlsRecordBytes": [
+              637
+            ],
+            "otherStreamBytes": 9,
+            "bodySha256": "db61ddd0f057e4aab22b9be620359e9fe2b317a0d457678ec28cdf0194297fa6"
+          },
+          "gzip": {
+            "tlsRecordBytes": [
+              647
+            ],
+            "otherStreamBytes": 9,
+            "bodySha256": "99558a1599cad03e52b75fa90201ae2d96ed7353f82b4f5403c819a07d5a62db"
+          },
+          "gzip;q=1": {
+            "tlsRecordBytes": [
+              647
+            ],
+            "otherStreamBytes": 9,
+            "bodySha256": "99558a1599cad03e52b75fa90201ae2d96ed7353f82b4f5403c819a07d5a62db"
+          },
+          "identity": {
+            "tlsRecordBytes": [
+              99,
+              1069
+            ],
+            "otherStreamBytes": 9,
+            "bodySha256": "54c2cfd40cf8b9844f1ffb75ae6114b4d1b25211f1ca4b3224105d75ee74b900"
+          },
+          "identity;q=1": {
+            "tlsRecordBytes": [
+              1146
+            ],
+            "otherStreamBytes": 9,
+            "bodySha256": "54c2cfd40cf8b9844f1ffb75ae6114b4d1b25211f1ca4b3224105d75ee74b900"
+          }
+        }
+      ]
+    },
+    "method": "Three fresh, normally verified TLS 1.3 connections per header and runtime. Counts include every complete TLS record containing a response frame for stream 1. Control frames sharing a record appear under otherStreamBytes."
+  },
+  "verification": {
+    "before": {
+      "freshCertificateHandshakes": 12,
+      "liveHttp1AndHttp2Checks": 120,
+      "aliasChecks": 12,
+      "http3Checks": 36,
+      "certificateLogSha256": "24fe93307d0f9740b1144c1aad8c3070b3740a73887f72b48a03379ba41edb86",
+      "tlsRecordLogSha256": "a0837c5569b18c80ee65cd5850642f68cdc71c687d06c26d106b3c0ad096dfde"
+    },
+    "after": {
+      "freshCertificateHandshakes": 12,
+      "liveHttp1AndHttp2Checks": 120,
+      "aliasChecks": 12,
+      "http3Checks": 36,
+      "certificateLogSha256": "b925c8bf4d1e3527f826002329217f0c3b9365a53f0faf542f135998e9767d17",
+      "tlsRecordLogSha256": "de0dc5fb4c4e56d35e1f6a53870b34cbae50178629021927348e11c039b5b559"
+    }
+  }
+}

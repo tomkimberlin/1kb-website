@@ -31,6 +31,6 @@
   },
   "coldHttp2": {
     "path": "measurements/cold-http2-20261201.json",
-    "sha256": "a2eeb8093392a643f442fb917bbbb11e5b313ddc5804f015449eb4d94a161cd0"
+    "sha256": "59885b69b313268924cea374fb8129fe0d5334064ac81fa566aed993a205c7af"
   }
 }
