@@ -68,6 +68,8 @@ Native nginx ACME renews ECDSA certificates using Let's Encrypt's `tlsserver` pr
 
 Optional compression tests a bounded distance-code pool, retaining the baseline recipe and smaller exact saved output. It receives public PEM files only, without network or private keys, with a 45-second deadline and five-second stop grace. Failure permits renewal with normal compression. The runtime accepts cached encodings only after complete decompression and exact comparison. Refreshing unchanged certificates' compression requires running the helper, testing and reloading nginx.
 
+At configuration load, the static certificate cache also tries Zstandard level 16 on certificate bodies up to 16 KiB. It installs a shorter stream only after decoding it to the same certificate. [December measurements](../measurements/certificate-zstd-20261201-local.json).
+
 Standalone `python3 tools/optimize-certificates.py --build-encoder ENCODER.so` needs Python 3.12+ and a C compiler. Reusing `--encoder ENCODER.so` requires its generated `ENCODER.so.json`; `--archive` supplies pinned sources offline.
 
 DNS updates confirm IPv4 changes with a second lookup. Store the Cloudflare token at `secrets/cloudflare-dns-token`, root-owned mode 600 inside a mode-700 directory, outside the container. It needs Zone / DNS / Edit access and must work after an IP change. `--verify-write` submits the current address to check access.

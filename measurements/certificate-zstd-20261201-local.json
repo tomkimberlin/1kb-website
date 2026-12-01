@@ -1,0 +1,169 @@
+{
+  "date": "2026-12-01",
+  "scope": "Live baseline plus isolated candidate. Certificate handshake-message bytes include 12 bytes of framing; these are components, not complete TLS exchange totals.",
+  "server": {
+    "imageId": "sha256:9076356c311a22cf274c1936f9b15ffd47ed707feff1174e3b136779ffedb7a2",
+    "nginx": "1.30.7",
+    "openssl": "3.5.9",
+    "zstd": "1.5.7",
+    "libzstdSha256": "a0a285da817a61e65d9e89bbfd38243cf8a4798cc429adc2772b5931f1d4fbb6"
+  },
+  "method": "Each live sample used a fresh verified TLS 1.3 connection with h2 ALPN and exactly one advertised certificate algorithm. The origin image libraries reproduced the complete baseline payloads. Candidates used the same public certificate bodies and the production Zstandard 1.5.7 library. The two rows without hostnames are archived public fixtures.",
+  "chains": [
+    {
+      "host": "tomkimberlin.com",
+      "inputSha256": "a06bcd7a74dc9dade04c40a196137141c790add620d9ad5fa64e60073887e8d1",
+      "inputBytes": 2206,
+      "stock": {
+        "messageBytes": 1588,
+        "payloadSha256": "5c0d0ad41f40119f7ef792bc6aee56fe1abf1017c3215b284456600990063a81"
+      },
+      "candidate": {
+        "messageBytes": 1551,
+        "payloadSha256": "744c42a41da8c60c70774b3311468d1d3eda7022ad9893db9902fc946b328cdf"
+      },
+      "medianOneShotCpuMicroseconds": {
+        "level3": 37.4,
+        "level16": 141.9
+      },
+      "liveStockReadAt": "2026-12-01T20:13:06.609246+00:00",
+      "liveOtherMessageBytes": {
+        "zlib": 1589,
+        "brotli": 1486
+      }
+    },
+    {
+      "host": "www.tomkimberlin.com",
+      "inputSha256": "354f83e7797c442827915be08efabf0844693066382d213f64fe2b56dbd194c6",
+      "inputBytes": 2221,
+      "stock": {
+        "messageBytes": 1596,
+        "payloadSha256": "50febeae1a7fe820182b9d571bc8e92285ec123d440fd80b561f78c3bf10a84d"
+      },
+      "candidate": {
+        "messageBytes": 1555,
+        "payloadSha256": "6a4e5822963a79b9d1b7c344dde36939d942e1e10131dfc3a44009c1945d307c"
+      },
+      "medianOneShotCpuMicroseconds": {
+        "level3": 38.6,
+        "level16": 145.0
+      },
+      "liveStockReadAt": "2026-12-01T20:13:06.662831+00:00",
+      "liveOtherMessageBytes": {
+        "zlib": 1593,
+        "brotli": 1491
+      }
+    },
+    {
+      "host": "tom.kimberlin.net",
+      "inputSha256": "c6c94966ec285a4ef4e61eda3fff9e0d60632865050827ac9df7cfc74bb20eea",
+      "inputBytes": 2215,
+      "stock": {
+        "messageBytes": 1600,
+        "payloadSha256": "1105f8eabb521bae2f9dd410b93bf6dae0ae7dbcbfe734c71021ebd8aaf384d2"
+      },
+      "candidate": {
+        "messageBytes": 1562,
+        "payloadSha256": "ed3f81182a50a54591b6408137ffd49d534dedf15674879958827138697bed00"
+      },
+      "medianOneShotCpuMicroseconds": {
+        "level3": 38.6,
+        "level16": 144.3
+      },
+      "liveStockReadAt": "2026-12-01T20:13:06.741535+00:00",
+      "liveOtherMessageBytes": {
+        "zlib": 1598,
+        "brotli": 1496
+      }
+    },
+    {
+      "host": null,
+      "inputSha256": "06775c21de30195f66bf5f991e73fe3b5ab59c3195b46f620ee5b1119701e0d7",
+      "inputBytes": 2218,
+      "stock": {
+        "messageBytes": 1599,
+        "payloadSha256": "e425521c69ceadbafc1ca4f2d2cb09ec67cfd3cabcc97a6fb58047b44e78738e"
+      },
+      "candidate": {
+        "messageBytes": 1558,
+        "payloadSha256": "8df5d72d76bdbd27169227f0a4f3415349b352e93629ea8f464c5845f4b86991"
+      },
+      "medianOneShotCpuMicroseconds": {
+        "level3": 38.0,
+        "level16": 143.7
+      }
+    },
+    {
+      "host": null,
+      "inputSha256": "10d003a9fcefe2199c69d4a16f8916b3343947c88c83f254afbd558f5810b91f",
+      "inputBytes": 2220,
+      "stock": {
+        "messageBytes": 1608,
+        "payloadSha256": "46d9f3ffcc7b96a891fcb4dbb4cd96ab3e236331fe4ac779a11e0048f8f37449"
+      },
+      "candidate": {
+        "messageBytes": 1562,
+        "payloadSha256": "c99e2432ad719d9597f0b5a2adc7399f19ce8b1b2f1919e315a74897987b873d"
+      },
+      "medianOneShotCpuMicroseconds": {
+        "level3": 38.4,
+        "level16": 142.6
+      }
+    }
+  ],
+  "timing": "Seven alternating samples of 400 one-shot encodes per level per chain in a one-CPU, network-isolated container. CPU time includes the Python call and temporary buffer. nginx precomputes static certificates at configuration load.",
+  "isolatedNginx": {
+    "method": "Stock and patched nginx used the same generated ECDSA leaf, intermediate and root on a loopback-only network. The client verified the fixture CA and hostname, requested the document over HTTP/2, and compared each completely decoded chain and response.",
+    "decodedChainSha256": "dacd3c282b5a7b5469ce160af8bc5e5294902f4fd3408459cda0f252bfaa955e",
+    "candidateBinarySha256": "5b56cc7432aef5bab1547c9de120626ad65634f98c22dfb4a4ee4b39ef0c3be9",
+    "algorithmIds": {
+      "0": "uncompressed",
+      "1": "zlib",
+      "2": "Brotli",
+      "3": "Zstandard"
+    },
+    "handshakes": [
+      {
+        "offered": [
+          1
+        ],
+        "selected": 1,
+        "controlMessageBytes": 974,
+        "candidateMessageBytes": 974
+      },
+      {
+        "offered": [
+          2
+        ],
+        "selected": 2,
+        "controlMessageBytes": 907,
+        "candidateMessageBytes": 907
+      },
+      {
+        "offered": [
+          3
+        ],
+        "selected": 3,
+        "controlMessageBytes": 987,
+        "candidateMessageBytes": 965
+      },
+      {
+        "offered": [
+          3,
+          2,
+          1
+        ],
+        "selected": 3,
+        "controlMessageBytes": 987,
+        "candidateMessageBytes": 965
+      },
+      {
+        "offered": [],
+        "selected": 0,
+        "controlMessageBytes": 1677,
+        "candidateMessageBytes": 1677
+      }
+    ]
+  },
+  "reproduce": "node tools/reproduce-certificate-zstd-20261201.mjs (Node with Zstandard 1.5.7). The certificate-cache-test Docker target checks the installed stream, source mismatch and size guard using the fixed public PEM fixture."
+}
