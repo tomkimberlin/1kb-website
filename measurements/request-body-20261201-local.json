@@ -1,0 +1,55 @@
+{
+  "date": "2026-12-01",
+  "scope": "Isolated nginx worker on loopback with trusted disposable TLS certificates. Each static page route was compared with njs on a second listener.",
+  "released": {
+    "runtimeImage": "sha256:8d6a579c86b7e705f1e5f1e5967ea4569f8a8c39bb516e4fcef821c3d079f856",
+    "configSourceCommit": "f27de057311cfdc0a368eda23fb5a8ef3c9ab348",
+    "njsFinalResponsesBeforeFourByteBody": 0,
+    "nativeFinalResponsesBeforeFourByteBody": 24,
+    "requestsPerVariant": 24
+  },
+  "corrected": {
+    "runtimeImage": "sha256:affd24216ded4a02fb9680a8fc06fb466c128b82ebdaa388c0e9abdbd8210148",
+    "configSourceCommit": "236b8a771b28d10a6135363bd226c24fa658c50e",
+    "njsFinalResponsesBeforeFourByteBody": 0,
+    "nativeFinalResponsesBeforeFourByteBody": 0,
+    "requestsPerVariant": 24
+  },
+  "coverage": {
+    "protocols": [
+      "HTTP/1.1",
+      "HTTP/2",
+      "HTTP/3"
+    ],
+    "methods": [
+      "GET",
+      "HEAD"
+    ],
+    "acceptEncoding": [
+      "gzip, deflate, br, zstd",
+      "deflate, gzip, br, zstd"
+    ],
+    "bodyFraming": [
+      "fixed length",
+      "streamed"
+    ],
+    "waitBeforeBodyMs": 180,
+    "completedGetBytes": 376,
+    "completedHeadBytes": 0,
+    "additionalEdgeCasesPerVariant": 48,
+    "additionalEdgeScope": "Eight cases per method and protocol cover Expect, zero length, bodyless requests and 413 at a local eight-byte limit. Edges used the corrected image and its initial configuration at ebcd4cddf9998b6d239126c692079f8f9e3fe99d.",
+    "cancelledStreamsPerVariant": 2,
+    "cancelledStreamScope": "H2 and H3 clients cancelled after 3 of 8 declared bytes, then received the exact page on a new stream over the same connection."
+  },
+  "regressionProbe": {
+    "path": "tools/verify-request-body.py",
+    "sha256": "a165c4c2ffd9f0066d753b22aafa685ccd5f5acab57916397749e72932c7acaa",
+    "before": "Fails on early final headers",
+    "after": "24 passed"
+  },
+  "replay": {
+    "path": "tools/fixtures/request-body-20261201-replay.tar.gz",
+    "sha256": "5ba3983f9e1c391508c6f2301b69840055c48e9b6dd20acc46fbbed58aea6ddb",
+    "clientImage": "sha256:f3318da55445a0f69b27f8cd6f8b050a8c0e17eaaf7b728448f95638107c07ff"
+  }
+}
