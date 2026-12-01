@@ -42,6 +42,10 @@ The [October 22 bounded distance search](measurements/certificate-distance-pool-
 
 The [October 23 cache update](measurements/deployment-20261023-certificate.json) saves another 1 B on the main host and 3 B on `www`, preserving the exact decoded certificates. Complete messages are 1,498/1,502/1,503 B. The [saved streams](compression/certificates/README.md) retain their original producer metadata; the deployed encoder and renewal recipe are unchanged.
 
+## Repeated HTTP/2 page requests
+
+nginx can reuse the public HTML headers it already sent on a connection. In a test with the production nginx build, the first Brotli response used a 63 B header block. A repeat used 6 B with the same HTTP date and 29 B with a new date. The page, cache policy and date delivered to the client were the same in both builds. A client that reduces the header table below 4,096 B keeps the original encoding. [Measurements and replay command](measurements/http2-public-fields-20261201-local.json).
+
 ## TLS handshake records
 
 The runtime includes the [TLS flight patch](server/tls-flight.patch). The patch combines the server's encrypted TLS 1.3 handshake messages into fewer records. With the tested AES-128-GCM cipher and no padding, each record adds 22 bytes: a five-byte header, one inner content-type byte and a 16-byte authentication tag.
