@@ -157,7 +157,7 @@ if name=='openssl':
   print(base64.b64encode(data).decode())
   if os.environ.get('MOCK_CERT_PEER_MALFORMED')!='1':print('-----END CERTIFICATE-----')
   print('Session diagnostics after the public certificate.')
-  sys.exit(0)
+  sys.exit(1 if os.environ.get('MOCK_CERT_TLS_ERROR_AFTER_CHAIN')=='1' else 0)
  if args[0]=='verify':sys.exit(0 if Path(args[-1]).read_text().startswith('VALID:') else 1)
  if args[0]=='x509':
   cert=Path(args[args.index('-in')+1]);data=cert.read_text();domain=cert.name[:-4]
@@ -288,6 +288,9 @@ class DeploymentTests(unittest.TestCase):
   self.assertEqual(os.readlink(self.base/'tls/current'),first)
   later=self.events()[events:]
   self.assertFalse(any(x['kind'] in ['optimizer','docker'] for x in later))
+  checked=[Path(x['path']).parent for x in later if x['kind']=='certificate-check']
+  self.assertEqual(checked,[(self.base/'tls/current').resolve()]*3)
+  self.assertEqual(sum(x['kind']=='certificate-probe' for x in later),3)
   self.assertFalse(list((self.base/'tls/releases').glob('.pending.*')))
   data=b''.join((self.base/'tls/current'/(domain+'.crt')).read_bytes() for domain in ['tomkimberlin.com','www.tomkimberlin.com','tom.kimberlin.net'])
   self.assertEqual((self.base/'state/certificate-fingerprint').read_text().strip(),hashlib.sha256(data).hexdigest())
@@ -444,6 +447,22 @@ class DeploymentTests(unittest.TestCase):
     self.assertEqual(os.readlink(self.base/'tls/current'),'releases/old')
     self.assertFalse((self.base/'state/certificate-fingerprint').exists())
     self.assert_certificate_probe_cleanup()
+ def test_failed_handshake_with_the_expected_peer_chain_is_rejected(self):
+  result=self.run_script('publish-certificates.sh',{'MOCK_CERT_TLS_ERROR_AFTER_CHAIN':'1'})
+  self.assertNotEqual(result.returncode,0)
+  self.assertFalse((self.base/'state/certificate-fingerprint').exists())
+  self.assertEqual(os.readlink(self.base/'tls/current'),'releases/old')
+  self.assert_certificate_probe_cleanup()
+ def test_unchanged_inputs_still_require_the_matching_private_key(self):
+  result=self.run_script('publish-certificates.sh')
+  self.assertEqual(result.returncode,0,result.stderr)
+  previous=os.readlink(self.base/'tls/current')
+  stamp=(self.base/'state/certificate-fingerprint').read_bytes()
+  result=self.run_script('publish-certificates.sh',{'MOCK_KEY_MISMATCH':'1'})
+  self.assertNotEqual(result.returncode,0)
+  self.assertEqual(os.readlink(self.base/'tls/current'),previous)
+  self.assertEqual((self.base/'state/certificate-fingerprint').read_bytes(),stamp)
+  self.assert_certificate_probe_cleanup()
  def test_certificate_handshake_deadline_is_bounded(self):
   result=self.run_script('publish-certificates.sh',{'MOCK_CERT_PROBE_TIMEOUT':'1'})
   self.assertNotEqual(result.returncode,0,result.stdout+result.stderr)
