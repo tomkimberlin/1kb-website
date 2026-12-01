@@ -111,5 +111,9 @@
     ],
     "responsesPerConnectionInFramingCheck": 4
   },
-  "replayArchiveSha256": "f17d6eac30546ff45328cab35082ce613fd522e371eb6a78cf3ae8b43753323d"
+  "replay": {
+    "path": "tools/fixtures/alias-redirect-20261201-replay.tar.gz",
+    "sha256": "f17d6eac30546ff45328cab35082ce613fd522e371eb6a78cf3ae8b43753323d",
+    "instructions": "Extract the archive and follow its README to repeat the response and worker-CPU measurements on a Linux Docker host."
+  }
 }

@@ -475,6 +475,11 @@ export function renderMeasuredHistory(args,archived=false) {
 }
 
 export function renderSplitCandidate(page,ref) {
+  if(page.aliasRedirectEvidence) return `${markers('candidate')[0]}
+## HTTPS redirects awaiting deployment
+
+Both aliases finish their redirects in nginx. The main page uses its existing body reader for framed requests. [Redirect CPU measurements](${page.aliasRedirectEvidence.path}) · [Build and browser checks](${ref.path}).
+${markers('candidate')[1]}`;
   return `${markers('candidate')[0]}
 ## Local page build awaiting verification
 
@@ -780,11 +785,26 @@ export function checkComparison({root=process.cwd(),pointer='measurements/compar
     working[key]={bytes:contents.length,sha256:hash(contents)};
   }
   need(hash(readFileSync(resolve(root,'index.html')))===working.html.sha256,'Working source and build differ');
-  const changed=Object.keys(live).some(k=>!equal(working[k],live[k]));
+  const handler=split?hash(readFileSync(resolve(root,'server/site.js'))):null;
+  const changed=Object.keys(live).some(k=>!equal(working[k],live[k]))
+    || split&&handler!==latestPage.verification.handlerSha256;
   if(changed) {
     need(keys(config.candidate,['page']),'A changed working build needs an explicit local candidate');
     const candidate=record(config.candidate.page);
     need(candidate.scope==='local build'||candidate.verification?.browserCandidateSha256===candidate.htmlSha256,'Candidate must carry explicitly local build or browser evidence');
+    if(split&&handler!==latestPage.verification.handlerSha256) {
+      need(candidate.verification?.handlerSha256===handler,'Local candidate handler differs from working source');
+      const browser=record(candidate.browserEvidence);
+      need(browser.handlerSha256===handler&&browser.verifierSha256===hash(readFileSync(resolve(root,'tools/verify-page.mjs')))
+        &&browser.candidate?.htmlSha256===working.html.sha256,'Local candidate browser evidence differs from working sources');
+    }
+    if(candidate.serverSources) {
+      need(keys(candidate.serverSources,['server/nginx.conf','server/site.js','server/bodyless-request.patch'])
+        &&/^[0-9a-f]{40}$/.test(candidate.sourceCommit),'Invalid local server source pins');
+      for(const [file,sha256] of Object.entries(candidate.serverSources))
+        need(hash(immutableSource(candidate.sourceCommit,file))===sha256&&hash(readFileSync(resolve(root,file)))===sha256,
+          'Local server source differs from the recorded commit: '+file);
+    }
     for(const key of Object.keys(working))need(candidate[key]===working[key].bytes&&candidate[key+'Sha256']===working[key].sha256,'Local candidate evidence is stale');
     need(block(doc,'candidate')===(split?renderSplitCandidate(candidate,config.candidate.page):renderCandidate(candidate,config.candidate.page)),'Local candidate comparison section is stale');
   } else need(!Object.hasOwn(config,'candidate')&&block(doc,'candidate',false)===null,'Remove the local candidate after live publication');
