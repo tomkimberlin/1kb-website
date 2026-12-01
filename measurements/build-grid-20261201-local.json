@@ -1,0 +1,78 @@
+{
+  "date": "2026-12-01",
+  "scope": "Local build CPU and elapsed time on Cortex.",
+  "baselineCommit": "719fa10227c6956ff7593425f6a25165f7b0bd8d",
+  "buildSha256": {
+    "before": "d893c2873ee422fc86ed4a6a4f31d335a587df1dfea6e64bd8ed0abbe94beb99",
+    "after": "1b28a5ab281143e448f99ad7c5833f336b7028cdb5009e6fdd3e3953ab455f7d"
+  },
+  "environment": {
+    "os": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+    "cpu": "Apple M5 Max",
+    "node": "24.22.1",
+    "brotli": "1.2.0",
+    "npm": "11.19.1"
+  },
+  "method": {
+    "command": "npm run build",
+    "instructions": "Use two worktrees at the baseline commit. Copy the build.mjs matching the after hash into the second worktree. Warm each once. Time eight pairs, alternating before/after and after/before. Each sample runs npm in a fresh process. Compare all six output files after every run.",
+    "wallTimer": "time.perf_counter() around subprocess.run",
+    "cpuTimer": "resource.getrusage(RUSAGE_CHILDREN) user plus system time difference"
+  },
+  "gridSettings": 5988,
+  "brotliCalls": {
+    "before": 5988,
+    "after": 1474
+  },
+  "medianSeconds": {
+    "before": {
+      "wallSeconds": 0.8565,
+      "cpuSeconds": 0.8638
+    },
+    "after": {
+      "wallSeconds": 0.393,
+      "cpuSeconds": 0.3909
+    }
+  },
+  "sampleSeconds": {
+    "before": {
+      "wallSeconds": [0.8503, 0.8592, 0.8538, 0.8656, 0.8617, 0.8402, 0.8436, 0.8593],
+      "cpuSeconds": [0.8576, 0.8672, 0.8609, 0.8688, 0.8691, 0.8456, 0.8459, 0.8667]
+    },
+    "after": {
+      "wallSeconds": [0.3876, 0.3988, 0.3898, 0.3936, 0.3924, 0.3832, 0.4154, 0.3939],
+      "cpuSeconds": [0.3868, 0.3953, 0.3887, 0.3916, 0.3902, 0.3812, 0.412, 0.3923]
+    }
+  },
+  "identicalOutputsSha256": {
+    "build-report.json": "b9164eb77a56bfb8c53495540022586afa5990960f4610edbb21a0c91e8f06a9",
+    "public/index.html": "86b1f6f2777fbfe9e98fcbe43456e85c87829ed03c10d8bd911271fd463a277c",
+    "public/index.html.br": "f00a257e27c2e885ca6ccf6eadf528b1a515c4e7b5cff66dafa86a97b3d40d23",
+    "public/index.html.deflate": "cabe88e1a49c043e161b20df261047e18436a3f8dfb1ec694759a21035b667a8",
+    "public/index.html.gz": "21b3bde501aa90645302879dd0abbd1d06c2741bc9a8124f74e0a29eb422cb4b",
+    "public/representations.json": "6e9ace60ad4bc50f3fff556b7a99d75977efadda39f406a6b59b3a7a70c111eb"
+  },
+  "validation": {
+    "runtimes": [
+      "Node 24.22.1 with Brotli 1.2.0",
+      "Node 24.22.3 with Brotli 1.2.1"
+    ],
+    "inputs": [
+      "Current source with and without saved encodings",
+      "Empty and five-byte input",
+      "Historical pages 98046b6 and 6e0ff7e",
+      "17,384 bytes of repeated text",
+      "4,200 bytes of deterministic random hexadecimal text over budget"
+    ],
+    "trialCheck": "Compared the SHA-256 of every skipped compressed stream with an earlier retained stream. Matched first-winner parameters and all build outputs, or the same budget error. Forced an unreviewed Brotli version to exercise all settings.",
+    "sizeBoundary": "On Node 24.22.1, exhaustive and optimized builds also matched for 1,048,575 and 1,048,576 repeated ASCII bytes, including the expected gzip budget error. The optimized encoder made 1,474 and 1,924 calls respectively.",
+    "ciTest": "node --test --test-name-pattern=\"real Brotli grid\" server/site.test.mjs (after npm run build)"
+  },
+  "sourceReview": {
+    "modesAndSizeHint": "https://github.com/google/brotli/blob/v1.2.1/c/enc/encode.c",
+    "qualityThresholds": "https://github.com/google/brotli/blob/v1.2.1/c/enc/quality.h",
+    "sizeHint": "The encoder uses the hint only at the 1 MiB threshold. With a shorter source, the inferred size and exact hint are both below it.",
+    "mode": "Text and generic select the same parameters. Font forces postfix 1 and direct 12 at qualities 4 through 11. Generic already evaluated that pair for both context settings. At qualities 0 through 3 both distance and context settings have no effect.",
+    "versions": "encode.c, quality.h, metablock.c and params.h matched byte-for-byte between Brotli 1.2.0, 1.2.1 and the dependencies in Node 24.22.1 and 24.22.3."
+  }
+}

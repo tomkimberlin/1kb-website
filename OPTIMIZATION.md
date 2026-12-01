@@ -65,6 +65,8 @@ Brotli takes advantage of repeated strings, a built-in dictionary and the distri
 
 The build compares thousands of Brotli settings and checks that every compressed file decodes exactly to the source. Broader searches try different serializations of the same page. An alternate encoder and longer gzip searches provide another check on the result. “Maximum quality” is a search setting, not a guarantee that every other configuration produces a larger file.
 
+On the December page, 4,514 settings produced the same stream as an earlier setting. Skipping those calls reduced the median local build from 0.86 to 0.39 seconds. [Benchmark and reproduction](measurements/build-grid-20261201-local.json).
+
 Eventually the stock encoder stopped at 320 bytes. Two changes to its internal search found a 318-byte encoding of exactly the same HTML: a shorter window for estimating nearby literal frequencies, and a slightly higher estimated cost for those literals. That nudged the encoder toward different matches. The output is still ordinary Brotli, readable by an unmodified decoder; neither the browser nor the server needs a custom compression library.
 
 The Huffman stage saved another byte. Preserving shorter runs of zero counts and adjusting the bias used to smooth nearby counts made the code trees cheaper to describe. That version reached 317 bytes, with the HTML unchanged.

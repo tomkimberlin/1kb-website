@@ -27,6 +27,11 @@ const reviewedTools={
  'server/verify-alias.mjs':'3da19f8a883eeff511374263dba231cc4e9d45476a4c116dce29d02b25edbc79',
  'server/verify-response.mjs':'3e57f69039e0cf0adfd358888bb17b32eb2c8d034ce4c71be240a28b22e05d06'
 };
+// Both reviewed builds select the first shortest stock stream. Keep the
+// independent exhaustive replay below for historical and current commits.
+const reviewedToolSets=[reviewedTools,{...reviewedTools,
+ 'build.mjs':'1b28a5ab281143e448f99ad7c5833f336b7028cdb5009e6fdd3e3953ab455f7d'
+}];
 
 function browserMatrix(rows,source,label) {
  const matrix=['chromium','webkit'].flatMap(engine=>[320,402,768,1440].flatMap(width=>['light','dark'].map(theme=>`${engine}-${width}-${theme}`)));
@@ -200,8 +205,8 @@ export function checkPageState({root,page,deployment,refs,record,immutableSource
   need(keys(v.publicVerificationEnvironment,cleanEnvironment)&&Object.values(v.publicVerificationEnvironment).every(value=>value===null),'Public verification environment is tainted or unknown');
   need(keys(v.privateLogHashes,['deploy','build','live','alias','publicEnvironment','readback'])&&Object.values(v.privateLogHashes).every(digest)
    &&['deploy','build','live','alias','publicEnvironment'].every(k=>v.privateLogHashes[k]!==v.privateLogHashes.readback),'Page verification log hashes missing or reused');
-  need(eq(v.toolSha256,reviewedTools),'Page verification tool identities are not reviewed');
-  for(const [path,sha256] of Object.entries(reviewedTools))need(hash(immutableSource(d.pageCommit,path))===sha256,'Page verifier differs from immutable commit');
+  need(reviewedToolSets.some(tools=>eq(v.toolSha256,tools)),'Page verification tool identities are not reviewed');
+  for(const [path,sha256] of Object.entries(v.toolSha256))need(hash(immutableSource(d.pageCommit,path))===sha256,'Page verifier differs from immutable commit');
   // Expected build identities are distinct from aggregate command outcomes.
   // They are not reconstructed per-request observations.
   need(Array.isArray(d.representations)&&d.representations.length===4,'Expected page representations missing');
