@@ -1,0 +1,117 @@
+--- a/src/http/modules/ngx_http_ssl_brotli_cache.h
++++ b/src/http/modules/ngx_http_ssl_brotli_cache.h
+@@ -6,6 +6,7 @@
+ #include <openssl/evp.h>
+ #include <brotli/decode.h>
+ #include <zstd.h>
++#include <zlib.h>
+ #include <sys/stat.h>
+ #include <fcntl.h>
+ #include <unistd.h>
+@@ -87,9 +88,23 @@
+     OPENSSL_free(normal);
+ }
+ 
++static int
++ngx_ssl_cert_cache_decode_encoding(int alg, const unsigned char *src,
++    size_t len, unsigned char *out, size_t expected)
++{
++    uLong compressed = (uLong) len;
++    uLongf output = (uLongf) expected;
++
++    if (alg == TLSEXT_comp_cert_zlib) {
++        return uncompress2(out, &output, src, &compressed) == Z_OK
++               && output == expected && compressed == len;
++    }
++    return ngx_ssl_cert_cache_decode(src, len, out, expected);
++}
++
+ /* 1 installs; 0 preserves the normal cache. NULL reason is an ordinary miss. */
+ static int
+-ngx_ssl_cert_cache_load(SSL_CTX *ctx, const char *directory,
++ngx_ssl_cert_cache_load_encoding(SSL_CTX *ctx, const char *directory, int alg,
+     const char **reason)
+ {
+     static const char hex[] = "0123456789abcdef";
+@@ -103,7 +118,7 @@
+     struct stat st;
+ 
+     *reason = "cannot generate the configured Certificate body";
+-    normal_len = SSL_CTX_get1_compressed_cert(ctx, TLSEXT_comp_cert_brotli,
++    normal_len = SSL_CTX_get1_compressed_cert(ctx, alg,
+                                              &normal, &raw);
+     if (normal_len == 0 || raw == 0 || raw > NGX_SSL_CERT_BODY_LIMIT
+         || normal_len > NGX_SSL_CERT_BODY_LIMIT)
+@@ -114,11 +129,13 @@
+     body = OPENSSL_malloc(raw);
+     decoded = OPENSSL_malloc(raw);
+     if (body == NULL || decoded == NULL
+-        || !ngx_ssl_cert_cache_decode(normal, normal_len, body, raw))
+-    {
+-        goto done;
+-    }
+-    ngx_ssl_cert_cache_try_zstd(ctx, body, raw, decoded);
++        || !ngx_ssl_cert_cache_decode_encoding(alg, normal, normal_len, body, raw))
++    {
++        goto done;
++    }
++    if (alg == TLSEXT_comp_cert_brotli) {
++        ngx_ssl_cert_cache_try_zstd(ctx, body, raw, decoded);
++    }
+     if (!EVP_Digest(body, raw, digest, &digest_len, EVP_sha256(), NULL)
+         || digest_len != 32)
+     {
+@@ -139,7 +156,7 @@
+         path[dir_len + 2*i] = hex[digest[i] >> 4];
+         path[dir_len + 2*i + 1] = hex[digest[i] & 15];
+     }
+-    memcpy(path + dir_len + 64, ".br", 4);
++    memcpy(path + dir_len + 64, alg == TLSEXT_comp_cert_zlib ? ".zz" : ".br", 4);
+     fd = open(path, O_RDONLY | O_NONBLOCK);
+     if (fd == -1) {
+         *reason = errno == ENOENT ? NULL : "cannot open cache entry";
+@@ -174,13 +191,13 @@
+         goto done;
+     }
+     *reason = "cache entry does not exactly match the configured Certificate body";
+-    if (!ngx_ssl_cert_cache_decode(candidate, length, decoded, raw)
++    if (!ngx_ssl_cert_cache_decode_encoding(alg, candidate, length, decoded, raw)
+         || memcmp(body, decoded, raw) != 0)
+     {
+         goto done;
+     }
+     *reason = "cannot install validated cache entry";
+-    installed = SSL_CTX_set1_compressed_cert(ctx, TLSEXT_comp_cert_brotli,
++    installed = SSL_CTX_set1_compressed_cert(ctx, alg,
+                                            candidate, length, raw);
+     if (installed) {
+         *reason = NULL;
+@@ -202,4 +219,12 @@
+     }
+     return installed;
+ }
++
++static int
++ngx_ssl_cert_cache_load(SSL_CTX *ctx, const char *directory,
++    const char **reason)
++{
++    return ngx_ssl_cert_cache_load_encoding(ctx, directory,
++                                             TLSEXT_comp_cert_brotli, reason);
++}
+ #endif
+--- a/src/http/modules/ngx_http_ssl_module.c
++++ b/src/http/modules/ngx_http_ssl_module.c
+@@ -1040,4 +1040,13 @@
+                           "Brotli certificate cache ignored: %s", reason);
+         }
++
++        if (!ngx_ssl_cert_cache_load_encoding(conf->ssl.ctx,
++                  (char *) conf->certificate_brotli_cache.data,
++                  TLSEXT_comp_cert_zlib, &reason)
++            && reason != NULL)
++        {
++            ngx_log_error(NGX_LOG_WARN, cf->log, 0,
++                          "zlib certificate cache ignored: %s", reason);
++        }
+     }
+ #endif

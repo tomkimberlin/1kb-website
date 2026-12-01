@@ -109,6 +109,39 @@ static void check_zstd_public_fixture(unsigned char *raw, size_t length) {
            baseline_size, size);
 }
 static void write_entry(const void *p,size_t n) {FILE *f=fopen(entry,"wb");CHECK(f);CHECK(fwrite(p,1,n,f)==n);CHECK(!fclose(f));}
+static void check_zlib_public_fixture(const char *fixture, const unsigned char *raw,
+    size_t length)
+{
+    unsigned char candidate[65536], decoded[65536];
+    const char *reason;
+    FILE *file = fopen(fixture, "rb");
+    CHECK(file);
+    size_t size = fread(candidate, 1, sizeof(candidate), file);
+    CHECK(feof(file) && size > 0 && size < sizeof(candidate) && fclose(file) == 0);
+    CHECK(ngx_ssl_cert_cache_decode_encoding(TLSEXT_comp_cert_zlib, candidate,
+                                             size, decoded, length));
+    CHECK(memcmp(decoded, raw, length) == 0);
+
+    strcpy(entry + strlen(entry) - 3, ".zz");
+    unlink(entry);
+    CHECK(SSL_CTX_compress_certs(ctx, TLSEXT_comp_cert_zlib));
+    OSSL_COMP_CERT **slot = &ctx->cert->key->comp_cert[TLSEXT_comp_cert_zlib];
+    OSSL_COMP_CERT *stock = *slot;
+    CHECK(stock && size < stock->len);
+    CHECK(!ngx_ssl_cert_cache_load_encoding(ctx, "cache", TLSEXT_comp_cert_zlib,
+                                            &reason) && !reason && *slot == stock);
+    candidate[size] = 0;
+    write_entry(candidate, size + 1);
+    CHECK(!ngx_ssl_cert_cache_load_encoding(ctx, "cache", TLSEXT_comp_cert_zlib,
+                                            &reason) && reason && *slot == stock);
+    write_entry(candidate, size);
+    CHECK(ngx_ssl_cert_cache_load_encoding(ctx, "cache", TLSEXT_comp_cert_zlib,
+                                           &reason) && !reason);
+    CHECK((*slot)->len == size && memcmp((*slot)->data, candidate, size) == 0);
+    CHECK(unlink(entry) == 0);
+    strcpy(entry + strlen(entry) - 3, ".br");
+}
+
 static void check_cache(int installed) {
     OSSL_COMP_CERT *cached=ctx->cert->key->comp_cert[TLSEXT_comp_cert_brotli];
     CHECK(cached && cached->len==(installed?bestlen:baseline_len));
@@ -197,7 +230,7 @@ static void allocation_faults(void)
 }
 
 int main(int argc, char **argv) {
-    CHECK(argc==3);
+    CHECK(argc==4);
     CHECK(CRYPTO_set_mem_functions(test_malloc,test_realloc,test_free));
     ctx=SSL_CTX_new(TLS_server_method());CHECK(ctx);
     CHECK(!ngx_ssl_cert_cache_single(ctx));
@@ -208,6 +241,7 @@ int main(int argc, char **argv) {
     check_zstd_public_fixture(raw,rawlen);
     memcpy(entry,"cache/",6);for(unsigned i=0;i<32;i++)snprintf(entry+6+2*i,3,"%02x",digest[i]);strcat(entry,".br");
     mkdir("cache",0700);unlink(entry);
+    check_zlib_public_fixture(argv[3],raw,rawlen);
     FILE *f=fopen(argv[2],"rb");CHECK(f);bestlen=fread(best,1,sizeof(best),f);CHECK(feof(f)&&bestlen>0&&bestlen<baseline_len);fclose(f);
     run("missing",0);
     write_entry(best,bestlen);run("valid-candidate",1);

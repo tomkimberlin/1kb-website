@@ -16,6 +16,7 @@ import tarfile
 import tempfile
 import time
 import urllib.request
+import zlib
 
 REVISION = 'db24a98aed38a16de78cc05ca15cdd8dc2a0d92d'  # Brotli 1.2.1
 ARCHIVE_SHA256 = '113b9685dfc14dd2f3360d077283266eec2fbdfb0fe3e5600f11be151da0d68e'
@@ -320,6 +321,30 @@ def publish_encoded(source, encoded, output, metadata, lib):
     return encoded, metadata, retained
 
 
+def exact_zlib(encoded, source):
+    decoder = zlib.decompressobj()
+    try:
+        decoded = decoder.decompress(encoded, len(source) + 1)
+    except zlib.error:
+        return False
+    return decoded == source and decoder.eof and not decoder.unused_data
+
+
+def publish_zlib(source, output, compress):
+    candidate = compress(source, numiterations=1)
+    if not exact_zlib(candidate, source):
+        raise ValueError('Zopfli returned an invalid zlib stream')
+    if len(candidate) >= len(zlib.compress(source)):
+        return None
+    if output.exists():
+        with output.open('rb') as stream:
+            existing = stream.read(len(candidate) + 1)
+        if len(existing) <= len(candidate) and exact_zlib(existing, source):
+            return existing
+    atomic_write(output, candidate)
+    return candidate
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('input', nargs='?', type=Path, help='Public Certificate body without its four-byte handshake header.')
@@ -328,6 +353,7 @@ def main():
     parser.add_argument('--build-encoder', type=Path, help='Compile the encoder/standard-decoder library once to this path; a C compiler is required.')
     parser.add_argument('--encoder', type=Path, help='Load a library and its checksum-bound .json manifest previously produced by --build-encoder, without compiling or downloading.')
     parser.add_argument('--output', '--output-dir', dest='output_dir', type=Path, default=Path(__file__).resolve().parent / 'output', help='Write INPUT_SHA256.br and INPUT_SHA256.json here.')
+    parser.add_argument('--zlib-cache', action='store_true', help='Also publish a smaller zlib stream using Zopfli at one iteration.')
     args = parser.parse_args()
     if args.input and args.pem:
         parser.error('Choose a raw Certificate body or --pem, not both')
@@ -345,6 +371,8 @@ def main():
     if args.encoder:
         inputs.append(Path(str(args.encoder.resolve()) + '.json'))
     outputs = [output, output.with_suffix('.json')] if output is not None else []
+    if output is not None and args.zlib_cache:
+        outputs.append(output.with_suffix('.zz'))
     if args.build_encoder:
         outputs += [args.build_encoder, Path(str(args.build_encoder.resolve()) + '.json')]
     require_distinct_outputs(outputs, inputs)
@@ -367,9 +395,15 @@ def main():
                     'inputBytes': len(source), 'certificates': certificate_count,
                     **provenance, **selection}
         encoded, metadata, retained = publish_encoded(source, encoded, output, metadata, c.CDLL(str(library)))
+        zlib_result = {}
+        if args.zlib_cache and len(source) <= 65536:
+            from zopfli.zlib import compress as zopfli_compress
+            saved = publish_zlib(source, output.with_suffix('.zz'), zopfli_compress)
+            if saved is not None:
+                zlib_result = {'zlibBytes': len(saved), 'zlibSha256': hashlib.sha256(saved).hexdigest()}
         print(json.dumps({'output': str(output), 'inputBytes': len(source),
                          'brotliBytes': len(encoded), 'brotliSha256': metadata['brotliSha256'],
-                         'retainedExisting': retained}))
+                         'retainedExisting': retained, **zlib_result}))
 
 
 if __name__ == '__main__':

@@ -60,6 +60,8 @@ COPY server/certificate-cache.patch /build/certificate-cache.patch
 RUN patch --fuzz=0 -p1 < /build/certificate-cache.patch
 COPY server/zstd-certificate.patch /build/zstd-certificate.patch
 RUN patch --fuzz=0 -p1 < /build/zstd-certificate.patch
+COPY server/zlib-certificate-cache.patch /build/zlib-certificate-cache.patch
+RUN patch --fuzz=0 -p1 < /build/zlib-certificate-cache.patch
 RUN ./configure --prefix=/etc/nginx --sbin-path=/usr/sbin/nginx --modules-path=/usr/lib/nginx/modules --conf-path=/etc/nginx/nginx.conf --error-log-path=/dev/stderr --http-log-path=/dev/stdout --pid-path=/tmp/nginx.pid --lock-path=/tmp/nginx.lock --http-client-body-temp-path=/var/cache/nginx/client_temp --http-proxy-temp-path=/var/cache/nginx/proxy_temp --http-fastcgi-temp-path=/var/cache/nginx/fastcgi_temp --http-uwsgi-temp-path=/var/cache/nginx/uwsgi_temp --http-scgi-temp-path=/var/cache/nginx/scgi_temp --with-cc-opt="-DNGX_SSL_CERT_BROTLI_CACHE=1 -I/opt/openssl/include -Os -fstack-clash-protection -Wformat -Werror=format-security -fno-plt" --with-ld-opt="-L/opt/openssl/lib -lbrotlidec -lzstd -Wl,--as-needed,-O1,--sort-common -Wl,-z,pack-relative-relocs" --with-compat --with-http_ssl_module --with-http_v2_module --with-http_v3_module --add-dynamic-module=/build/headers-more-nginx-module-0.40 >/tmp/configure.log \
  && make -j4 >/tmp/modules.log
 FROM headers AS quic-transport-test
@@ -80,10 +82,10 @@ RUN make -f objs/Makefile -f /build/tests/quic-fin-test.mk verify-quic-fin QUIC_
 FROM compression-test AS certificate-cache-test
 COPY --from=headers /build/nginx-1.30.7/src/http/modules/ngx_http_ssl_brotli_cache.h /build/
 COPY tools/verify-certificate-cache.c /build/verify-certificate-cache.c
-COPY tools/fixtures/certificate-cache.pem tools/fixtures/certificate-cache.br /build/fixtures/
+COPY tools/fixtures/certificate-cache.pem tools/fixtures/certificate-cache.br tools/fixtures/certificate-cache.zz /build/fixtures/
 RUN cc -O2 -Wall -Wextra -Werror -Wno-unused-parameter -I/build -I/build/openssl-3.5.9 -I/build/openssl-3.5.9/include /build/verify-certificate-cache.c /build/openssl-3.5.9/libssl.a /build/openssl-3.5.9/libcrypto.a -lbrotlienc -lbrotlidec -lbrotlicommon -lzstd -lz -ldl -pthread -o /build/verify-certificate-cache \
  && mkdir /tmp/cache-check && cd /tmp/cache-check \
- && /build/verify-certificate-cache /build/fixtures/certificate-cache.pem /build/fixtures/certificate-cache.br
+ && /build/verify-certificate-cache /build/fixtures/certificate-cache.pem /build/fixtures/certificate-cache.br /build/fixtures/certificate-cache.zz
 
 # Depend on both the FIN/transport/TLS branch and the completed cache gate.
 FROM quic-fin-test AS quic-packet-end-len-test
@@ -102,11 +104,11 @@ COPY tools/optimize-certificates.py /opt/optimize-certificates.py
 RUN python3 /opt/optimize-certificates.py --build-encoder /opt/onekb-encoder.so
 
 FROM nginx@sha256:0e52bd054126cdc040b1276c0af347aeb02a41b9cfe305d6094767ac30e97949 AS certificate-optimizer
-RUN apk add --no-cache python3
+RUN apk add --no-cache python3 py3-zopfli=0.4.1-r1 zopfli=1.0.3_git20260213-r0
 COPY --from=certificate-encoder /opt/onekb-encoder.so /opt/onekb-encoder.so
 COPY --from=certificate-encoder /opt/onekb-encoder.so.json /opt/onekb-encoder.so.json
 COPY tools/optimize-certificates.py /opt/optimize-certificates.py
-ENTRYPOINT ["python3","/opt/optimize-certificates.py","--encoder","/opt/onekb-encoder.so"]
+ENTRYPOINT ["python3","/opt/optimize-certificates.py","--encoder","/opt/onekb-encoder.so","--zlib-cache"]
 
 FROM nginx@sha256:bef154735288bc38d99fac41ae63730684bcc661503673a04a0f9bc526ba8598
 RUN apk add --no-cache brotli-libs zlib zstd-libs
