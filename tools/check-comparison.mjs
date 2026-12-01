@@ -1,6 +1,7 @@
 // Current live evidence and a pending local build are separate comparison states.
 import {readFileSync, readdirSync, realpathSync} from 'node:fs';
 import {createHash} from 'node:crypto';
+import {brotliDecompressSync} from 'node:zlib';
 import {execFileSync} from 'node:child_process';
 import {resolve, sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -248,14 +249,80 @@ Verified ${day}: **${bytes(page.html)} HTML; ${bytes(page.brotli)} Brotli; ${byt
 ${markers('current')[1]}`;
 }
 
-export function renderMeasuredHistory(args) {
+// Keep the December origin-host captures separate from the archived peer study.
+export function checkColdSnapshot(snapshot,{record,immutableSource}) {
+  need(snapshot.kind==='cold-http2-snapshot'&&snapshot.date==='2026-12-01'&&snapshot.url===target,'Invalid December HTTP/2 snapshot');
+  const {certificates,phases}=snapshot;
+  need(keys(certificates,componentHosts)&&['before','after'].every(key=>digest(snapshot.certificateLogSha256?.[key])),'Missing certificate observations');
+  for(const host of componentHosts) {
+    const cert=certificates[host];
+    need(digest(cert.inputSha256)&&integer(cert.inputBytes)&&cert.inputBytes>0,'Invalid certificate input');
+    for(const row of [cert.before,cert.after]) {
+      need(row?.at?.slice(0,10)===snapshot.date&&stamp(row.at)>0&&digest(row.payloadSha256)
+        &&integer(row.payloadBytes)&&row.payloadBytes>0&&row.messageBytes===row.payloadBytes+12,'Invalid CompressedCertificate observation');
+    }
+    need(compareStamps(cert.before.at,cert.after.at)<0,'Certificate measurements out of order');
+    const body=immutableSource(snapshot.certificateSourceCommit,'compression/certificates/'+cert.inputSha256+'.br');
+    const decoded=brotliDecompressSync(body,{info:true,maxOutputLength:65536});
+    need(body.length===cert.after.payloadBytes&&hash(body)===cert.after.payloadSha256&&decoded.engine.bytesWritten===body.length
+      &&decoded.buffer.length===cert.inputBytes&&hash(decoded.buffer)===cert.inputSha256,'Served certificate differs from committed encoding');
+  }
+  need(Array.isArray(phases)&&equal(phases.map(p=>p.id),['baseline','pageTables','certificateTables','pageParse']),'Missing December capture phase');
+  const seen=new Set();
+  let last;
+  for(const [index,phase] of phases.entries()) {
+    const page=record(phase.page);
+    need(page.url===target&&digest(phase.bodySha256)&&phase.bodySha256===page.brotliSha256&&phase.bodyBytes===page.brotli
+      &&phase.decodedBytes===page.html,'Cold sample differs from its measured page');
+    need(Array.isArray(phase.runs)&&phase.runs.length===3,'Expected three cold runs');
+    for(const row of phase.runs) {
+      need(row.at?.slice(0,10)===snapshot.date&&stamp(row.at)>0&&(!last||compareStamps(row.at,last)>0)
+        &&compareStamps(row.at,page.measuredAt)>=0&&digest(row.rawSha256)&&!seen.has(row.rawSha256),'Missing, repeated or unordered cold run');
+      last=row.at;seen.add(row.rawSha256);
+      for(const field of ['tlsSent','tlsReceived','responseHttpPlain','ipv4TcpAt1500Mtu','dnsIpv4Udp','packets','kernelPackets']) {
+        need(integer(row[field])&&row[field]>0,'Invalid cold counter '+field);
+      }
+      need(row.kernelPackets>=row.packets&&row.responseHttpPlain>=phase.bodyBytes&&row.tlsReceived>=row.responseHttpPlain
+        &&row.ipv4TcpAt1500Mtu>=row.tlsSent+row.tlsReceived,'Invalid cold capture accounting');
+      const cert=certificates['tomkimberlin.com'][index<2?'before':'after'];
+      need(row.certificateMessage===cert.messageBytes&&(index<2?compareStamps(row.at,cert.at)<0:compareStamps(row.at,cert.at)>0),'Cold phase uses a different certificate');
+    }
+  }
+  return phases.map(phase=>{
+    const runs=phase.runs,body=phase.bodyBytes;
+    const tls=runs.map(r=>r.tlsSent+r.tlsReceived),packet=runs.map(r=>r.ipv4TcpAt1500Mtu+r.dnsIpv4Udp);
+    return {body,tls:stats(tls),tlsOverhead:stats(tls.map(n=>n-body)),packet:stats(packet),packetOverhead:stats(packet.map(n=>n-body)),
+      httpOverhead:stats(runs.map(r=>r.responseHttpPlain-body))};
+  });
+}
+
+export function renderColdSnapshot(snapshot,summaries,reference) {
+  const number=n=>n.toLocaleString('en-US');
+  const range=s=>number(s.median)+' ('+number(s.minimum)+'–'+number(s.maximum)+')';
+  const label=['Baseline','New page codes','New certificate codes','Final page encoding'];
+  const rows=summaries.map((s,i)=>'| '+[label[i],number(s.body),range(s.tls),range(s.tlsOverhead),range(s.packet),range(s.packetOverhead)].join(' | ')+' |');
+  const certificates=componentHosts.map(host=>{
+    const {before,after}=snapshot.certificates[host];
+    return '| '+[host,number(before.messageBytes),number(after.messageBytes),before.messageBytes-after.messageBytes].join(' | ')+' |';
+  });
+  const http=summaries.at(-1).httpOverhead;
+  const plaintext=http.minimum===http.maximum?bytes(http.median)+' in each final run':range(http)+' B across the final runs';
+  return [markers('cold-http2')[0],'## Cold HTTP/2 measurements on December 1, 2026','',
+    'Three fresh connections to the main site per row. Values are median (minimum–maximum), in bytes. TLS counts both directions through receipt of the first document. The IPv4 TCP and DNS estimate includes packets through connection close. Each overhead column subtracts the complete Brotli body.','',
+    '| Stage | Body | TLS total | TLS overhead | TCP/IP + DNS total | TCP/IP + DNS overhead |','| --- | ---: | ---: | ---: | ---: | ---: |',...rows,'',
+    'HTTP/2 response headers and frame overhead added '+plaintext+'. Packet counts varied across connections. [Runs and probe details]('+reference.path+').','',
+    'Fresh TLS handshakes also measured the complete compressed certificate message for each host, including its 12-byte envelope.','',
+    '| Certificate | Before (B) | After (B) | Saved (B) |','| --- | ---: | ---: | ---: |',...certificates,markers('cold-http2')[1]].join('\n');
+}
+
+export function renderMeasuredHistory(args,archived=false) {
   return renderCurrent(args)
     .replace(markers('current')[0],markers('measured')[0])
     .replace(markers('current')[1],markers('measured')[1])
-    .replace('## Latest verified own-site result','## Latest measured transport and dated components')
+    .replace('## Latest verified own-site result',archived?'## October 25 transport and earlier components':'## Latest measured transport and dated components')
     .replace('Verified certificate components:', 'Certificate components at this measurement:')
     .replace('Refresh this section after every verified body or transport byte reduction. Complete totals show body savings even when body-subtracted overhead stays unchanged.',
-      'These figures remain tied to the measured page and deployment above. They do not describe the later verified page; a fresh measurement is required to update transport totals.');
+      archived?'These October figures belong to the page and deployment measured then.':'These figures remain tied to the measured page and deployment above. They do not describe the later verified page; a fresh measurement is required to update transport totals.');
 }
 
 export function renderSplitCandidate(page,ref) {
@@ -280,7 +347,8 @@ export function checkComparison({root=process.cwd(),pointer='measurements/compar
   const doc=readFileSync(resolve(root,'COMPARISON.md'),'utf8');
   const config=read(pointer);
   const split=config.schemaVersion===2;
-  need(keys(config,['schemaVersion','targetUrl','current','historicalGallery',...(split?['measured']:[]),...(Object.hasOwn(config,'candidate')?['candidate']:[])])
+  const cold=split&&Object.hasOwn(config,'coldHttp2');
+  need(keys(config,['schemaVersion','targetUrl','current','historicalGallery',...(split?['measured']:[]),...(cold?['coldHttp2']:[]),...(Object.hasOwn(config,'candidate')?['candidate']:[])])
     &&[1,2].includes(config.schemaVersion)&&config.targetUrl===target,'Invalid comparison pointer schema');
   need(keys(config.current,split?['deployment','page']:['overhead','deployment','page']),'Invalid current comparison pointers');
   const historicalRefs=split?config.measured:config.current;
@@ -490,6 +558,8 @@ export function checkComparison({root=process.cwd(),pointer='measurements/compar
     need(path.startsWith(measurements+sep),'Scanned evidence reference escapes measurements');
     const contents=readFileSync(path,'utf8');let other;
     try {other=JSON.parse(contents);} catch {throw Error('Malformed scanned evidence JSON');}
+    if(split&&(name==='cold-http2-20261201.json'||other?.kind==='cold-http2-snapshot'))
+      need(cold&&config.coldHttp2.path==='measurements/'+name&&other?.kind==='cold-http2-snapshot','Published cold HTTP/2 snapshot requires its comparison pointer');
     if(other?.kind==='page-only-deployment')need(/^deployment-[A-Za-z0-9._-]+\.json$/.test(name),'Misplaced page-only deployment evidence');
     if(split&&other?.kind==='content-update-deployment')need(/^(?:deployment|maintenance)-[A-Za-z0-9._-]+\.json$/.test(name),'Misplaced content deployment evidence');
     const pageDeployment=['content-update-deployment','page-only-deployment'].includes(other?.kind);
@@ -526,18 +596,24 @@ export function checkComparison({root=process.cwd(),pointer='measurements/compar
   }
   if(adjacentStreams!==null)checkAdjacentAdoption(adjacentStreams,{deployment,page,streamOffsets,overhead,statusEncoding,quic,readCommitted:immutableSource,
     readRecord:path=>readFileSync(resolve(root,path))});
+  const snapshot=cold?record(config.coldHttp2):null;
+  if(cold)need(config.coldHttp2.path==='measurements/cold-http2-20261201.json','Unknown December cold HTTP/2 record');
+  const coldSummary=cold?checkColdSnapshot(snapshot,{record,immutableSource}):null;
+  need(block(doc,'cold-http2',cold)===(cold?renderColdSnapshot(snapshot,coldSummary,config.coldHttp2):null),'December cold HTTP/2 comparison is stale');
   const measuredArgs={overhead,deployment,page,refs:historicalRefs,quic,statusEncoding,peerComparison,streamOffsets,finCoalescing,streamLengths,adjacentStreams};
   if(split) {
     need(block(doc,'current')===renderSplitPage({page:latestPage,deployment:latestDeployment,refs:config.current}),'Current page comparison section is stale');
-    need(block(doc,'measured')===renderMeasuredHistory(measuredArgs),'Historical measured comparison section is stale');
+    need(block(doc,'measured')===renderMeasuredHistory(measuredArgs,cold),'Historical measured comparison section is stale');
   } else need(block(doc,'current')===renderCurrent(measuredArgs),'Current comparison section is stale');
   need(block(doc,'fresh-gallery',peerComparison!==null)===(peerComparison?renderPeers(peerComparison,deployment.peerComparison).trim():null),'Fresh peer section is stale');
-  const readmePrefix=split?'**Latest measured transport result: ':'**Latest verified result: ';
+  const readmePrefix=cold?'**Estimated delivery overhead was ':split?'**Latest measured transport result: ':'**Latest verified result: ';
   const latest=readFileSync(resolve(root,'README.md'),'utf8').split('\n').filter(line=>line.startsWith(readmePrefix));
-  const current=overhead.summary.estimatedTcpPlusDnsMinusBody;
-  const date=new Date(overhead.runs.at(-1).measuredAt).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric',timeZone:'UTC'});
-  need(latest.length===1&&latest[0].includes(`${readmePrefix}${bytes(current.median)} estimated overhead, ${date}.**`)
-    &&latest[0].includes(`(${interval(current)})`)&&latest[0].includes(`](${historicalRefs.overhead.path})`),'Stale README latest result, range or evidence link');
+  const current=cold?coldSummary.at(-1).packetOverhead:overhead.summary.estimatedTcpPlusDnsMinusBody;
+  const measuredDate=cold?snapshot.date:overhead.runs.at(-1).measuredAt.slice(0,10);
+  const date=new Date(measuredDate).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric',timeZone:'UTC'});
+  const headline=cold?`${readmePrefix}${bytes(current.median)} on ${date}.**`:`${readmePrefix}${bytes(current.median)} estimated overhead, ${date}.**`;
+  need(latest.length===1&&latest[0].startsWith(headline)
+    &&latest[0].includes(`(${interval(current)})`)&&latest[0].includes(cold?'](COMPARISON.md#cold-http2-measurements-on-december-1-2026)':`](${historicalRefs.overhead.path})`),'Stale README latest result, range or evidence link');
   const historical=block(doc,'gallery');
   need(historical.includes('September 22, 2026')&&historical.includes(`](${config.historicalGallery.path})`),'Historical gallery date/evidence link is missing');
   need(Array.isArray(gallery.summary)&&gallery.summary.length===6,'Historical gallery must retain six sites');
@@ -563,7 +639,7 @@ export function checkComparison({root=process.cwd(),pointer='measurements/compar
     for(const key of Object.keys(working))need(candidate[key]===working[key].bytes&&candidate[key+'Sha256']===working[key].sha256,'Local candidate evidence is stale');
     need(block(doc,'candidate')===(split?renderSplitCandidate(candidate,config.candidate.page):renderCandidate(candidate,config.candidate.page)),'Local candidate comparison section is stale');
   } else need(!Object.hasOwn(config,'candidate')&&block(doc,'candidate',false)===null,'Remove the local candidate after live publication');
-  return split?{liveDate:new Date(pageState.at).toISOString().slice(0,10),measuredDate:overhead.runs.at(-1).measuredAt.slice(0,10),localCandidate:changed}
+  return split?{liveDate:new Date(pageState.at).toISOString().slice(0,10),measuredDate,localCandidate:changed}
     :{liveDate:overhead.runs.at(-1).measuredAt.slice(0,10),localCandidate:changed};
 }
 

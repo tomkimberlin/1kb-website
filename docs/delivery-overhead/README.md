@@ -1,4 +1,4 @@
-# Delivery-overhead comparison
+# Archived delivery-overhead comparison
 
 The graph counts **TLS bytes sent and received on a cold connection through the first complete HTTP/2 page response, minus the entire encoded body**. TCP/IP, DNS and connection-close traffic are excluded.
 
@@ -8,7 +8,7 @@ The graph counts **TLS bytes sent and received on a cold connection through the 
 | Stock nginx | 5,421 B | Stock nginx 1.30.4; median of 5,420 / 5,421 / 5,421 B |
 | Optimized nginx | 4,432 B | Patched nginx 1.30.4; three samples of 4,432 B |
 
-**The two self-hosted bars are matched test setups, not production measurements.** Both use the same generated ECDSA P-256 leaf/intermediate chain and explicit test CA. No production key or system trust store was accessed or changed. The [separate trusted live measurement](fresh-measurement.json) remains **5,252 B** with its different production certificate. It has not improved to 4,432 B.
+The two nginx bars come from matched tests using the same generated ECDSA P-256 certificate chain and test CA. Three cold connections to the production site on October 26 measured a median of 5,252 B of TLS overhead with a different certificate. [October live capture](fresh-measurement.json) and [December measurements](../../COMPARISON.md#cold-http2-measurements-on-december-1-2026).
 
 Cloudflare's value comes from an [archived controlled experiment](https://github.com/tomkimberlin/1kb-website/blob/d27361142429199c89e300630cbf9eb561eda9fe/TRANSPORT.md), not a historical public-production capture or a universal provider comparison. It is not paired with these new fixtures; no Cloudflare-to-fixture saving is claimed.
 

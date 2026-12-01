@@ -8,7 +8,7 @@ import {createHash} from 'node:crypto';
 import {dirname,resolve,join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {brotliCompressSync,brotliDecompressSync,gzipSync,gunzipSync,inflateSync,constants as zlibConstants} from 'node:zlib';
-import {checkComparison,renderSplitPage,renderMeasuredHistory,renderSplitCandidate} from './check-comparison.mjs';
+import {checkComparison,checkColdSnapshot,renderSplitPage,renderMeasuredHistory,renderSplitCandidate} from './check-comparison.mjs';
 import {actualAdjacentBinding} from './check-adjacent-streams.mjs';
 
 const repo=resolve(dirname(fileURLToPath(import.meta.url)),'..');
@@ -160,6 +160,8 @@ function isolateDeployments(root,cutoff) {
 function fixture(t,seed=()=>{}) {
  const root=mkdtempSync(join(cases,'case-'));t.after(()=>rmSync(root,{recursive:true,force:true}));
  cpSync(join(repo,'measurements'),join(root,'measurements'),{recursive:true});
+ // This synthetic October/November history predates the December cold sample.
+ rmSync(join(root,'measurements/cold-http2-20261201.json'),{force:true});
  seed(root);
  isolateDeployments(root,read(join(root,'measurements/maintenance-20261025-intune-name.json')).verifiedAt);
  mkdirSync(join(root,'public'));
@@ -168,7 +170,7 @@ function fixture(t,seed=()=>{}) {
  const build=Object.fromEntries(Object.entries(fileNames).map(([key,file])=>[key,readFileSync(join(root,'public',file)).length]));
  writeFileSync(join(root,'build-report.json'),JSON.stringify(build));
  const config=read(join(root,'measurements/comparison-current.json')),old=structuredClone(config.schemaVersion===2?config.measured:config.current);
- config.schemaVersion=2;config.measured=old;config.current={};delete config.candidate;
+ config.schemaVersion=2;config.measured=old;config.current={};delete config.candidate;delete config.coldHttp2;
  const historical={page:read(join(root,old.page.path)),deployment:read(join(root,old.deployment.path)),overhead:read(join(root,old.overhead.path)),refs:old};
  for(const [name,key] of [['quic','quicTransportParameters'],['statusEncoding','statusEncoding'],['peerComparison','peerComparison'],['streamOffsets','quicStreamOffsets'],['finCoalescing','quicFinCoalescing'],['streamLengths','quicStreamLengthEncoding'],['adjacentStreams','quicAdjacentStreams']])historical[name]=historical.deployment[key]?read(join(root,historical.deployment[key].path)):null;
  const page=read(join(root,'measurements/page-20261027-brotli-first-local.json'));
@@ -210,6 +212,31 @@ function fixture(t,seed=()=>{}) {
  flush();return {root,config,data,old,historical,paths,put,save,flush,useMaintenance,check:()=>checkComparison({root})};
 }
 
+test('the December sample uses matched bodies, complete certificate messages and three distinct runs',()=>{
+ const snapshot=read(join(repo,'measurements/cold-http2-20261201.json'));
+ const check=data=>checkColdSnapshot(data,{
+  record:ref=>read(join(repo,ref.path)),
+  immutableSource:(commit,path)=>git(repo,['show',commit+':'+path])
+ });
+ const results=check(snapshot);
+ assert.deepEqual(results.map(row=>row.body),[391,384,384,376]);
+ assert.deepEqual(results.map(row=>row.tlsOverhead.median),[5247,5246,5240,5240]);
+ assert.deepEqual(results.at(-1).tls,{median:5616,minimum:5615,maximum:5617});
+ assert.deepEqual(results.at(-1).packetOverhead,{median:6932,minimum:6931,maximum:6933});
+ const changed=structuredClone(snapshot);
+ changed.phases[1].bodyBytes--;
+ assert.throws(()=>check(changed),/measured page/);
+ const repeated=structuredClone(snapshot);
+ repeated.phases[3].runs[1]=repeated.phases[3].runs[0];
+ assert.throws(()=>check(repeated),/cold run/);
+ const wrongEnvelope=structuredClone(snapshot);
+ wrongEnvelope.certificates['tomkimberlin.com'].after.messageBytes--;
+ assert.throws(()=>check(wrongEnvelope),/CompressedCertificate/);
+});
+test('a published cold HTTP/2 snapshot requires a current pointer',t=>{
+ const f=fixture(t);f.put('measurements/cold-http2-20261201.json',{kind:'cold-http2-snapshot'});
+ assert.throws(f.check,/cold HTTP.2 snapshot requires/);
+});
 test('synthetic newer page remains independent from actual measured transport and components',t=>{const f=fixture(t),result=f.check();assert.equal(result.liveDate,'2026-11-01');assert.equal(result.measuredDate,'2026-10-25');assert.equal(result.localCandidate,false);});
 test('the retained maintenance record can be the latest page before a candidate is deployed',t=>{const f=fixture(t);f.useMaintenance();const result=f.check();assert.equal(result.liveDate,'2026-10-25');assert.equal(result.localCandidate,true);});
 test('fixture isolates later copied deployments while retaining older, equal and unrelated records',t=>{

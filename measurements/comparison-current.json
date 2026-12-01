@@ -29,6 +29,10 @@
     "path": "measurements/gallery-20260922.json",
     "sha256": "e211526fc18cd92e2d52d147cba2d23770fe140f037e57e7f47e26ed9f5e71ef"
   },
+  "coldHttp2": {
+    "path": "measurements/cold-http2-20261201.json",
+    "sha256": "697314dea9c033f975f5d37a8bdd46c4e334ebe58efecd10de2aab5f5921809a"
+  },
   "candidate": {
     "page": {
       "path": "measurements/page-20261201-html-local.json",
