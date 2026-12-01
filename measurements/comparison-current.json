@@ -3,8 +3,8 @@
   "targetUrl": "https://tomkimberlin.com/",
   "current": {
     "deployment": {
-      "path": "measurements/deployment-20261201-native.json",
-      "sha256": "f80b137fa83f94aab35466818b244de4b1fe9e042b16ecf6dfd88057c88af610"
+      "path": "measurements/deployment-20261201-clients.json",
+      "sha256": "a9640f4d214bad852ea1b80cdef6b803d666814790ac49ea2f5130e2ef17e5c1"
     },
     "page": {
       "path": "measurements/page-20261201-native-local.json",
