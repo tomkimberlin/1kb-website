@@ -3,6 +3,7 @@ import hashlib
 import importlib.util
 import json
 from pathlib import Path
+import runpy
 import unittest
 
 import brotli
@@ -17,18 +18,19 @@ SAVED = {
         ('90f2fbfce98994ffeba62aacf34c679c33302332ce1ee1ae89826928bde6f4c9',
          'e8006a8face2291325914cdb63461e389e7aba77032398460882ef84c25d5a89'),
     'a06bcd7a74dc9dade04c40a196137141c790add620d9ad5fa64e60073887e8d1':
-        ('15b05ab5b48bb4ecd40421cfa7119fa5cf3d3ac793eef5887c2fb2790cbb15f4',
-         '386931e152dca863d87fef9b0bc1918c825c3dd0452b6aacc48bfdea50f33be0'),
+        ('ed539aea510e60c2271ac011ae5b065cb4f209dc5862ad980d2a47ad21ddb839',
+         '7d2131166607519e12698b7ac540abda5c17bf00d8b050e9c304407cfbfae19b'),
     '354f83e7797c442827915be08efabf0844693066382d213f64fe2b56dbd194c6':
-        ('f3d8e173a32b192c736ffdcddf62b89962812026acb6a26e6823110529261a0f',
-         '1f07f7718ba382d4018dd2910db3cf9ceee3d60f035b1bb450dad76192eda654'),
+        ('bbb48151ad19639c55afe6c132ef9900c9f0ec51dbc08a85d9fd6c580dad73d7',
+         '08270aa14c6c43c78909e9f82a69a6e64b99cc0fa532772a8506d722f28f30cb'),
     'c6c94966ec285a4ef4e61eda3fff9e0d60632865050827ac9df7cfc74bb20eea':
-        ('7876743b7c1e573ea93b87cf42904d8b86191f4411cffea4bddccfae1883d21f',
-         'acf75b11df43ba44d9b085be5164267b1bda3005f7e06900ebf71db28907bb7b'),
+        ('53feffac52574e3f5152d8ce10484e1a76bbe39f4dd37ed2e10adf574aff51d2',
+         'd9dc7f64dc906bfdef18214eb4ed309d8c5634d52cefe0b09786698fdcf3a6be'),
 }
 spec = importlib.util.spec_from_file_location('certificate_optimizer', ROOT / 'tools/optimize-certificates.py')
 optimizer = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(optimizer)
+replay = runpy.run_path(str(ROOT / 'tools/reproduce-certificate-contexts.py'))['reproduce']
 
 
 def decode_complete(encoded, expected_length):
@@ -63,6 +65,20 @@ class SavedCertificateTests(unittest.TestCase):
                 self.assertEqual(metadata['inputSha256'], identity)
                 self.assertEqual(metadata['inputFormat'], 'TLS 1.3 Certificate body')
                 self.assertEqual(optimizer.validate_body(decoded), metadata['certificates'])
+
+    def test_context_plans_reproduce_each_stream_from_the_certificate_body(self):
+        for identity in SAVED:
+            metadata = json.loads((CACHE / (identity + '.json')).read_text())
+            if 'plan' not in metadata:
+                continue
+            with self.subTest(input=identity):
+                encoded = (CACHE / (identity + '.br')).read_bytes()
+                body = decode_complete(encoded, metadata['inputBytes'])
+                self.assertEqual(replay(body, metadata), encoded)
+                with self.assertRaisesRegex(ValueError, 'body differs'):
+                    replay(bytes([body[0] ^ 1]) + body[1:], metadata)
+                with self.assertRaisesRegex(ValueError, 'Result differs'):
+                    replay(body, {**metadata, 'brotliSha256': '0' * 64})
 
     def test_truncated_or_trailing_saved_streams_are_rejected(self):
         for identity in SAVED:
