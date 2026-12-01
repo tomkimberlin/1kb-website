@@ -1,0 +1,78 @@
+{
+  "date": "2026-12-01",
+  "scope": "Live zlib-only TLS 1.3 baseline on three hostnames, plus two archived public chains. Candidate sizes come from isolated tests. Message sizes include 12 bytes of CompressedCertificate framing.",
+  "reproduce": "python3 tools/reproduce-certificate-zlib-20261201.py",
+  "encoder": "Alpine signed py3-zopfli 0.4.1-r1 with zopfli 1.0.3_git20260213-r0, one iteration. The project-pinned Zopfli 0.4.3 source produced identical streams on every input.",
+  "origin": {
+    "imageId": "sha256:9076356c311a22cf274c1936f9b15ffd47ed707feff1174e3b136779ffedb7a2",
+    "nginx": "1.30.7",
+    "openssl": "3.5.9",
+    "zlib": "1.3.2"
+  },
+  "chains": [
+    {
+      "host": "tomkimberlin.com",
+      "inputSha256": "a06bcd7a74dc9dade04c40a196137141c790add620d9ad5fa64e60073887e8d1",
+      "stock": {
+        "messageBytes": 1589,
+        "payloadSha256": "e658e3d46ce42171e5f515cb84540c63145720504ae1bf5167fb3f6ba6e07e38"
+      },
+      "candidate": {
+        "messageBytes": 1570,
+        "payloadSha256": "9f30481a975babd445b6c15b2586717d8bf2f9392077c242187042a03fc558f6"
+      },
+      "liveStockReadAt": "2026-12-01T20:13:06.563214+00:00"
+    },
+    {
+      "host": "www.tomkimberlin.com",
+      "inputSha256": "354f83e7797c442827915be08efabf0844693066382d213f64fe2b56dbd194c6",
+      "stock": {
+        "messageBytes": 1593,
+        "payloadSha256": "9e1eb8ea9d163e07d335dc3e32b93c8d208cd63a62748b64fad2b88c980901ec"
+      },
+      "candidate": {
+        "messageBytes": 1575,
+        "payloadSha256": "9d9f6de3c88de45884354c46ba5640d854a27bed50edce4051cf3910b274c9a2"
+      },
+      "liveStockReadAt": "2026-12-01T20:13:06.627582+00:00"
+    },
+    {
+      "host": "tom.kimberlin.net",
+      "inputSha256": "c6c94966ec285a4ef4e61eda3fff9e0d60632865050827ac9df7cfc74bb20eea",
+      "stock": {
+        "messageBytes": 1598,
+        "payloadSha256": "cb6b452bf3b04f34f36192594868c5feab2d9e756c8d9cb03f1c6c1040c47376"
+      },
+      "candidate": {
+        "messageBytes": 1575,
+        "payloadSha256": "8951182e189d0cd51b9b7f1433e0aee35208b52434a2116db6c5748ca501aeb6"
+      },
+      "liveStockReadAt": "2026-12-01T20:13:06.681640+00:00"
+    },
+    {
+      "host": null,
+      "inputSha256": "06775c21de30195f66bf5f991e73fe3b5ab59c3195b46f620ee5b1119701e0d7",
+      "stock": {
+        "messageBytes": 1592,
+        "payloadSha256": "08223efb239b56208168e9eb6dc9661cb49130d3faf1ad9e0860b96ca4639f89"
+      },
+      "candidate": {
+        "messageBytes": 1576,
+        "payloadSha256": "640b31fa52c3725f9c9910e9b378067ee022ace33ea8a87518be0df39903c3e6"
+      }
+    },
+    {
+      "host": null,
+      "inputSha256": "10d003a9fcefe2199c69d4a16f8916b3343947c88c83f254afbd558f5810b91f",
+      "stock": {
+        "messageBytes": 1600,
+        "payloadSha256": "ff3c48a56820b126df66c755e8ac4a3fff8802d12cb15b3a01c8630ce7bd8849"
+      },
+      "candidate": {
+        "messageBytes": 1583,
+        "payloadSha256": "031825c85b01a0eb08b540a9213578a55b32b29ad42569dfb0f7bfa5a1f846b1"
+      }
+    }
+  ],
+  "renewalCpu": "One isolated one-iteration encode of each of the three current public chains consumed 15\u201318 ms of CPU including process startup. The existing 64-candidate Brotli search measured about 201\u2013206 ms per current chain. nginx reads and validates the zlib entry at configuration load."
+}

@@ -10,6 +10,7 @@ import sys
 import tarfile
 import tempfile
 import unittest
+import zlib
 from contextlib import redirect_stdout
 from unittest.mock import patch
 
@@ -121,6 +122,31 @@ class CertificateOptimizerTests(unittest.TestCase):
         body = b'\0' + len(entry).to_bytes(3, 'big') + entry
         with self.assertRaisesRegex(ValueError, 'complete DER SEQUENCE'):
             optimizer.validate_body(body)
+
+    def test_zlib_candidate_retention_and_validation(self):
+        candidate = (ROOT / 'tools/fixtures/certificate-cache.zz').read_bytes()
+        output = self.output.with_suffix('.zz')
+
+        def encode(source, numiterations):
+            self.assertEqual(source, self.source)
+            self.assertEqual(numiterations, 1)
+            return candidate
+
+        self.assertEqual(optimizer.publish_zlib(self.source, output, encode), candidate)
+        stamp = output.stat().st_mtime_ns
+        self.assertEqual(optimizer.publish_zlib(self.source, output, encode), candidate)
+        self.assertEqual(output.stat().st_mtime_ns, stamp)
+        for stale in (candidate[:-1], zlib.compress(b'x' * len(self.source)), candidate + b'x'):
+            output.write_bytes(stale)
+            self.assertEqual(optimizer.publish_zlib(self.source, output, encode), candidate)
+            self.assertEqual(output.read_bytes(), candidate)
+        for invalid in (candidate[:-1], candidate + b'x'):
+            with self.assertRaisesRegex(ValueError, 'invalid zlib stream'):
+                optimizer.publish_zlib(self.source, output, lambda *args, **kwargs: invalid)
+        output.unlink()
+        self.assertIsNone(optimizer.publish_zlib(self.source, output,
+                         lambda source, **kwargs: zlib.compress(source)))
+        self.assertFalse(output.exists())
 
     def test_smaller_exact_encoding_and_its_metadata_are_not_rewritten(self):
         self.output.write_bytes(self.small)

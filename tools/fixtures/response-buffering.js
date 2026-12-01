@@ -7,8 +7,12 @@ function serve(r) {
     if (r.uri === '/_coalesce/small' || r.uri === '/_coalesce/slow'
         || r.uri === '/_coalesce/no-body'
         || r.uri === '/_coalesce/headonly' || r.uri === '/_coalesce/header-error') {
-        r.return(200, small);
-    } else if (/^\/_coalesce\/threshold-(1023|1024|1025)$/.test(r.uri)) {
+        r.return(200, r.variables.arg_memory === '1' ? 's'.repeat(1038) : small);
+    } else if (/^\/_coalesce\/threshold-1[0-1][0-9][0-9]$/.test(r.uri)) {
+        if (r.variables.arg_memory === '1') {
+            // Keep the encoded header size stable across the three boundary requests.
+            r.headersOut.Date = 'Tue, 01 Dec 2026 00:00:00 GMT';
+        }
         r.return(200, 't'.repeat(Number(r.uri.split('-')[1])));
     } else if (r.uri === '/_coalesce/large') {
         r.return(200, large);

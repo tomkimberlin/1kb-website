@@ -378,7 +378,7 @@ def main():
                 check('http2', [sys.executable, str(REPO / 'tools/verify-http2.py'),
                       *shared, '--port', str(ports[1]), *body])
                 check('buffering', [sys.executable, str(REPO / 'tools/verify-response-buffering.py'),
-                      *shared, '--port', str(ports[1]), '--expect-coalesced-records'])
+                      *shared, '--port', str(ports[1]), '--memory-fixtures', '--expect-coalesced-records'])
                 env = dict(os.environ, ONEKB_TEST_IP='127.0.0.1', ONEKB_TEST_HTTPS_PORT=str(ports[1]),
                            ONEKB_TEST_HTTP_PORT=str(ports[2]), CURL_CA_BUNDLE=str(args.ca), NO_PROXY='*', no_proxy='*')
                 check('handler', [args.node, str(root / 'server/verify.mjs')], env,

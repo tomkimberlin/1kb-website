@@ -5,7 +5,7 @@ set -eu
 umask 077
 base=/mnt/user/appdata/onekb-website
 release=${1:-$base/tls/current}
-image=onekb-certificate-optimizer:20261022b
+image=onekb-certificate-optimizer:20261201-zlib
 container=onekb-certificate-cache-$$-$(date +%s)
 cleanup() { timeout -k 1 3 docker rm -f "$container" >/dev/null 2>&1 || :; }
 trap cleanup EXIT

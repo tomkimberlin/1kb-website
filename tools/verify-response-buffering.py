@@ -13,7 +13,11 @@ import h2.config,h2.connection,h2.events,h2.settings
 if not __debug__:
  raise RuntimeError('Transport verification requires Python assertions; remove -O or PYTHONOPTIMIZE')
 p=argparse.ArgumentParser(description=__doc__)
-p.add_argument('--host',default='tomkimberlin.com');p.add_argument('--ip');p.add_argument('--port',type=int,default=443);p.add_argument('--ca',help='CA PEM for an isolated trusted test server');p.add_argument('--insecure',action='store_true');p.add_argument('--out');p.add_argument('--compare');p.add_argument('--expect-coalesced-records',action='store_true',help='Assert the patched first-response record counts at the 1024-byte boundary');a=p.parse_args()
+p.add_argument('--host',default='tomkimberlin.com');p.add_argument('--ip');p.add_argument('--port',type=int,default=443);p.add_argument('--ca',help='CA PEM for an isolated trusted test server');p.add_argument('--insecure',action='store_true');p.add_argument('--out');p.add_argument('--compare');p.add_argument('--expect-coalesced-records',action='store_true',help='Assert the first-response record counts for the selected fixture')
+p.add_argument('--memory-fixtures',action='store_true',help='Exercise 1,038-byte in-memory returns and their header-dependent TLS record boundary')
+a=p.parse_args()
+small_size=1038 if a.memory_fixtures else 318
+small_body=b's'*small_size
 if a.out:
  inputs=[Path(__file__),Path(__file__).with_name('probe_response.py'),
          Path(__file__).parent/'fixtures/response-buffering.js',Path(__file__).parent/'fixtures/response-buffering.conf']
@@ -60,7 +64,7 @@ class Client:
   if zero:self.h.update_settings({h2.settings.SettingCodes.INITIAL_WINDOW_SIZE:0})
  def request(self,path,method='GET'):
   sid=self.h.get_next_available_stream_id();self.streams[sid]={'body':bytearray(),'headers':None,'ended':False,'reset':None,'start':time.monotonic(),'first_data':None,'header_time':None,'end_time':None}
-  self.h.send_headers(sid,[(':method',method),(':scheme','https'),(':authority',a.host),(':path','/_coalesce/'+path)],end_stream=True);return sid
+  self.h.send_headers(sid,[(':method',method),(':scheme','https'),(':authority',a.host),(':path','/_coalesce/'+path+('?memory=1' if a.memory_fixtures else ''))],end_stream=True);return sid
  def send(self):
   data=self.h.data_to_send()
   if data:self.tls.sendall(data)
@@ -95,47 +99,57 @@ def record(name,c,sid):
  checks.append(name);outcomes[name]=c.outcome(sid)
  s=c.streams[sid];timings[name]={key:round(s[key],4) if s[key] is not None else None for key in ('header_time','first_data','end_time')}
 c=Client()
-for index,(path,method,status,body) in enumerate([('small','GET',200,b's'*318),('small','GET',200,b's'*318),('small','HEAD',200,b''),('empty','GET',200,b''),('redirect','GET',301,b''),('no-body','GET',200,b''),('headonly','GET',204,b''),('large','GET',200,b'L'*200000),('slow','GET',200,b's'*318)]):
+for index,(path,method,status,body) in enumerate([('small','GET',200,small_body),('small','GET',200,small_body),('small','HEAD',200,b''),('empty','GET',200,b''),('redirect','GET',301,b''),('no-body','GET',200,b''),('headonly','GET',204,b''),('large','GET',200,b'L'*200000),('slow','GET',200,small_body)]):
  sid=c.request(path,method);c.send();c.until(lambda:c.streams[sid]['ended']);c.result(sid,status,body);record(f'{index}:{path}:{method}',c,sid)
 c.close()
 # The coalescing cutoff matters on the first response of a fresh TLS socket.
 # Warm responses can already share a record through nginx's ordinary buffer.
-for size in (1023,1024,1025):
+sizes=[1023,1024,1025]
+for size in sizes:
  c=Client(record=True);sid=c.request('threshold-'+str(size));c.send();c.until(lambda:c.streams[sid]['ended']);c.result(sid,200,b't'*size)
- response_records=[]
+ response_records=[];header_bytes=0
  for chunk in c.tls.chunks:
   offset=0;types=[]
   while offset<len(chunk):
    assert offset+9<=len(chunk),'Fixture frame header crosses a TLS record'
    length=int.from_bytes(chunk[offset:offset+3],'big');stream=int.from_bytes(chunk[offset+5:offset+9],'big')&0x7fffffff
    assert offset+9+length<=len(chunk),'Fixture frame crosses a TLS record'
-   if stream==sid:types.append(chunk[offset+3])
+   if stream==sid:
+    types.append(chunk[offset+3])
+    if chunk[offset+3]==1:header_bytes+=length
    offset+=9+length
   if types:response_records.append(types)
- if a.expect_coalesced_records:assert response_records==([[1,0]] if size<=1024 else [[1],[0]]),(size,response_records)
+ if a.memory_fixtures and size==sizes[0]:
+  # 1,280-byte IPv6 MTU less IP/TCP/TLS and three HTTP/2 frame headers.
+  boundary=1131-header_bytes
+  assert 1038<boundary<1131
+  sizes.extend([1038,boundary-1,boundary,boundary+1])
+ grouped=size<=1024 or (a.memory_fixtures and size+header_bytes<=1131)
+ if a.expect_coalesced_records:
+  assert response_records==([[1,0]] if grouped else [[1],[0]]),(size,header_bytes,response_records)
  threshold_records[str(size)]=response_records
  name='threshold:'+str(size);record(name,c,sid);c.close()
 # Zero stream-window credit must not block HEADERS or connection control frames.
 c=Client(zero=True);sid=c.request('small');c.send();c.until(lambda:c.streams[sid]['headers'] is not None,False)
 assert not c.streams[sid]['body'] and not c.streams[sid]['ended'];assert c.streams[sid]['header_time']<3
-c.h.increment_flow_control_window(318,stream_id=sid);c.send();c.until(lambda:c.streams[sid]['ended']);c.result(sid,200,b's'*318);record('zero-window:resume',c,sid);c.close()
+c.h.increment_flow_control_window(small_size,stream_id=sid);c.send();c.until(lambda:c.streams[sid]['ended']);c.result(sid,200,small_body);record('zero-window:resume',c,sid);c.close()
 # Cancel a blocked response and reuse the same connection with fresh credit.
 c=Client(zero=True);blocked=c.request('small');c.send();c.until(lambda:c.streams[blocked]['headers'] is not None,False)
 assert not c.streams[blocked]['body'];c.h.reset_stream(blocked,error_code=8);c.send()
-sid=c.request('small');c.h.increment_flow_control_window(318,stream_id=sid);c.send();c.until(lambda:c.streams[sid]['ended']);c.result(sid,200,b's'*318);record('zero-window:reset-and-reuse',c,sid);c.close()
+sid=c.request('small');c.h.increment_flow_control_window(small_size,stream_id=sid);c.send();c.until(lambda:c.streams[sid]['ended']);c.result(sid,200,small_body);record('zero-window:reset-and-reuse',c,sid);c.close()
 # Exhaust the connection window as well as one large stream's window. A new
 # small stream still has stream credit, but its HEADERS must leave while DATA
-# waits for connection credit. Granting 318 bytes must complete that stream
+# waits for connection credit. Granting enough credit must complete that stream
 # without granting the blocked large stream any additional stream credit.
 c=Client();blocked=c.request('large');c.send();c.until(lambda:c.h.inbound_flow_control_window==0,False)
 assert len(c.streams[blocked]['body'])==65535 and not c.streams[blocked]['ended']
 sid=c.request('small');c.send();c.until(lambda:c.streams[sid]['headers'] is not None,False)
 assert not c.streams[sid]['body'] and not c.streams[sid]['ended'];assert c.streams[sid]['header_time']<3
-c.h.increment_flow_control_window(318);c.send();c.until(lambda:c.streams[sid]['ended'],False);c.result(sid,200,b's'*318)
+c.h.increment_flow_control_window(small_size);c.send();c.until(lambda:c.streams[sid]['ended'],False);c.result(sid,200,small_body)
 assert len(c.streams[blocked]['body'])==65535 and not c.streams[blocked]['ended']
 record('connection-window:headers-and-resume',c,sid);c.h.reset_stream(blocked,error_code=8);c.send();c.close()
 # One input burst mixes normal, large, HEAD, and empty responses.
-c=Client();spec=[('large','GET',200,b'L'*200000),('small','GET',200,b's'*318),('small','HEAD',200,b''),('empty','GET',200,b'')]
+c=Client();spec=[('large','GET',200,b'L'*200000),('small','GET',200,small_body),('small','HEAD',200,b''),('empty','GET',200,b'')]
 sids=[c.request(path,method) for path,method,_,_ in spec];c.send();c.until(lambda:all(c.streams[sid]['ended'] for sid in sids))
 for i,(sid,(_,_,status,body)) in enumerate(zip(sids,spec)):c.result(sid,status,body);record(f'concurrent:{i}',c,sid)
 c.close()
@@ -144,7 +158,7 @@ c.close()
 # claim to prove a kernel EAGAIN without server debug/packet evidence.
 c=Client(small_receive_buffer=True);sids=[c.request('small') for _ in range(64)];c.send();time.sleep(0.3)
 c.until(lambda:all(c.streams[sid]['ended'] for sid in sids))
-for sid in sids:c.result(sid,200,b's'*318)
+for sid in sids:c.result(sid,200,small_body)
 outcomes['delayed-reader:64-small-responses']={'responses':64,'bytes':sum(len(c.streams[s]['body']) for s in sids),'passed':True};checks.append('delayed-reader:64-small-responses');c.close()
 # Streaming headers must precede completion; small r.send() chunks may buffer.
 c=Client();sid=c.request('stream');c.send();c.until(lambda:c.streams[sid]['ended']);c.result(sid,200,b'firstlast');s=c.streams[sid]
@@ -157,10 +171,15 @@ except Terminal:pass
 except (ConnectionResetError,ssl.SSLEOFError):c.terminal={'kind':'socket-reset'}
 record('header-filter-error',c,sid);outcomes['header-filter-error']['connection_terminal']=c.terminal
 if c.terminal is None:
- reuse=c.request('small');c.send();c.until(lambda:c.streams[reuse]['ended']);c.result(reuse,200,b's'*318);record('header-filter-error:same-connection-reuse',c,reuse)
+ reuse=c.request('small');c.send();c.until(lambda:c.streams[reuse]['ended']);c.result(reuse,200,small_body);record('header-filter-error:same-connection-reuse',c,reuse)
 c.close()
-c=Client();sid=c.request('small');c.send();c.until(lambda:c.streams[sid]['ended']);c.result(sid,200,b's'*318);record('header-filter-error:new-connection-health',c,sid);c.close()
+c=Client();sid=c.request('small');c.send();c.until(lambda:c.streams[sid]['ended']);c.result(sid,200,small_body);record('header-filter-error:new-connection-health',c,sid);c.close()
 report={'passed':True,'checks':checks,'outcomes':outcomes,'timings_seconds':timings,'threshold_records':{'expectation_enforced':a.expect_coalesced_records,'frames_per_record':threshold_records}}
+if a.memory_fixtures:
+ report['threshold_records']['memory_payload_budget']=1131
+ report['threshold_records']['predicted_memory_boundary']=boundary
+ report['threshold_records']['largest_observed_coalesced_body']=max(
+     (int(size) for size,records in threshold_records.items() if records==[[1,0]]),default=None)
 if a.compare:
  baseline=json.loads(Path(a.compare).read_text())
  assert baseline['outcomes']==outcomes,json.dumps({'baseline':baseline['outcomes'],'candidate':outcomes},indent=2)
