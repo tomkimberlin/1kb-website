@@ -1,0 +1,355 @@
+{
+  "date": "2026-12-01",
+  "scope": "Paired nginx worker CPU on an isolated Linux host. The only change under test is the request encoding map. Each HTTPS request returned the same representation on both servers.",
+  "clientObservations": {
+    "clients": {
+      "node": {
+        "acceptEncoding": "br, gzip, deflate",
+        "selected": "br"
+      },
+      "mac-curl": {
+        "acceptEncoding": "deflate, gzip",
+        "selected": "deflate"
+      },
+      "ruby": {
+        "acceptEncoding": "gzip;q=1.0,deflate;q=0.6,identity;q=0.3",
+        "selected": "gzip"
+      },
+      "linux-curl": {
+        "acceptEncoding": "deflate, gzip, br, zstd",
+        "selected": "br"
+      },
+      "browser": {
+        "acceptEncoding": "gzip, deflate, br, zstd",
+        "selected": "br"
+      }
+    },
+    "versions": {
+      "node": "v24.22.3",
+      "/usr/bin/curl": "curl 8.7.1 (x86_64-apple-darwin26.0) libcurl/8.7.1 (SecureTransport) LibreSSL/3.3.6 zlib/1.2.12 nghttp2/1.69.0",
+      "ruby": "ruby 2.6.10p210 (2022-04-12 revision 67958) [universal.arm64e-darwin26]",
+      "python3.13": "Python 3.13.18",
+      "linuxCurl": "curl 8.23.0 (x86_64-pc-linux-gnu) libcurl/8.23.0 OpenSSL/3.5.9 zlib/1.4 brotli/1.2.1 zstd/1.5.7 c-ares/1.34.9 libidn2/2.3.8 libpsl/0.23.3 libssh2/1.11.1 nghttp2/1.71.0 ngtcp2/1.26.0 nghttp3/1.19.0 mit-krb5/1.22.2 OpenLDAP/2.7.2"
+    },
+    "method": "Default requests over verified loopback TLS on Cortex; the Linux curl --compressed request used a normally verified connection to the public origin. The browser header is the existing control. Python urllib sent identity, already handled by the static path."
+  },
+  "runtimeImage": "sha256:2f55378861c1f480a4e1b766ac95b39ba6c98a3a29d1a069ad7eae32d598218b",
+  "beforeConfigSha256": "ee3a0f0cf2f0768ac5a7ad9eee203a8f9b11f2ef111f918f095fa53a6696275a",
+  "afterConfigSha256": "f87424d1e4056474f1b4848854597b3116e46e7932543c025508ad5ecdbc0f69",
+  "fixture": "Control and candidate loaded the same immutable release with generated test certificates. Only listener ports and the ACME test substitution differed beyond the map. Workers were alternated on logical CPU 10 and the client used CPU 11, sibling threads of the same core. Requests were batched in groups of eight; each group of 256 used a new authenticated socket. Pair order was randomized with seed 20261201.",
+  "differential": {
+    "matched": 368,
+    "protocols": [
+      "--http1.0",
+      "--http1.1",
+      "--http2",
+      "--http3-only"
+    ]
+  },
+  "httpChecksPerSide": 120,
+  "cpuObservations": {
+    "rounds": 7,
+    "requestsPerSample": 8192,
+    "ticksPerSecond": 100,
+    "workerTicks": {
+      "h1-browser": {
+        "before": [
+          11,
+          12,
+          10,
+          10,
+          10,
+          11,
+          11
+        ],
+        "after": [
+          11,
+          11,
+          11,
+          11,
+          10,
+          11,
+          10
+        ]
+      },
+      "h2-browser": {
+        "before": [
+          15,
+          16,
+          16,
+          15,
+          15,
+          16,
+          15
+        ],
+        "after": [
+          15,
+          15,
+          15,
+          14,
+          15,
+          16,
+          14
+        ]
+      },
+      "h1-linux-curl": {
+        "before": [
+          18,
+          18,
+          17,
+          17,
+          18,
+          18,
+          17
+        ],
+        "after": [
+          11,
+          11,
+          10,
+          10,
+          9,
+          11,
+          10
+        ]
+      },
+      "h2-linux-curl": {
+        "before": [
+          30,
+          30,
+          29,
+          30,
+          30,
+          30,
+          29
+        ],
+        "after": [
+          14,
+          16,
+          14,
+          15,
+          15,
+          14,
+          16
+        ]
+      },
+      "h1-mac-curl": {
+        "before": [
+          18,
+          19,
+          19,
+          18,
+          16,
+          17,
+          18
+        ],
+        "after": [
+          10,
+          10,
+          11,
+          11,
+          11,
+          10,
+          11
+        ]
+      },
+      "h2-mac-curl": {
+        "before": [
+          30,
+          30,
+          31,
+          30,
+          30,
+          30,
+          31
+        ],
+        "after": [
+          16,
+          17,
+          16,
+          17,
+          16,
+          16,
+          16
+        ]
+      },
+      "h1-node": {
+        "before": [
+          16,
+          17,
+          17,
+          18,
+          17,
+          17,
+          18
+        ],
+        "after": [
+          10,
+          10,
+          10,
+          10,
+          11,
+          10,
+          10
+        ]
+      },
+      "h2-node": {
+        "before": [
+          28,
+          28,
+          30,
+          30,
+          29,
+          29,
+          29
+        ],
+        "after": [
+          15,
+          13,
+          15,
+          14,
+          14,
+          15,
+          14
+        ]
+      },
+      "h1-ruby": {
+        "before": [
+          20,
+          19,
+          20,
+          20,
+          21,
+          21,
+          21
+        ],
+        "after": [
+          10,
+          11,
+          10,
+          10,
+          11,
+          10,
+          11
+        ]
+      },
+      "h2-ruby": {
+        "before": [
+          38,
+          40,
+          39,
+          37,
+          38,
+          40,
+          37
+        ],
+        "after": [
+          16,
+          17,
+          18,
+          16,
+          16,
+          16,
+          16
+        ]
+      }
+    }
+  },
+  "http2Observations": {},
+  "reduce": "python3 tools/check-combined-delivery.py measurements/client-encodings-20261201-local.json",
+  "reduced": {
+    "cpuRequests": 1146880,
+    "workerCpu": {
+      "h1-browser": {
+        "beforeMedianWorkerUs": 13.428,
+        "afterMedianWorkerUs": 13.428,
+        "medianPairedPercentSaved": 0.0,
+        "pairedPercentSavedRange": [
+          -10.0,
+          9.09
+        ]
+      },
+      "h2-browser": {
+        "beforeMedianWorkerUs": 18.311,
+        "afterMedianWorkerUs": 18.311,
+        "medianPairedPercentSaved": 6.25,
+        "pairedPercentSavedRange": [
+          0.0,
+          6.67
+        ]
+      },
+      "h1-linux-curl": {
+        "beforeMedianWorkerUs": 21.973,
+        "afterMedianWorkerUs": 12.207,
+        "medianPairedPercentSaved": 41.18,
+        "pairedPercentSavedRange": [
+          38.89,
+          50.0
+        ]
+      },
+      "h2-linux-curl": {
+        "beforeMedianWorkerUs": 36.621,
+        "afterMedianWorkerUs": 18.311,
+        "medianPairedPercentSaved": 50.0,
+        "pairedPercentSavedRange": [
+          44.83,
+          53.33
+        ]
+      },
+      "h1-mac-curl": {
+        "beforeMedianWorkerUs": 21.973,
+        "afterMedianWorkerUs": 13.428,
+        "medianPairedPercentSaved": 41.18,
+        "pairedPercentSavedRange": [
+          31.25,
+          47.37
+        ]
+      },
+      "h2-mac-curl": {
+        "beforeMedianWorkerUs": 36.621,
+        "afterMedianWorkerUs": 19.531,
+        "medianPairedPercentSaved": 46.67,
+        "pairedPercentSavedRange": [
+          43.33,
+          48.39
+        ]
+      },
+      "h1-node": {
+        "beforeMedianWorkerUs": 20.752,
+        "afterMedianWorkerUs": 12.207,
+        "medianPairedPercentSaved": 41.18,
+        "pairedPercentSavedRange": [
+          35.29,
+          44.44
+        ]
+      },
+      "h2-node": {
+        "beforeMedianWorkerUs": 35.4,
+        "afterMedianWorkerUs": 17.09,
+        "medianPairedPercentSaved": 51.72,
+        "pairedPercentSavedRange": [
+          46.43,
+          53.57
+        ]
+      },
+      "h1-ruby": {
+        "beforeMedianWorkerUs": 24.414,
+        "afterMedianWorkerUs": 12.207,
+        "medianPairedPercentSaved": 50.0,
+        "pairedPercentSavedRange": [
+          42.11,
+          52.38
+        ]
+      },
+      "h2-ruby": {
+        "beforeMedianWorkerUs": 46.387,
+        "afterMedianWorkerUs": 19.531,
+        "medianPairedPercentSaved": 57.5,
+        "pairedPercentSavedRange": [
+          53.85,
+          60.0
+        ]
+      }
+    },
+    "http2ResponseFrameBytesBeforeAfter": {}
+  }
+}
