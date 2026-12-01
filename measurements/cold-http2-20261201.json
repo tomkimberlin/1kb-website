@@ -1,0 +1,265 @@
+{
+  "kind": "cold-http2-snapshot",
+  "date": "2026-12-01",
+  "url": "https://tomkimberlin.com/",
+  "method": {
+    "probe": "tools/compare-gallery.py",
+    "probeSourceCommit": "719fa10227c6956ff7593425f6a25165f7b0bd8d",
+    "clientImageTag": "onekb-gallery:20261022b",
+    "clientOpenSSL": "OpenSSL 3.5.8 25 Aug 2026",
+    "connection": "Fresh HTTP/2 over TLS 1.3, default key share, certificate verified, GET /, HTTP 200, Brotli. Three runs per phase from the origin host over its DNS-resolved address.",
+    "accounting": "TLS counts both directions through the complete first HTML response. The broader estimate counts captured IPv4/TCP through close at a 1,500-byte MTU plus IPv4/UDP DNS for A, AAAA and HTTPS. Both subtract the entire encoded body for overhead.",
+    "capture": "Both SYN and SYN-ACK observed. AF_PACKET counters available, zero kernel drops. Kernel packet counts may include packets outside the exact flow.",
+    "reproduce": "Run the cold probe in COMPARISON.md three times per phase with --urls https://tomkimberlin.com/ and a distinct source port and output directory. Raw capture hashes identify retained private JSON.",
+    "certificateProbe": "Fresh normally validated TLS 1.3 connections with h2 ALPN and the host name as SNI. Complete type 25 messages include 12 bytes of envelope. Before and after fields are observations from the origin host. Retained pre-activation streams and committed post-activation streams decoded to the same input SHA-256 for each host."
+  },
+  "certificateSourceCommit": "2034077847616eb04bc45cf8016e82db6574d7c3",
+  "certificateLogSha256": {
+    "before": "ce303b1e31b2b2ea592c08e4e9f87a0414c352d11236a54631811f4397eb7f38",
+    "after": "f609d7c049d0bc949229697f15db97475190397a98fc5f76eab994a92d8e5b9f"
+  },
+  "certificates": {
+    "tomkimberlin.com": {
+      "before": {
+        "at": "2026-12-01T19:58:51.406645+00:00",
+        "messageBytes": 1493,
+        "payloadBytes": 1481,
+        "payloadSha256": "d07e00a3b67ba54c95a4c979e1d983b81b3c670ed043bf7a99e9c2750312325a"
+      },
+      "after": {
+        "at": "2026-12-01T19:58:51.847267+00:00",
+        "messageBytes": 1486,
+        "payloadBytes": 1474,
+        "payloadSha256": "15b05ab5b48bb4ecd40421cfa7119fa5cf3d3ac793eef5887c2fb2790cbb15f4"
+      },
+      "inputSha256": "a06bcd7a74dc9dade04c40a196137141c790add620d9ad5fa64e60073887e8d1",
+      "inputBytes": 2206
+    },
+    "www.tomkimberlin.com": {
+      "before": {
+        "at": "2026-12-01T19:58:51.428647+00:00",
+        "messageBytes": 1495,
+        "payloadBytes": 1483,
+        "payloadSha256": "e6262260b81546612b7f1a1727f5f54b15ad1864c7cdc35f562af6d97895b91a"
+      },
+      "after": {
+        "at": "2026-12-01T19:58:51.866385+00:00",
+        "messageBytes": 1491,
+        "payloadBytes": 1479,
+        "payloadSha256": "f3d8e173a32b192c736ffdcddf62b89962812026acb6a26e6823110529261a0f"
+      },
+      "inputSha256": "354f83e7797c442827915be08efabf0844693066382d213f64fe2b56dbd194c6",
+      "inputBytes": 2221
+    },
+    "tom.kimberlin.net": {
+      "before": {
+        "at": "2026-12-01T19:58:51.447731+00:00",
+        "messageBytes": 1504,
+        "payloadBytes": 1492,
+        "payloadSha256": "d08cb1bd44bedf978930de191ea044ad942270797448e29857d05d727b9473b8"
+      },
+      "after": {
+        "at": "2026-12-01T19:58:51.882988+00:00",
+        "messageBytes": 1496,
+        "payloadBytes": 1484,
+        "payloadSha256": "7876743b7c1e573ea93b87cf42904d8b86191f4411cffea4bddccfae1883d21f"
+      },
+      "inputSha256": "c6c94966ec285a4ef4e61eda3fff9e0d60632865050827ac9df7cfc74bb20eea",
+      "inputBytes": 2215
+    }
+  },
+  "phases": [
+    {
+      "id": "baseline",
+      "page": {
+        "path": "measurements/page-20261028-brotli-391-local.json",
+        "sha256": "6e7dcff2c77a3b5eef82eedb3a7091ec3eafd8fb54b08841b90c5b5dad0d09c6"
+      },
+      "bodyBytes": 391,
+      "bodySha256": "fa488bbf1bc3bd9d07be9d1030d06eb7632c3523396b4ef09780594edb704786",
+      "decodedBytes": 1040,
+      "runs": [
+        {
+          "at": "2026-12-01T19:53:08Z",
+          "rawSha256": "4cd375c1f718c4a3b04a3083f2fc0adf2379218399a0b36fb6a58c599894ab5f",
+          "tlsSent": 2157,
+          "tlsReceived": 3481,
+          "responseHttpPlain": 496,
+          "ipv4TcpAt1500Mtu": 6770,
+          "dnsIpv4Udp": 508,
+          "certificateMessage": 1493,
+          "packets": 19,
+          "kernelPackets": 19
+        },
+        {
+          "at": "2026-12-01T19:53:09Z",
+          "rawSha256": "080dabea3368ac2a5bbfb882afff4282dd7cef098f90436f40718d975462cd87",
+          "tlsSent": 2157,
+          "tlsReceived": 3481,
+          "responseHttpPlain": 496,
+          "ipv4TcpAt1500Mtu": 6770,
+          "dnsIpv4Udp": 508,
+          "certificateMessage": 1493,
+          "packets": 19,
+          "kernelPackets": 19
+        },
+        {
+          "at": "2026-12-01T19:53:10Z",
+          "rawSha256": "3b072da563343b27022fd617756235e466d05ee108cd92a148e3e6c387177ad7",
+          "tlsSent": 2157,
+          "tlsReceived": 3481,
+          "responseHttpPlain": 496,
+          "ipv4TcpAt1500Mtu": 6874,
+          "dnsIpv4Udp": 508,
+          "certificateMessage": 1493,
+          "packets": 22,
+          "kernelPackets": 22
+        }
+      ]
+    },
+    {
+      "id": "pageTables",
+      "page": {
+        "path": "measurements/page-20261201-tables-local.json",
+        "sha256": "047e2d3937fbd8dccc7508e9069e6467f8703e85cd5c6893b84afa1b659a4375"
+      },
+      "bodyBytes": 384,
+      "bodySha256": "f00a257e27c2e885ca6ccf6eadf528b1a515c4e7b5cff66dafa86a97b3d40d23",
+      "decodedBytes": 1040,
+      "runs": [
+        {
+          "at": "2026-12-01T19:57:23Z",
+          "rawSha256": "7fb7da6f2b23e28b4723aa4edc8b2d21ee74471b7a0e5c446dfb7f8bf3ac745c",
+          "tlsSent": 2157,
+          "tlsReceived": 3473,
+          "responseHttpPlain": 489,
+          "ipv4TcpAt1500Mtu": 6762,
+          "dnsIpv4Udp": 508,
+          "certificateMessage": 1493,
+          "packets": 19,
+          "kernelPackets": 19
+        },
+        {
+          "at": "2026-12-01T19:57:24Z",
+          "rawSha256": "7d07f06792c887afb3e7c848989327eb1f62b286670b6cd1bc76fb6cf258f566",
+          "tlsSent": 2157,
+          "tlsReceived": 3473,
+          "responseHttpPlain": 489,
+          "ipv4TcpAt1500Mtu": 6814,
+          "dnsIpv4Udp": 508,
+          "certificateMessage": 1493,
+          "packets": 21,
+          "kernelPackets": 21
+        },
+        {
+          "at": "2026-12-01T19:57:25Z",
+          "rawSha256": "76de93091c3860577d1f1500f15b2ae75cad02f4b38a21babd4e9eb014e630b5",
+          "tlsSent": 2157,
+          "tlsReceived": 3473,
+          "responseHttpPlain": 489,
+          "ipv4TcpAt1500Mtu": 6762,
+          "dnsIpv4Udp": 508,
+          "certificateMessage": 1493,
+          "packets": 19,
+          "kernelPackets": 19
+        }
+      ]
+    },
+    {
+      "id": "certificateTables",
+      "page": {
+        "path": "measurements/page-20261201-tables-local.json",
+        "sha256": "047e2d3937fbd8dccc7508e9069e6467f8703e85cd5c6893b84afa1b659a4375"
+      },
+      "bodyBytes": 384,
+      "bodySha256": "f00a257e27c2e885ca6ccf6eadf528b1a515c4e7b5cff66dafa86a97b3d40d23",
+      "decodedBytes": 1040,
+      "runs": [
+        {
+          "at": "2026-12-01T19:59:07Z",
+          "rawSha256": "897e2c751f0195df0fa0686e6816029274cec44f3006082e63797c53e5114d29",
+          "tlsSent": 2157,
+          "tlsReceived": 3468,
+          "responseHttpPlain": 489,
+          "ipv4TcpAt1500Mtu": 6809,
+          "dnsIpv4Udp": 508,
+          "certificateMessage": 1486,
+          "packets": 21,
+          "kernelPackets": 21
+        },
+        {
+          "at": "2026-12-01T19:59:08Z",
+          "rawSha256": "708099c7284a18ad1c1fb9624c8407cf3ef6678674fa6d7b3d02967c2cf27f83",
+          "tlsSent": 2157,
+          "tlsReceived": 3467,
+          "responseHttpPlain": 489,
+          "ipv4TcpAt1500Mtu": 6808,
+          "dnsIpv4Udp": 508,
+          "certificateMessage": 1486,
+          "packets": 21,
+          "kernelPackets": 21
+        },
+        {
+          "at": "2026-12-01T19:59:09Z",
+          "rawSha256": "9e3eaaa904de50d083653abbff4da0ef4e67dcdf26482405db6728786c48a8f1",
+          "tlsSent": 2157,
+          "tlsReceived": 3466,
+          "responseHttpPlain": 489,
+          "ipv4TcpAt1500Mtu": 6807,
+          "dnsIpv4Udp": 508,
+          "certificateMessage": 1486,
+          "packets": 21,
+          "kernelPackets": 21
+        }
+      ]
+    },
+    {
+      "id": "pageParse",
+      "page": {
+        "path": "measurements/page-20261201-parse-local.json",
+        "sha256": "537af091fb202d983c4478a54ed50059ccad539a9089170fcbbc6447d03c5f02"
+      },
+      "bodyBytes": 376,
+      "bodySha256": "7c80f7c0705bfc8b371ede266b390775f6fb12ca8dce73ae70bd7bc5b0b8cca2",
+      "decodedBytes": 1040,
+      "runs": [
+        {
+          "at": "2026-12-01T20:07:56Z",
+          "rawSha256": "284b152bac5a5ad12f2bf4507af827ee2af436d760d50313273e33b94feea232",
+          "tlsSent": 2157,
+          "tlsReceived": 3458,
+          "responseHttpPlain": 481,
+          "ipv4TcpAt1500Mtu": 6799,
+          "dnsIpv4Udp": 508,
+          "certificateMessage": 1486,
+          "packets": 21,
+          "kernelPackets": 21
+        },
+        {
+          "at": "2026-12-01T20:07:57Z",
+          "rawSha256": "39bdbd267040033baced1109a4c88e3475bca67432622833bf38985805ad1295",
+          "tlsSent": 2157,
+          "tlsReceived": 3460,
+          "responseHttpPlain": 481,
+          "ipv4TcpAt1500Mtu": 6801,
+          "dnsIpv4Udp": 508,
+          "certificateMessage": 1486,
+          "packets": 20,
+          "kernelPackets": 20
+        },
+        {
+          "at": "2026-12-01T20:07:58Z",
+          "rawSha256": "0ea03986e6dc3dbed1e86f5af4116f30d821a521f3be8bd9b072be5b0bbe8bb6",
+          "tlsSent": 2157,
+          "tlsReceived": 3459,
+          "responseHttpPlain": 481,
+          "ipv4TcpAt1500Mtu": 6800,
+          "dnsIpv4Udp": 508,
+          "certificateMessage": 1486,
+          "packets": 21,
+          "kernelPackets": 21
+        }
+      ]
+    }
+  ]
+}

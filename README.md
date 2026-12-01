@@ -6,17 +6,11 @@ Certificates and connection setup cost more than the page itself. Precompressed 
 
 ## Delivery overhead
 
-![Cold-connection TLS overhead: an archived Cloudflare test measured 6,203 B; matched nginx tests measured 5,421 B stock and 4,432 B optimized.](docs/delivery-overhead/delivery-overhead.svg#gh-light-mode-only) ![Cold-connection TLS overhead: an archived Cloudflare test measured 6,203 B; matched nginx tests measured 5,421 B stock and 4,432 B optimized.](docs/delivery-overhead/delivery-overhead-dark.svg#gh-dark-mode-only)
+![Archived TLS overhead was 6,203 B for Cloudflare, 5,421 B for stock nginx and 4,432 B for optimized nginx.](docs/delivery-overhead/delivery-overhead.svg#gh-light-mode-only) ![Archived TLS overhead was 6,203 B for Cloudflare, 5,421 B for stock nginx and 4,432 B for optimized nginx.](docs/delivery-overhead/delivery-overhead-dark.svg#gh-dark-mode-only)
 
-TLS bytes through the first complete HTTP/2 response, excluding the entire page body, TCP/IP, DNS and connection close. The nginx tests used the same certificate chain; Cloudflare is a separate archived temporary-route control. The October 26 live median was 5,252 B with a different certificate. [Definition, samples and method](docs/delivery-overhead/).
+The archived chart subtracts the complete page body from TLS bytes through the first HTTP/2 response. Both nginx tests used the same certificate chain. [Chart method and samples](docs/delivery-overhead/).
 
-### Separate packet-and-DNS estimate
-
-This broader measure counts traffic through connection close, including estimated TCP/IP and DNS.
-
-**Delivery overhead = measured traffic − the entire encoded page body.**
-
-**Latest measured transport result: 6,945 B estimated overhead, October 25, 2026.** Three cold own-site exchanges (6,944–6,996 B), measured before the project-name update below. [Evidence](measurements/overhead-20261025-adjacent.json).
+**Estimated delivery overhead was 6,932 B on December 1, 2026.** Across three cold connections (6,931–6,933 B), the estimate includes IPv4/TCP through close and DNS, with the 376 B Brotli body subtracted. Median TLS overhead through receipt of the page was 5,240 B. [Runs and certificate changes](COMPARISON.md#cold-http2-measurements-on-december-1-2026).
 
 <details>
 <summary>Current page sizes and 1KB Club qualification</summary>

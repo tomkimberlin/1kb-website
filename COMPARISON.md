@@ -13,8 +13,31 @@ The October 27 deployment record does not specify Node or zlib versions. The che
 The checker rejects committed symlinks and limits decompression of saved gzip and Brotli candidates to the larger of 1 MiB or the source size plus one byte. The build can follow symlinks or ignore an unrelated candidate exceeding that limit, so those cases need separate evidence. The Brotli check repeats the build's stock encoder grid on the checker's Node/Brotli runtime; a different runtime can select different bytes and needs separate evidence.
 
 
+<!-- comparison:cold-http2:start -->
+## Cold HTTP/2 measurements on December 1, 2026
+
+Three fresh connections to the main site per row. Values are median (minimum–maximum), in bytes. TLS counts both directions through receipt of the first document. The IPv4 TCP and DNS estimate includes packets through connection close. Each overhead column subtracts the complete Brotli body.
+
+| Stage | Body | TLS total | TLS overhead | TCP/IP + DNS total | TCP/IP + DNS overhead |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Baseline | 391 | 5,638 (5,638–5,638) | 5,247 (5,247–5,247) | 7,278 (7,278–7,382) | 6,887 (6,887–6,991) |
+| New page codes | 384 | 5,630 (5,630–5,630) | 5,246 (5,246–5,246) | 7,270 (7,270–7,322) | 6,886 (6,886–6,938) |
+| New certificate codes | 384 | 5,624 (5,623–5,625) | 5,240 (5,239–5,241) | 7,316 (7,315–7,317) | 6,932 (6,931–6,933) |
+| Final page encoding | 376 | 5,616 (5,615–5,617) | 5,240 (5,239–5,241) | 7,308 (7,307–7,309) | 6,932 (6,931–6,933) |
+
+HTTP/2 response headers and frame overhead added 105 B in each final run. Packet counts varied across connections. [Runs and probe details](measurements/cold-http2-20261201.json).
+
+Fresh TLS handshakes also measured the complete compressed certificate message for each host, including its 12-byte envelope.
+
+| Certificate | Before (B) | After (B) | Saved (B) |
+| --- | ---: | ---: | ---: |
+| tomkimberlin.com | 1,493 | 1,486 | 7 |
+| www.tomkimberlin.com | 1,495 | 1,491 | 4 |
+| tom.kimberlin.net | 1,504 | 1,496 | 8 |
+<!-- comparison:cold-http2:end -->
+
 <!-- comparison:measured:start -->
-## Latest measured transport and dated components
+## October 25 transport and earlier components
 
 Measured 2026-10-25: **1,021 B HTML; 389 B Brotli; 535 B gzip; 523 B deflate.** Three cold first-document exchanges count both directions. Delivery overhead subtracts the entire encoded body from each exchange.
 
@@ -59,12 +82,10 @@ Three cold first-document exchanges per site count both directions and subtract 
 
 [Overhead evidence](measurements/overhead-20261025-adjacent.json), [verified deployment](measurements/deployment-20261025-adjacent.json) and [page measurements](measurements/page-20261025-font-validation-local.json). The own-site result above and the dated peer sample have separate evidence. TLS and packet totals stop at different points, so their difference does not isolate TCP overhead. Three samples do not establish a timing or universal saving.
 
-These figures remain tied to the measured page and deployment above. They do not describe the later verified page; a fresh measurement is required to update transport totals.
+These October figures belong to the page and deployment measured then.
 <!-- comparison:measured:end -->
 
-The [October 26 hosting graph](docs/delivery-overhead/) now uses matched stock and optimized nginx test fixtures for its self-hosted bars. The separate live TLS reference and the broader packet/DNS evidence above remain dated.
-
-The [project-name update](measurements/maintenance-20261025-intune-name.json) is deployed. The earlier transport figures above remain tied to their original page; no fresh overhead measurement is claimed.
+The [archived October 26 graph](docs/delivery-overhead/) compares stock and optimized nginx with matched test certificates.
 
 <!-- comparison:gallery:start -->
 ## Historical six-site sample — September 22, 2026
