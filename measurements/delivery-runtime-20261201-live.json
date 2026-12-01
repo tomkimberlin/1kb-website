@@ -1,0 +1,600 @@
+{
+  "kind": "public-delivery-runtime",
+  "url": "https://tomkimberlin.com/",
+  "runtimeSource": "47618db171722485f190b03ab5709c3ea746115b",
+  "imageSwitch": {
+    "startedAt": "2026-12-01T20:34:10Z",
+    "verifiedAt": "2026-12-01T20:34:21Z",
+    "originalImage": "sha256:9076356c311a22cf274c1936f9b15ffd47ed707feff1174e3b136779ffedb7a2",
+    "candidateImage": "sha256:2f55378861c1f480a4e1b766ac95b39ba6c98a3a29d1a069ad7eae32d598218b",
+    "originalTag": "alfred-audit-nginx:1.30.7-20261118",
+    "candidateTag": "onekb-nginx:20261201a"
+  },
+  "deployment": {
+    "before": {
+      "path": "measurements/deployment-20261201-html.json",
+      "sha256": "1c43da6f8673d45c818e26ac41eb235af8e91a6ca2e6910c5b122eb2ccba9b62"
+    },
+    "after": {
+      "path": "measurements/deployment-20261201-native.json",
+      "sha256": "f80b137fa83f94aab35466818b244de4b1fe9e042b16ecf6dfd88057c88af610"
+    }
+  },
+  "method": "Each certificate sample used a fresh, hostname-verified TLS 1.3 connection with h2 ALPN offering only the named algorithm. The complete handshake message includes 12 bytes of framing. HTTP/2 measurements count the final response header block on a single reused connection.",
+  "certificates": [
+    {
+      "host": "tomkimberlin.com",
+      "certificateBodySha256": "a06bcd7a74dc9dade04c40a196137141c790add620d9ad5fa64e60073887e8d1",
+      "certificateBodyBytes": 2206,
+      "chainDerSha256": [
+        "5f7a4015e56d9108fc57e51e432ba26aae58398e5a16ccfa84f9a0c4c541a62c",
+        "a2372d06431e9716365eeed47ec020351497d182fcc038e457e58168a03cac07",
+        "0fc0901cca2bae9e9fdbb02d50d02f1094f7b36672086991b9e897626dc485f0"
+      ],
+      "before": {
+        "zlib": {
+          "time": "2026-12-01T20:34:15.716466+00:00",
+          "messageBytes": 1589,
+          "payloadSha256": "e658e3d46ce42171e5f515cb84540c63145720504ae1bf5167fb3f6ba6e07e38"
+        },
+        "brotli": {
+          "time": "2026-12-01T20:34:15.736674+00:00",
+          "messageBytes": 1486,
+          "payloadSha256": "15b05ab5b48bb4ecd40421cfa7119fa5cf3d3ac793eef5887c2fb2790cbb15f4"
+        },
+        "zstd": {
+          "time": "2026-12-01T20:34:15.759189+00:00",
+          "messageBytes": 1588,
+          "payloadSha256": "5c0d0ad41f40119f7ef792bc6aee56fe1abf1017c3215b284456600990063a81"
+        }
+      },
+      "after": {
+        "zlib": {
+          "time": "2026-12-01T20:34:20.624826+00:00",
+          "messageBytes": 1589,
+          "payloadSha256": "e658e3d46ce42171e5f515cb84540c63145720504ae1bf5167fb3f6ba6e07e38"
+        },
+        "brotli": {
+          "time": "2026-12-01T20:34:20.646095+00:00",
+          "messageBytes": 1486,
+          "payloadSha256": "15b05ab5b48bb4ecd40421cfa7119fa5cf3d3ac793eef5887c2fb2790cbb15f4"
+        },
+        "zstd": {
+          "time": "2026-12-01T20:34:20.667115+00:00",
+          "messageBytes": 1551,
+          "payloadSha256": "744c42a41da8c60c70774b3311468d1d3eda7022ad9893db9902fc946b328cdf"
+        }
+      }
+    },
+    {
+      "host": "www.tomkimberlin.com",
+      "certificateBodySha256": "354f83e7797c442827915be08efabf0844693066382d213f64fe2b56dbd194c6",
+      "certificateBodyBytes": 2221,
+      "chainDerSha256": [
+        "78a91f8f54936c4c895aa0107eb93e2c75b73a0b0ec59c93730b68b1176b2b2c",
+        "97658de8c68dfa98ace1e5028a63d54a1aae911b3e21471076c6850cd08cbab4",
+        "0fc0901cca2bae9e9fdbb02d50d02f1094f7b36672086991b9e897626dc485f0"
+      ],
+      "before": {
+        "zlib": {
+          "time": "2026-12-01T20:34:15.781140+00:00",
+          "messageBytes": 1593,
+          "payloadSha256": "9e1eb8ea9d163e07d335dc3e32b93c8d208cd63a62748b64fad2b88c980901ec"
+        },
+        "brotli": {
+          "time": "2026-12-01T20:34:15.804213+00:00",
+          "messageBytes": 1491,
+          "payloadSha256": "f3d8e173a32b192c736ffdcddf62b89962812026acb6a26e6823110529261a0f"
+        },
+        "zstd": {
+          "time": "2026-12-01T20:34:15.827779+00:00",
+          "messageBytes": 1596,
+          "payloadSha256": "50febeae1a7fe820182b9d571bc8e92285ec123d440fd80b561f78c3bf10a84d"
+        }
+      },
+      "after": {
+        "zlib": {
+          "time": "2026-12-01T20:34:20.685954+00:00",
+          "messageBytes": 1593,
+          "payloadSha256": "9e1eb8ea9d163e07d335dc3e32b93c8d208cd63a62748b64fad2b88c980901ec"
+        },
+        "brotli": {
+          "time": "2026-12-01T20:34:20.704486+00:00",
+          "messageBytes": 1491,
+          "payloadSha256": "f3d8e173a32b192c736ffdcddf62b89962812026acb6a26e6823110529261a0f"
+        },
+        "zstd": {
+          "time": "2026-12-01T20:34:20.723243+00:00",
+          "messageBytes": 1555,
+          "payloadSha256": "6a4e5822963a79b9d1b7c344dde36939d942e1e10131dfc3a44009c1945d307c"
+        }
+      }
+    },
+    {
+      "host": "tom.kimberlin.net",
+      "certificateBodySha256": "c6c94966ec285a4ef4e61eda3fff9e0d60632865050827ac9df7cfc74bb20eea",
+      "certificateBodyBytes": 2215,
+      "chainDerSha256": [
+        "9c82d3c80d3d53548a75c6335977007ca5ded9b469bc0225fdc1fff62288716c",
+        "a2372d06431e9716365eeed47ec020351497d182fcc038e457e58168a03cac07",
+        "0fc0901cca2bae9e9fdbb02d50d02f1094f7b36672086991b9e897626dc485f0"
+      ],
+      "before": {
+        "zlib": {
+          "time": "2026-12-01T20:34:15.851345+00:00",
+          "messageBytes": 1598,
+          "payloadSha256": "cb6b452bf3b04f34f36192594868c5feab2d9e756c8d9cb03f1c6c1040c47376"
+        },
+        "brotli": {
+          "time": "2026-12-01T20:34:15.874109+00:00",
+          "messageBytes": 1496,
+          "payloadSha256": "7876743b7c1e573ea93b87cf42904d8b86191f4411cffea4bddccfae1883d21f"
+        },
+        "zstd": {
+          "time": "2026-12-01T20:34:15.897384+00:00",
+          "messageBytes": 1600,
+          "payloadSha256": "1105f8eabb521bae2f9dd410b93bf6dae0ae7dbcbfe734c71021ebd8aaf384d2"
+        }
+      },
+      "after": {
+        "zlib": {
+          "time": "2026-12-01T20:34:20.744039+00:00",
+          "messageBytes": 1598,
+          "payloadSha256": "cb6b452bf3b04f34f36192594868c5feab2d9e756c8d9cb03f1c6c1040c47376"
+        },
+        "brotli": {
+          "time": "2026-12-01T20:34:20.768078+00:00",
+          "messageBytes": 1496,
+          "payloadSha256": "7876743b7c1e573ea93b87cf42904d8b86191f4411cffea4bddccfae1883d21f"
+        },
+        "zstd": {
+          "time": "2026-12-01T20:34:20.791167+00:00",
+          "messageBytes": 1562,
+          "payloadSha256": "ed3f81182a50a54591b6408137ffd49d534dedf15674879958827138697bed00"
+        }
+      }
+    }
+  ],
+  "http2": {
+    "before": {
+      "measuredAt": "2026-12-01T20:23:15.051495+00:00",
+      "url": "https://tomkimberlin.com/",
+      "tlsVersion": "TLSv1.3",
+      "trust": "system CA store",
+      "connectHost": "tomkimberlin.com",
+      "port": 443,
+      "sameDateRepeatObserved": true,
+      "laterDateRepeatObserved": true,
+      "scope": "Final response HPACK block octets only. Counts exclude HTTP/2 frame headers, padding, priority, TLS and response bodies.",
+      "verifiedBodySha256": {
+        "identity": "54c2cfd40cf8b9844f1ffb75ae6114b4d1b25211f1ca4b3224105d75ee74b900",
+        "br": "cca6554b6727bb058abd89fc4e6e815f556d7864f2cc2d11978cd9c5b26ef77c",
+        "gzip": "99558a1599cad03e52b75fa90201ae2d96ed7353f82b4f5403c819a07d5a62db",
+        "deflate": "db61ddd0f057e4aab22b9be620359e9fe2b317a0d457678ec28cdf0194297fa6"
+      },
+      "rows": [
+        {
+          "phase": "first request",
+          "streamId": 1,
+          "encoding": "br",
+          "advertisedTableLimit": 4096,
+          "date": "2026-12-01T20:23:13+00:00",
+          "dateComparedWithPrevious": "first",
+          "headerBlockBytes": 63,
+          "bodyBytes": 376
+        },
+        {
+          "phase": "immediate repeat",
+          "streamId": 3,
+          "encoding": "br",
+          "advertisedTableLimit": 4096,
+          "date": "2026-12-01T20:23:13+00:00",
+          "dateComparedWithPrevious": "same",
+          "headerBlockBytes": 63,
+          "bodyBytes": 376
+        },
+        {
+          "phase": "delayed repeat",
+          "streamId": 5,
+          "encoding": "br",
+          "advertisedTableLimit": 4096,
+          "date": "2026-12-01T20:23:15+00:00",
+          "dateComparedWithPrevious": "later",
+          "headerBlockBytes": 63,
+          "bodyBytes": 376
+        },
+        {
+          "phase": "immediate repeat after delay",
+          "streamId": 7,
+          "encoding": "br",
+          "advertisedTableLimit": 4096,
+          "date": "2026-12-01T20:23:15+00:00",
+          "dateComparedWithPrevious": "same",
+          "headerBlockBytes": 63,
+          "bodyBytes": 376
+        },
+        {
+          "phase": "change encoding",
+          "streamId": 9,
+          "encoding": "identity",
+          "advertisedTableLimit": 4096,
+          "date": "2026-12-01T20:23:15+00:00",
+          "dateComparedWithPrevious": "same",
+          "headerBlockBytes": 59,
+          "bodyBytes": 1038
+        },
+        {
+          "phase": "repeat encoding",
+          "streamId": 11,
+          "encoding": "identity",
+          "advertisedTableLimit": 4096,
+          "date": "2026-12-01T20:23:15+00:00",
+          "dateComparedWithPrevious": "same",
+          "headerBlockBytes": 59,
+          "bodyBytes": 1038
+        },
+        {
+          "phase": "change encoding",
+          "streamId": 13,
+          "encoding": "gzip",
+          "advertisedTableLimit": 4096,
+          "date": "2026-12-01T20:23:15+00:00",
+          "dateComparedWithPrevious": "same",
+          "headerBlockBytes": 64,
+          "bodyBytes": 534
+        },
+        {
+          "phase": "repeat encoding",
+          "streamId": 15,
+          "encoding": "gzip",
+          "advertisedTableLimit": 4096,
+          "date": "2026-12-01T20:23:15+00:00",
+          "dateComparedWithPrevious": "same",
+          "headerBlockBytes": 64,
+          "bodyBytes": 534
+        },
+        {
+          "phase": "change encoding",
+          "streamId": 17,
+          "encoding": "deflate",
+          "advertisedTableLimit": 4096,
+          "date": "2026-12-01T20:23:15+00:00",
+          "dateComparedWithPrevious": "same",
+          "headerBlockBytes": 66,
+          "bodyBytes": 522
+        },
+        {
+          "phase": "repeat encoding",
+          "streamId": 19,
+          "encoding": "deflate",
+          "advertisedTableLimit": 4096,
+          "date": "2026-12-01T20:23:15+00:00",
+          "dateComparedWithPrevious": "same",
+          "headerBlockBytes": 66,
+          "bodyBytes": 522
+        },
+        {
+          "phase": "first after SETTINGS ACK",
+          "streamId": 21,
+          "encoding": "br",
+          "advertisedTableLimit": 0,
+          "date": "2026-12-01T20:23:15+00:00",
+          "dateComparedWithPrevious": "same",
+          "headerBlockBytes": 64,
+          "bodyBytes": 376
+        },
+        {
+          "phase": "repeat after SETTINGS ACK",
+          "streamId": 23,
+          "encoding": "br",
+          "advertisedTableLimit": 0,
+          "date": "2026-12-01T20:23:15+00:00",
+          "dateComparedWithPrevious": "same",
+          "headerBlockBytes": 63,
+          "bodyBytes": 376
+        },
+        {
+          "phase": "first after SETTINGS ACK",
+          "streamId": 25,
+          "encoding": "br",
+          "advertisedTableLimit": 4096,
+          "date": "2026-12-01T20:23:15+00:00",
+          "dateComparedWithPrevious": "same",
+          "headerBlockBytes": 63,
+          "bodyBytes": 376
+        },
+        {
+          "phase": "repeat after SETTINGS ACK",
+          "streamId": 27,
+          "encoding": "br",
+          "advertisedTableLimit": 4096,
+          "date": "2026-12-01T20:23:15+00:00",
+          "dateComparedWithPrevious": "same",
+          "headerBlockBytes": 63,
+          "bodyBytes": 376
+        }
+      ]
+    },
+    "after": {
+      "measuredAt": "2026-12-01T20:35:18.764212+00:00",
+      "url": "https://tomkimberlin.com/",
+      "tlsVersion": "TLSv1.3",
+      "trust": "system CA store",
+      "connectHost": "tomkimberlin.com",
+      "port": 443,
+      "sameDateRepeatObserved": true,
+      "laterDateRepeatObserved": true,
+      "scope": "Final response HPACK block octets only. Counts exclude HTTP/2 frame headers, padding, priority, TLS and response bodies.",
+      "verifiedBodySha256": {
+        "identity": "54c2cfd40cf8b9844f1ffb75ae6114b4d1b25211f1ca4b3224105d75ee74b900",
+        "br": "cca6554b6727bb058abd89fc4e6e815f556d7864f2cc2d11978cd9c5b26ef77c",
+        "gzip": "99558a1599cad03e52b75fa90201ae2d96ed7353f82b4f5403c819a07d5a62db",
+        "deflate": "db61ddd0f057e4aab22b9be620359e9fe2b317a0d457678ec28cdf0194297fa6"
+      },
+      "rows": [
+        {
+          "phase": "first request",
+          "streamId": 1,
+          "encoding": "br",
+          "advertisedTableLimit": 4096,
+          "date": "2026-12-01T20:35:17+00:00",
+          "dateComparedWithPrevious": "first",
+          "headerBlockBytes": 63,
+          "bodyBytes": 376
+        },
+        {
+          "phase": "immediate repeat",
+          "streamId": 3,
+          "encoding": "br",
+          "advertisedTableLimit": 4096,
+          "date": "2026-12-01T20:35:17+00:00",
+          "dateComparedWithPrevious": "same",
+          "headerBlockBytes": 6,
+          "bodyBytes": 376
+        },
+        {
+          "phase": "delayed repeat",
+          "streamId": 5,
+          "encoding": "br",
+          "advertisedTableLimit": 4096,
+          "date": "2026-12-01T20:35:18+00:00",
+          "dateComparedWithPrevious": "later",
+          "headerBlockBytes": 29,
+          "bodyBytes": 376
+        },
+        {
+          "phase": "immediate repeat after delay",
+          "streamId": 7,
+          "encoding": "br",
+          "advertisedTableLimit": 4096,
+          "date": "2026-12-01T20:35:18+00:00",
+          "dateComparedWithPrevious": "same",
+          "headerBlockBytes": 6,
+          "bodyBytes": 376
+        },
+        {
+          "phase": "change encoding",
+          "streamId": 9,
+          "encoding": "identity",
+          "advertisedTableLimit": 4096,
+          "date": "2026-12-01T20:35:18+00:00",
+          "dateComparedWithPrevious": "same",
+          "headerBlockBytes": 59,
+          "bodyBytes": 1038
+        },
+        {
+          "phase": "repeat encoding",
+          "streamId": 11,
+          "encoding": "identity",
+          "advertisedTableLimit": 4096,
+          "date": "2026-12-01T20:35:18+00:00",
+          "dateComparedWithPrevious": "same",
+          "headerBlockBytes": 5,
+          "bodyBytes": 1038
+        },
+        {
+          "phase": "change encoding",
+          "streamId": 13,
+          "encoding": "gzip",
+          "advertisedTableLimit": 4096,
+          "date": "2026-12-01T20:35:18+00:00",
+          "dateComparedWithPrevious": "same",
+          "headerBlockBytes": 64,
+          "bodyBytes": 534
+        },
+        {
+          "phase": "repeat encoding",
+          "streamId": 15,
+          "encoding": "gzip",
+          "advertisedTableLimit": 4096,
+          "date": "2026-12-01T20:35:18+00:00",
+          "dateComparedWithPrevious": "same",
+          "headerBlockBytes": 6,
+          "bodyBytes": 534
+        },
+        {
+          "phase": "change encoding",
+          "streamId": 17,
+          "encoding": "deflate",
+          "advertisedTableLimit": 4096,
+          "date": "2026-12-01T20:35:18+00:00",
+          "dateComparedWithPrevious": "same",
+          "headerBlockBytes": 66,
+          "bodyBytes": 522
+        },
+        {
+          "phase": "repeat encoding",
+          "streamId": 19,
+          "encoding": "deflate",
+          "advertisedTableLimit": 4096,
+          "date": "2026-12-01T20:35:18+00:00",
+          "dateComparedWithPrevious": "same",
+          "headerBlockBytes": 6,
+          "bodyBytes": 522
+        },
+        {
+          "phase": "first after SETTINGS ACK",
+          "streamId": 21,
+          "encoding": "br",
+          "advertisedTableLimit": 0,
+          "date": "2026-12-01T20:35:18+00:00",
+          "dateComparedWithPrevious": "same",
+          "headerBlockBytes": 64,
+          "bodyBytes": 376
+        },
+        {
+          "phase": "repeat after SETTINGS ACK",
+          "streamId": 23,
+          "encoding": "br",
+          "advertisedTableLimit": 0,
+          "date": "2026-12-01T20:35:18+00:00",
+          "dateComparedWithPrevious": "same",
+          "headerBlockBytes": 63,
+          "bodyBytes": 376
+        },
+        {
+          "phase": "first after SETTINGS ACK",
+          "streamId": 25,
+          "encoding": "br",
+          "advertisedTableLimit": 4096,
+          "date": "2026-12-01T20:35:18+00:00",
+          "dateComparedWithPrevious": "same",
+          "headerBlockBytes": 63,
+          "bodyBytes": 376
+        },
+        {
+          "phase": "repeat after SETTINGS ACK",
+          "streamId": 27,
+          "encoding": "br",
+          "advertisedTableLimit": 4096,
+          "date": "2026-12-01T20:35:18+00:00",
+          "dateComparedWithPrevious": "same",
+          "headerBlockBytes": 63,
+          "bodyBytes": 376
+        }
+      ]
+    }
+  },
+  "browser": [
+    {
+      "beforeAt": "2026-12-01T20:24:27.223Z",
+      "afterAt": "2026-12-01T20:35:17.875Z",
+      "engine": "chromium",
+      "engineVersion": "153.0.8010.12",
+      "width": 375,
+      "scheme": "dark",
+      "round": 0,
+      "pixelsSha256": "809b8b93cf3ad55e8cc2f873461c3690cfb3abe0777fec0bd4620cfa4371bf85",
+      "textAndLinksSha256": "e420e7836d654a6c6efb11fba3013320f65403254c100b556180f63100a890c3",
+      "protocol": "h2",
+      "htmlBytes": 1038,
+      "browserReportedEncodedBodySize": 376,
+      "contentEncoding": "br"
+    },
+    {
+      "beforeAt": "2026-12-01T20:24:27.251Z",
+      "afterAt": "2026-12-01T20:35:17.904Z",
+      "engine": "chromium",
+      "engineVersion": "153.0.8010.12",
+      "width": 375,
+      "scheme": "dark",
+      "round": 1,
+      "pixelsSha256": "809b8b93cf3ad55e8cc2f873461c3690cfb3abe0777fec0bd4620cfa4371bf85",
+      "textAndLinksSha256": "e420e7836d654a6c6efb11fba3013320f65403254c100b556180f63100a890c3",
+      "protocol": "h2",
+      "htmlBytes": 1038,
+      "browserReportedEncodedBodySize": 376,
+      "contentEncoding": "br"
+    },
+    {
+      "beforeAt": "2026-12-01T20:24:27.316Z",
+      "afterAt": "2026-12-01T20:35:17.971Z",
+      "engine": "chromium",
+      "engineVersion": "153.0.8010.12",
+      "width": 1440,
+      "scheme": "light",
+      "round": 0,
+      "pixelsSha256": "24eea9ae7ebda2f4dde3407e43800dea0cea4f3abd86ed343c26c1646c217060",
+      "textAndLinksSha256": "e420e7836d654a6c6efb11fba3013320f65403254c100b556180f63100a890c3",
+      "protocol": "h2",
+      "htmlBytes": 1038,
+      "browserReportedEncodedBodySize": 376,
+      "contentEncoding": "br"
+    },
+    {
+      "beforeAt": "2026-12-01T20:24:27.349Z",
+      "afterAt": "2026-12-01T20:35:18.003Z",
+      "engine": "chromium",
+      "engineVersion": "153.0.8010.12",
+      "width": 1440,
+      "scheme": "light",
+      "round": 1,
+      "pixelsSha256": "24eea9ae7ebda2f4dde3407e43800dea0cea4f3abd86ed343c26c1646c217060",
+      "textAndLinksSha256": "e420e7836d654a6c6efb11fba3013320f65403254c100b556180f63100a890c3",
+      "protocol": "h2",
+      "htmlBytes": 1038,
+      "browserReportedEncodedBodySize": 376,
+      "contentEncoding": "br"
+    },
+    {
+      "beforeAt": "2026-12-01T20:24:27.721Z",
+      "afterAt": "2026-12-01T20:35:18.617Z",
+      "engine": "webkit",
+      "engineVersion": "26.6",
+      "width": 375,
+      "scheme": "dark",
+      "round": 0,
+      "pixelsSha256": "d53038636f39c7827007c707c17a974980450c095aa6114fed66eb79035ae502",
+      "textAndLinksSha256": "e420e7836d654a6c6efb11fba3013320f65403254c100b556180f63100a890c3",
+      "protocol": "h2",
+      "htmlBytes": 1038,
+      "browserReportedEncodedBodySize": 385,
+      "contentEncoding": "br"
+    },
+    {
+      "beforeAt": "2026-12-01T20:24:27.739Z",
+      "afterAt": "2026-12-01T20:35:18.641Z",
+      "engine": "webkit",
+      "engineVersion": "26.6",
+      "width": 375,
+      "scheme": "dark",
+      "round": 1,
+      "pixelsSha256": "d53038636f39c7827007c707c17a974980450c095aa6114fed66eb79035ae502",
+      "textAndLinksSha256": "e420e7836d654a6c6efb11fba3013320f65403254c100b556180f63100a890c3",
+      "protocol": "h2",
+      "htmlBytes": 1038,
+      "browserReportedEncodedBodySize": 385,
+      "contentEncoding": "br"
+    },
+    {
+      "beforeAt": "2026-12-01T20:24:27.883Z",
+      "afterAt": "2026-12-01T20:35:18.801Z",
+      "engine": "webkit",
+      "engineVersion": "26.6",
+      "width": 1440,
+      "scheme": "light",
+      "round": 0,
+      "pixelsSha256": "589a40483de45998f2117440aa2285558a08f363275e3e87427fa483121c5ad0",
+      "textAndLinksSha256": "e420e7836d654a6c6efb11fba3013320f65403254c100b556180f63100a890c3",
+      "protocol": "h2",
+      "htmlBytes": 1038,
+      "browserReportedEncodedBodySize": 385,
+      "contentEncoding": "br"
+    },
+    {
+      "beforeAt": "2026-12-01T20:24:27.907Z",
+      "afterAt": "2026-12-01T20:35:18.825Z",
+      "engine": "webkit",
+      "engineVersion": "26.6",
+      "width": 1440,
+      "scheme": "light",
+      "round": 1,
+      "pixelsSha256": "589a40483de45998f2117440aa2285558a08f363275e3e87427fa483121c5ad0",
+      "textAndLinksSha256": "e420e7836d654a6c6efb11fba3013320f65403254c100b556180f63100a890c3",
+      "protocol": "h2",
+      "htmlBytes": 1038,
+      "browserReportedEncodedBodySize": 385,
+      "contentEncoding": "br"
+    }
+  ]
+}

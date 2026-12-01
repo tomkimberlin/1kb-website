@@ -13,6 +13,12 @@ The October 27 deployment record does not specify Node or zlib versions. The che
 The checker rejects committed symlinks and limits decompression of saved gzip and Brotli candidates to the larger of 1 MiB or the source size plus one byte. The build can follow symlinks or ignore an unrelated candidate exceeding that limit, so those cases need separate evidence. The Brotli check repeats the build's stock encoder grid on the checker's Node/Brotli runtime; a different runtime can select different bytes and needs separate evidence.
 
 
+## Reused HTTP/2 connections and certificate compression
+
+On the live site, the first Brotli response used 63 bytes of HTTP/2 header data before and after the runtime change. The next request on the same connection fell from 63 to 6 bytes when the date matched, or from 63 to 29 after the date changed. The body stayed at 376 bytes. With Zstandard as the sole certificate algorithm, complete TLS certificate messages fell from 1,588 to 1,551 bytes on the main site, 1,596 to 1,555 on `www`, and 1,600 to 1,562 on `tom.kimberlin.net`. [Public handshakes, HTTP/2 and browser checks](measurements/delivery-runtime-20261201-live.json).
+
+A paired loopback benchmark measured nginx worker CPU per browser-style GET at 17.700 → 13.428 µs over HTTP/1.1 and 30.518 → 20.142 µs over HTTP/2. Weighted HTTP/1.1 requests had the same median in both runs. [Workloads, repetitions and byte counts](measurements/combined-delivery-20261201-local.json).
+
 <!-- comparison:cold-http2:start -->
 ## Cold HTTP/2 measurements on December 1, 2026
 

@@ -357,5 +357,9 @@
         }
       ]
     }
-  ]
+  ],
+  "runtimeComponents": {
+    "path": "measurements/delivery-runtime-20261201-live.json",
+    "sha256": "50abff27ff26005138cee0e345cb6bccf99c4990fa3c9beabcebe65c045f5118"
+  }
 }

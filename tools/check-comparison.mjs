@@ -249,6 +249,45 @@ Verified ${day}: **${bytes(page.html)} HTML; ${bytes(page.brotli)} Brotli; ${byt
 ${markers('current')[1]}`;
 }
 
+function checkDeliveryRuntime(reference, record) {
+  const runtime = record(reference);
+  const {imageSwitch, certificates, http2} = runtime;
+  const oldRelease = record(runtime.deployment.before), newRelease = record(runtime.deployment.after);
+  need(runtime.kind === 'public-delivery-runtime' && runtime.url === target
+    && oldRelease.runtime.imageId === imageSwitch.originalImage && newRelease.runtime.imageId === imageSwitch.candidateImage
+    && imageSwitch.originalImage !== imageSwitch.candidateImage && compareStamps(imageSwitch.startedAt, imageSwitch.verifiedAt) < 0,
+    'Runtime comparison does not match its public deployments');
+  need(equal(certificates.map(x => x.host), componentHosts), 'Runtime certificate host coverage differs');
+  for (const cert of certificates) {
+    need(digest(cert.certificateBodySha256) && integer(cert.certificateBodyBytes) && cert.chainDerSha256.length > 0
+      && cert.chainDerSha256.every(digest), 'Missing public certificate chain');
+    for (const alg of ['zlib','brotli','zstd']) {
+      const before = cert.before[alg], after = cert.after[alg];
+      need(digest(before.payloadSha256) && digest(after.payloadSha256) && integer(before.messageBytes) && integer(after.messageBytes)
+        && before.messageBytes > 12 && after.messageBytes > 12 && compareStamps(before.time, after.time) < 0,
+        'Invalid negotiated certificate sample');
+      if (alg !== 'zstd') need(before.payloadSha256 === after.payloadSha256 && before.messageBytes === after.messageBytes,
+        'Unchanged certificate codec differs across runtime comparison');
+    }
+  }
+  for (const [name, release] of [['before',oldRelease],['after',newRelease]]) {
+    const sample = http2[name], reps = new Map(release.representations.map(r => [r.encoding,r]));
+    need(sample.url === target && sample.tlsVersion === 'TLSv1.3' && sample.trust === 'system CA store'
+      && sample.sameDateRepeatObserved && sample.laterDateRepeatObserved && sample.rows.length === 14, 'Missing reused HTTP/2 observations');
+    const first = sample.rows.slice(0,4);
+    need(equal(first.map(r => r.phase), ['first request','immediate repeat','delayed repeat','immediate repeat after delay'])
+      && equal(first.map(r => r.dateComparedWithPrevious), ['first','same','later','same']), 'Repeat date or request order differs');
+    for (const [i,row] of sample.rows.entries()) {
+      const rep = reps.get(row.encoding);
+      need(rep && sample.verifiedBodySha256[row.encoding] === rep.sha256 && row.bodyBytes === rep.bytes && row.streamId === 2*i+1
+        && integer(row.headerBlockBytes) && row.headerBlockBytes > 0, 'Reused HTTP/2 response differs from its release');
+    }
+  }
+  need(compareStamps(http2.before.measuredAt,imageSwitch.startedAt)<0 && compareStamps(newRelease.verifiedAt,http2.after.measuredAt)<0,
+    'HTTP/2 samples must bracket the release');
+  return runtime;
+}
+
 // Keep the December origin-host captures separate from the archived peer study.
 export function checkColdSnapshot(snapshot,{record,immutableSource}) {
   need(snapshot.kind==='cold-http2-snapshot'&&snapshot.date==='2026-12-01'&&snapshot.url===target,'Invalid December HTTP/2 snapshot');
@@ -288,6 +327,7 @@ export function checkColdSnapshot(snapshot,{record,immutableSource}) {
       need(row.certificateMessage===cert.messageBytes&&(index<2?compareStamps(row.at,cert.at)<0:compareStamps(row.at,cert.at)>0),'Cold phase uses a different certificate');
     }
   }
+  checkDeliveryRuntime(snapshot.runtimeComponents,record);
   return phases.map(phase=>{
     const runs=phase.runs,body=phase.bodyBytes;
     const tls=runs.map(r=>r.tlsSent+r.tlsReceived),packet=runs.map(r=>r.ipv4TcpAt1500Mtu+r.dnsIpv4Udp);
