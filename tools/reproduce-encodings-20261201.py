@@ -223,7 +223,7 @@ def main():
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[1]
     plan = json.loads((root/'measurements/encoding-plan-20261201.json').read_text())
-    source = (root/'index.html').read_bytes()
+    source = (root/'tools/fixtures/comparison-split/index.html').read_bytes()
     ref = (root/'tools/fixtures/brotli-391/candidate.br').read_bytes()
     digest = lambda data: hashlib.sha256(data).hexdigest()
     if digest(source) != plan['htmlSha256'] or digest(ref) != plan['referenceBrotliSha256']:

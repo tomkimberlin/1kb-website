@@ -1,8 +1,8 @@
 {
-  "html": 1040,
+  "html": 1038,
   "brotli": 376,
-  "gzip": 537,
-  "deflate": 525,
+  "gzip": 534,
+  "deflate": 522,
   "attempts": 5988,
   "brotliParams": null,
   "brotliSource": "compression/index.html.br",

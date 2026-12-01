@@ -6,6 +6,12 @@
 Verified 2026-12-01: **1,040 B HTML; 376 B Brotli; 537 B gzip; 525 B deflate.** [Page evidence](measurements/page-20261201-parse-local.json) and [deployment evidence](measurements/deployment-20261201-parse.json) bind the verified representations. This page verification does not measure delivery overhead.
 <!-- comparison:current:end -->
 
+<!-- comparison:candidate:start -->
+## Local page build awaiting verification
+
+The current local page build is **1,038 B HTML; 376 B Brotli; 534 B gzip; 522 B deflate.** [Local build evidence](measurements/page-20261201-html-local.json) binds these exact representations. This is not a verified deployment or transport measurement.
+<!-- comparison:candidate:end -->
+
 The deployment record lists expected alias destinations; verifier logs retain aggregate pass results rather than per-request response records. The www check covers an HTTPS query redirect, while the other alias includes root, path and query checks. The readback trust flag includes a separate private readiness probe that clears CA overrides in its own process and uses normal certificate validation. Log hashes identify retained private files; they do not authenticate observations, identify the trust store or libraries, or establish which worker served each public request.
 
 The October 27 deployment record does not specify Node or zlib versions. The checker recomputes gzip selection using the current runtime, which establishes present reproducibility rather than the deployment's original selection process.

@@ -28,5 +28,11 @@
   "historicalGallery": {
     "path": "measurements/gallery-20260922.json",
     "sha256": "e211526fc18cd92e2d52d147cba2d23770fe140f037e57e7f47e26ed9f5e71ef"
+  },
+  "candidate": {
+    "page": {
+      "path": "measurements/page-20261201-html-local.json",
+      "sha256": "fba3e6350bf2c257d08cbaabc1c6a5324d50ff4f4a8c80ec6829c888d5635808"
+    }
   }
 }
