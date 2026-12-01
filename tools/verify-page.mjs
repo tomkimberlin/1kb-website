@@ -51,7 +51,7 @@ const verifierSha256=sha256(readFileSync(new URL(import.meta.url)));
 const handlerSource=readFileSync(new URL('../server/site.js',import.meta.url));
 const handlerSha256=sha256(handlerSource);
 const code=handlerSource.toString('utf8')
- .replace('export default {serve, headers};','({serve, headers});');
+ .replace(/export default (\{[^}]+\});/, '($1);');
 // Short-link redirects must not require filesystem access or page data.
 const handler=runInNewContext(code,{});
 const directDestinations=new Set([...handlerSource.toString('utf8').matchAll(/'\/[a-z]':'([^']*)'/g)].map(match=>match[1]));

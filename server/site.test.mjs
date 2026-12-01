@@ -10,7 +10,7 @@ import {brotliCompressSync,brotliDecompressSync,gzipSync,gunzipSync,inflateSync,
 // Exercise the deployed njs handler with the same preloaded build data.
 // Live checks separately cover nginx's framing, HEAD handling and TLS.
 const code=readFileSync(new URL('./site.js',import.meta.url),'utf8')
-  .replace('export default {serve, headers};','({serve, headers});');
+  .replace(/export default (\{[^}]+\});/, '($1);');
 const onekbRepresentations=JSON.parse(readFileSync(new URL('../public/representations.json',import.meta.url)));
 const handler=runInNewContext(code,{onekbRepresentations,Buffer});
 function call(path='/',encoding='',method='GET',httpVersion='2.0',activeHandler=handler) {
@@ -25,6 +25,13 @@ function call(path='/',encoding='',method='GET',httpVersion='2.0',activeHandler=
   activeHandler.headers(r);
   return r;
 }
+test('TLS alias passes the original request target to the empty nginx redirect',()=>{
+ const calls=[];
+ const headersOut={};
+ handler.alias({headersOut,variables:{request_uri:'//x?x=%2f+Y&x='},
+   return(status,target){calls.push([status,target,headersOut['Content-Length']]);}});
+ assert.deepEqual(calls,[[301,'https://tomkimberlin.com//x?x=%2f+Y&x=','0']]);
+});
 const cases=[
   ['br','br'],['deflate','deflate'],['gzip,deflate','deflate'],['deflate;q=0.5,gzip','gzip'],['deflate;q=0,gzip','gzip'],['gzip','gzip'],['identity','identity'],['','identity'],
   ['gzip, deflate, br, zstd','br'],['br;q=0,gzip;q=0','identity'],

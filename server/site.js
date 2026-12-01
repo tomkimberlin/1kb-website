@@ -33,6 +33,11 @@ function empty(r, status, location) {
   r.sendHeader();
   r.finish();
 }
+function alias(r) {
+  // Keep Content-Length before Location in HTTP/1. nginx supplies the empty body.
+  r.headersOut['Content-Length'] = '0';
+  r.return(301, 'https://tomkimberlin.com' + r.variables.request_uri);
+}
 function serve(r) {
   if (r.variables.scheme === 'http' || r.variables.host === 'www.tomkimberlin.com' || r.variables.host === 'tom.kimberlin.net') {
     return empty(r,301,'https://tomkimberlin.com'+r.variables.request_uri);
@@ -60,4 +65,4 @@ function headers(r) {
   // HTTP/2 and HTTP/3 frame the body themselves; HTTP/1 needs the length for reuse.
   if (r.httpVersion === '2.0' || r.httpVersion === '3.0') delete r.headersOut['Content-Length'];
 }
-export default {serve, headers};
+export default {serve, headers, alias};
