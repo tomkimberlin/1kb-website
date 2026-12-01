@@ -2,6 +2,8 @@
 
 Configuration and scripts for nginx on an Unraid/Docker host, with Cloudflare providing DNS only. The [Dockerfile](Dockerfile) pins nginx/OpenSSL and the required modules. [Delivery settings](../TRANSPORT.md) covers patches and test limits; the [transport deployment record](../measurements/deployment-20261023-len.json) identifies the measured page, image and host scripts. The [DNS maintenance follow-up](../measurements/maintenance-20261025-dns-lock.json) verifies the later helper fix and unchanged page.
 
+For a typical browser request, nginx reads the precompressed page from the release assigned to its worker. The weighted encoding parser handles less common requests. In a paired loopback test, the 376-byte Brotli response used 14.38 µs of worker CPU per request, down from 18.75 µs. [Benchmark and replay](../measurements/worker-cpu-20261201-native.json).
+
 ## Prepare an installation
 
 Start with an existing Linux/Docker host, initial page release, nginx configuration and certificates.
@@ -35,7 +37,7 @@ npm run verify:live
 npm run verify:alias
 ```
 
-Deployment builds a private snapshot into an immutable release: four bodies, `representations.json`, `site.js` and `nginx.conf`. Under the certificate lock it validates nginx, activates and reloads, then requires the exact release marker over the existing private TLS listener and checks all four bodies and encodings; failure restores and verifies the previous worker generation and all four bodies. Legacy configurations without a readiness marker report that generation cannot be verified. The private ACME vhost must have a valid trusted certificate for readiness to pass. Server images and host scripts need separate activation.
+Deployment builds a private snapshot into an immutable release: four bodies, `representations.json`, `site.js` and `nginx.conf`. Under the certificate lock it validates nginx, activates and reloads, then requires the exact release marker over the existing private TLS listener and checks all four bodies and encodings through each active serving path. If a check fails, it restores and verifies the previous worker generation. Legacy configurations without a readiness marker report that generation cannot be verified. The private ACME vhost must have a valid trusted certificate for readiness to pass. Server images and host scripts need separate activation.
 
 Deployment leaves local `public/` unchanged; the subsequent build refreshes it for [public verification](../TRANSPORT.md#verification). Keep the checkout consistent with the deployed snapshot. A fresh query such as `?v=RELEASE_ID` bypasses the one-day browser cache. Offline deployment regressions: `python3 tools/test_deployment.py`.
 

@@ -1,0 +1,33 @@
+--- a/src/http/modules/ngx_http_static_module.c
++++ b/src/http/modules/ngx_http_static_module.c
+@@ -251,10 +251,4 @@
+     if (b->file == NULL) {
+         return NGX_HTTP_INTERNAL_SERVER_ERROR;
+-    }
+-
+-    rc = ngx_http_send_header(r);
+-
+-    if (rc == NGX_ERROR || rc > NGX_OK || r->header_only) {
+-        return rc;
+     }
+ 
+@@ -274,5 +268,19 @@
+     out.buf = b;
+     out.next = NULL;
++
++#if (NGX_HTTP_V2)
++    if (r->stream && r == r->main && r->method == NGX_HTTP_GET
++        && of.size > 0 && of.size <= 1024)
++    {
++        return ngx_http_v2_send_buffered_response(r, &out);
++    }
++#endif
+ 
++    rc = ngx_http_send_header(r);
++
++    if (rc == NGX_ERROR || rc > NGX_OK || r->header_only) {
++        return rc;
++    }
++
+     return ngx_http_output_filter(r, &out);
+ }

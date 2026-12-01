@@ -1,0 +1,244 @@
+{
+  "measuredAt": "2026-12-01T20:24:13Z",
+  "scope": "Isolated nginx worker CPU with persistent HTTP/1.1 over TLS. These are server CPU measurements on one Linux host.",
+  "base": "1543363",
+  "runtime": {
+    "deployedBaselineImage": "sha256:9076356c311a22cf274c1936f9b15ffd47ed707feff1174e3b136779ffedb7a2",
+    "isolatedCandidateImage": "sha256:c2d6f82485a093b61285d3caff6460ec616b5dcb25f36534899b30518be6c390",
+    "nginx": "1.30.7",
+    "openssl": "3.5.9",
+    "novemberPatchesVerifiedIdenticalToRepository": 12,
+    "onlyNewNginxPatch": "server/static-responses.patch",
+    "note": "Both listeners run in the same patched worker. The baseline uses the prior njs handler and the candidate uses the shipping static location and updated fallback."
+  },
+  "replay": {
+    "steps": [
+      "Run npm run build.",
+      "Save git show 1543363:server/site.js to a temporary file.",
+      "On a Linux Docker host, build the candidate with docker build -f server/Dockerfile -t onekb-native-bench .",
+      "Set NGINX_IMAGE=onekb-native-bench and run sh tools/bench-handler/run.sh /path/to/prior-site.js server/site.js public/representations.json server/nginx.conf. SERVER_CPU and CLIENT_CPU select two available CPUs."
+    ],
+    "clientImage": "sha256:2893cf9f584f34cfa2d0b8dd6ba9e63dfacd1e1105a304bb4f72317b00f89029",
+    "workerCpu": 8,
+    "clientCpu": 9,
+    "rounds": 9,
+    "workerClockTicksPerSecond": 100,
+    "requestsPerProfilePerVariantPerRound": 48001,
+    "requestsTotal": 3456072,
+    "requestsPerPipeline": 8,
+    "method": "Randomized order within each round and profile, 6,001 warm-up requests per variant before measuring. Each response body was checked."
+  },
+  "sourceSha256": {
+    "server/Dockerfile": "c19a3022a6b36bdd218eaaf01caf8e8567b3e865fa94634553523a01c77ba588",
+    "server/deploy.sh": "54a43ade098ca929edce9da194dae5f86a48fcb773f70cd68852bbe669a87a49",
+    "server/static-responses.patch": "e8bca442a366ef422ea788d258f68e25dba586c546ba80ecd0d44e70d1441e6a",
+    "server/site.js": "8ead64a8851dc1df0cf95d8d7462358facd3d65029487259792dad8676a805b5",
+    "server/nginx.conf": "ee3a0f0cf2f0768ac5a7ad9eee203a8f9b11f2ef111f918f095fa53a6696275a",
+    "tools/bench-handler/run.sh": "2a5acc754edce6f341de998a8c92888d5f8ee21add10ba1c5814a9241b24604a",
+    "tools/bench-handler/client.py": "d59e410714f7284cf8c4ea9a20953bb36d859996c80542dcb0de6be84f01f6a0",
+    "public/representations.json": "fd9a725c00d93b752e2eec713c60c32e200dc8a455d557bee51eed82b39fb1d7",
+    "priorHandler": "c2e273e628ecda2171cc988953287d35a33bc0d17328e70133891dd79b4394a7"
+  },
+  "headers": {
+    "browser": "gzip, deflate, br, zstd",
+    "curl": "br",
+    "identity": "",
+    "weighted": "gzip;q=1, br;q=0.8, deflate;q=0"
+  },
+  "results": {
+    "browser": {
+      "priorWorkerTicks": [
+        90,
+        93,
+        90,
+        93,
+        91,
+        90,
+        90,
+        90,
+        92
+      ],
+      "candidateWorkerTicks": [
+        66,
+        69,
+        66,
+        67,
+        69,
+        69,
+        70,
+        68,
+        69
+      ],
+      "beforeMedianWorkerMicrosecondsPerRequest": 18.75,
+      "afterMedianWorkerMicrosecondsPerRequest": 14.375,
+      "medianPairedPercentReduction": 25.0,
+      "pairedPercentReductionRange": [
+        22.22,
+        27.96
+      ]
+    },
+    "curl": {
+      "priorWorkerTicks": [
+        92,
+        91,
+        91,
+        91,
+        91,
+        91,
+        93,
+        91,
+        91
+      ],
+      "candidateWorkerTicks": [
+        67,
+        69,
+        67,
+        69,
+        68,
+        68,
+        67,
+        67,
+        69
+      ],
+      "beforeMedianWorkerMicrosecondsPerRequest": 18.958,
+      "afterMedianWorkerMicrosecondsPerRequest": 14.166,
+      "medianPairedPercentReduction": 25.27,
+      "pairedPercentReductionRange": [
+        24.18,
+        27.96
+      ]
+    },
+    "identity": {
+      "priorWorkerTicks": [
+        99,
+        97,
+        99,
+        97,
+        96,
+        97,
+        97,
+        97,
+        97
+      ],
+      "candidateWorkerTicks": [
+        73,
+        71,
+        73,
+        72,
+        72,
+        71,
+        70,
+        72,
+        72
+      ],
+      "beforeMedianWorkerMicrosecondsPerRequest": 20.208,
+      "afterMedianWorkerMicrosecondsPerRequest": 15.0,
+      "medianPairedPercentReduction": 26.26,
+      "pairedPercentReductionRange": [
+        25.0,
+        27.84
+      ]
+    },
+    "weighted": {
+      "priorWorkerTicks": [
+        146,
+        142,
+        149,
+        144,
+        143,
+        146,
+        144,
+        145,
+        146
+      ],
+      "candidateWorkerTicks": [
+        140,
+        136,
+        142,
+        138,
+        142,
+        141,
+        139,
+        147,
+        144
+      ],
+      "beforeMedianWorkerMicrosecondsPerRequest": 30.208,
+      "afterMedianWorkerMicrosecondsPerRequest": 29.374,
+      "medianPairedPercentReduction": 3.47,
+      "pairedPercentReductionRange": [
+        -1.38,
+        4.7
+      ]
+    }
+  },
+  "behavior": {
+    "beforeAndAfterBytes": {
+      "brotli": 376,
+      "gzip": 534,
+      "deflate": 522,
+      "identity": 1038
+    },
+    "fullResponseComparisonsAcrossHttp10Through3": 468,
+    "http1And2RepositoryChecks": 120,
+    "aliasChecks": 12,
+    "http3RepositoryChecksPerVariant": 36,
+    "weightedSelectorDifferential": 104225,
+    "coldHttp2HeadersAndDataFramesPerTlsRecord": {
+      "brotli": [
+        [
+          63,
+          376
+        ]
+      ],
+      "gzip": [
+        [
+          64,
+          534
+        ]
+      ],
+      "deflate": [
+        [
+          66,
+          522
+        ]
+      ],
+      "identity": [
+        [
+          59
+        ],
+        [
+          1038
+        ]
+      ]
+    },
+    "http3": {
+      "coldAndResumedResponseDatagramBytesBeforeAndAfter": 457,
+      "qpackHeaderBlockBytesBeforeAndAfter": 43,
+      "dataFramePayloadBytesBeforeAndAfter": 376
+    },
+    "staticBufferRegression": {
+      "fixture": "tools/verify-response-buffering.py",
+      "matchedExistingStreamAndConnectionChecks": true,
+      "firstResponseRecordCounts": {
+        "1023": 1,
+        "1024": 1,
+        "1025": 2
+      }
+    },
+    "releaseGeneration": {
+      "directions": [
+        "activation",
+        "rollback"
+      ],
+      "heldConnectionsRetainedOldReleasePerDirection": 5,
+      "freshConnectionsReturnedNewReleaseAfterWorkerDrainPerDirection": 5,
+      "methods": [
+        "GET browser Brotli",
+        "GET identity",
+        "GET gzip",
+        "GET deflate",
+        "GET weighted fallback"
+      ]
+    }
+  }
+}
