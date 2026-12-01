@@ -3,14 +3,14 @@ import {readFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {brotliDecompressSync, gunzipSync, inflateSync} from 'node:zlib';
 
-// Pinned to the 391-byte local build and its manifest.
+// Exact inputs for the native browser decoding checks.
 export const EXPECTED = Object.freeze({
   identity: {file: 'index.html', bytes: 1040, sha256: '86b1f6f2777fbfe9e98fcbe43456e85c87829ed03c10d8bd911271fd463a277c'},
-  br: {file: 'index.html.br', bytes: 391, sha256: 'fa488bbf1bc3bd9d07be9d1030d06eb7632c3523396b4ef09780594edb704786'},
-  gzip: {file: 'index.html.gz', bytes: 541, sha256: 'c3d75eb558ff097e54ec7e0f180e37869c9b4bfbec301045410413f0ff974fef'},
-  deflate: {file: 'index.html.deflate', bytes: 529, sha256: '055a322af0c96ace5f049886e0ac4675b4dc0728cbcef72c48b2667af7235d01'},
+  br: {file: 'index.html.br', bytes: 384, sha256: 'f00a257e27c2e885ca6ccf6eadf528b1a515c4e7b5cff66dafa86a97b3d40d23'},
+  gzip: {file: 'index.html.gz', bytes: 538, sha256: '21b3bde501aa90645302879dd0abbd1d06c2741bc9a8124f74e0a29eb422cb4b'},
+  deflate: {file: 'index.html.deflate', bytes: 526, sha256: 'cabe88e1a49c043e161b20df261047e18436a3f8dfb1ec694759a21035b667a8'},
 });
-export const MANIFEST_SHA256 = '441caa39500be4b9c410de43a407eb5e782f4d3b18530e858180da4bdd892d0f';
+export const MANIFEST_SHA256 = '6e9ace60ad4bc50f3fff556b7a99d75977efadda39f406a6b59b3a7a70c111eb';
 export const CODINGS = Object.freeze(Object.keys(EXPECTED));
 export const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
 export function need(condition, message) {

@@ -26,6 +26,12 @@ jobs:
       - run: npm test
       - run: npm run check
       - run: npm run check:measurements
+      - name: Reproduce the published encoding choices
+        run: |
+          python3 tools/reproduce-encodings-20261201.py "$RUNNER_TEMP/replayed-page"
+          for suffix in br gz deflate; do
+            cmp "public/index.html.$suffix" "$RUNNER_TEMP/replayed-page/index.html.$suffix"
+          done
       - name: Reproduce the fixed-source Brotli streams
         run: |
           curl -fsSL https://codeload.github.com/google/brotli/tar.gz/db24a98aed38a16de78cc05ca15cdd8dc2a0d92d -o "$RUNNER_TEMP/brotli-1.2.1.tar.gz"
@@ -50,8 +56,6 @@ jobs:
       - run: npm run test:browser:guards
         env:
           PLAYWRIGHT_MODULE: playwright
-      # These pins exercise the October 28 Brotli candidate; update the
-      # fixture and evidence together when the representations change.
       - run: npm run build
       - run: node --test tools/native-encoding/runner.test.mjs
         env:
