@@ -23,7 +23,7 @@ for protected in "$streams" "$ack" "$output_source" "$0"; do
         exit 1
     fi
 done
-if [ "$(checksum "$streams")" != bb62e7abf0a3fd37deadd632ad1543f18b39f7e298b4ab2431305f5fbc7af598 ] \
+if [ "$(checksum "$streams")" != 190e36c2f1d274160b57d967698afd438cf637c864f4c9cce67c35fbf0ee0cd4 ] \
    || [ "$(checksum "$ack")" != 256b238edb0b3c757c341d4b0c2d482b38d56698a72d88638ff8353383cad763 ] \
    || [ "$(checksum "$output_source")" != 95ba0fc8c9f6825a95707cf3624624903ec5d46e721b11ba79121a191fc402b4 ]; then
     echo 'Pinned nginx stream/ACK/output source changed; review this gate' >&2
