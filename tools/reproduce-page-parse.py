@@ -70,11 +70,16 @@ def brotli(source, plan):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('output', type=Path, help='new directory for the encoded files')
-    output = parser.parse_args().output
     root = Path(__file__).resolve().parents[1]
-    plan = json.loads((root / 'measurements/encoding-plan-20261201-parse.json').read_text())
-    source = (root / 'index.html').read_bytes()
+    parser.add_argument('output', type=Path, help='new directory for the encoded files')
+    parser.add_argument('--input', type=Path, default=root/'tools/fixtures/comparison-split/index.html',
+                        help='source HTML (defaults to the first December page)')
+    parser.add_argument('--plan', type=Path, default=root/'measurements/encoding-plan-20261201-parse.json',
+                        help='saved encoding plan for the input')
+    args = parser.parse_args()
+    output = args.output
+    plan = json.loads(args.plan.read_text())
+    source = args.input.read_bytes()
     if hashlib.sha256(source).hexdigest() != plan['htmlSha256']:
         raise ValueError('source differs from the saved plan')
 
