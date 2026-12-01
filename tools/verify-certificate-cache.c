@@ -6,6 +6,7 @@
 #include <openssl/ssl.h>
 #include <openssl/crypto.h>
 #include <brotli/decode.h>
+#include <zstd.h>
 #define CHECK(x) do { if(!(x)){fprintf(stderr,"FAIL %d: %s\n",__LINE__,#x);exit(1);} }while(0)
 
 /* Fail each allocation in the real loader and OpenSSL callees, one at a time.
@@ -80,6 +81,33 @@ static SSL_CTX *ctx;
 static unsigned char best[65536], *baseline;
 static size_t bestlen, baseline_len, rawlen;
 static char entry[512];
+/* Exercise the cache that OpenSSL actually serves. Its public getter
+ * recompresses the certificate and therefore cannot verify installation. */
+static void check_zstd_public_fixture(unsigned char *raw, size_t length) {
+    unsigned char expected[65536], decoded[65536];
+    CHECK(SSL_CTX_compress_certs(ctx, TLSEXT_comp_cert_zstd));
+    OSSL_COMP_CERT **slot = &ctx->cert->key->comp_cert[TLSEXT_comp_cert_zstd];
+    OSSL_COMP_CERT *stock = *slot;
+    CHECK(stock != NULL);
+    size_t baseline_size = stock->len;
+    size_t size = ZSTD_compress(expected, sizeof(expected), raw, length, 16);
+    CHECK(!ZSTD_isError(size) && size < baseline_size);
+
+    ngx_ssl_cert_cache_try_zstd(ctx, raw, 16385, decoded);
+    CHECK(*slot == stock);
+    raw[0] ^= 1;
+    ngx_ssl_cert_cache_try_zstd(ctx, raw, length, decoded);
+    CHECK(*slot == stock);
+    raw[0] ^= 1;
+
+    ngx_ssl_cert_cache_try_zstd(ctx, raw, length, decoded);
+    CHECK((*slot)->len == size && memcmp((*slot)->data, expected, size) == 0);
+    CHECK(ZSTD_findFrameCompressedSize((*slot)->data, size) == size);
+    CHECK(ZSTD_decompress(decoded, length, (*slot)->data, size) == length
+          && memcmp(decoded, raw, length) == 0);
+    printf("{\"zstd_fixture_before\":%zu,\"zstd_fixture_after\":%zu}\n",
+           baseline_size, size);
+}
 static void write_entry(const void *p,size_t n) {FILE *f=fopen(entry,"wb");CHECK(f);CHECK(fwrite(p,1,n,f)==n);CHECK(!fclose(f));}
 static void check_cache(int installed) {
     OSSL_COMP_CERT *cached=ctx->cert->key->comp_cert[TLSEXT_comp_cert_brotli];
@@ -177,6 +205,7 @@ int main(int argc, char **argv) {
     baseline_len=SSL_CTX_get1_compressed_cert(ctx,TLSEXT_comp_cert_brotli,&baseline,&rawlen);CHECK(baseline_len>0&&rawlen<=65536);
     unsigned char raw[65536],digest[32];unsigned int dl=0;
     CHECK(ngx_ssl_cert_cache_decode(baseline,baseline_len,raw,rawlen));CHECK(EVP_Digest(raw,rawlen,digest,&dl,EVP_sha256(),NULL)&&dl==32);
+    check_zstd_public_fixture(raw,rawlen);
     memcpy(entry,"cache/",6);for(unsigned i=0;i<32;i++)snprintf(entry+6+2*i,3,"%02x",digest[i]);strcat(entry,".br");
     mkdir("cache",0700);unlink(entry);
     FILE *f=fopen(argv[2],"rb");CHECK(f);bestlen=fread(best,1,sizeof(best),f);CHECK(feof(f)&&bestlen>0&&bestlen<baseline_len);fclose(f);
