@@ -1,0 +1,184 @@
+{
+  "scope": "An unchanged scheduled check on Alfred, using disposable credentials, a private local nginx listener and fresh OpenSSL connections with all three hostnames. CPU is the publisher and its children. The separate nginx worker is excluded.",
+  "baseline": {
+    "commit": "f27de05",
+    "publisherSha256": "804da8db877a66115fcd077a25dbf2f1b1cf874c9bc8c714653ba0f812051333"
+  },
+  "candidate": {
+    "commit": "572301295061b1fd486ec3c7aac5dc9fe3a91b29",
+    "publisherSha256": "c8e21414ba82086ae55f16d39405196a6f133ddb80fd516497d5bd46f39e97d5"
+  },
+  "method": {
+    "openssl": "3.5.9",
+    "network": "isolated Docker loopback",
+    "localNginxImage": "sha256:8d6a579c86b7e705f1e5f1e5967ea4569f8a8c39bb516e4fcef821c3d079f856",
+    "publisherCpu": 8,
+    "nginxCpu": 10,
+    "trust": "Host CA bundle plus a disposable fixture root. Each served chain contains a P-256 leaf and two P-384 issuers. Full PEM chains have one empty line between adjacent certificates, as observed in the three public release files.",
+    "pairedRounds": 7,
+    "pollsPerBuildPerRound": 12,
+    "timedPolls": 168,
+    "freshTlsHandshakesPerPoll": 3,
+    "timing": "Bash time user plus system CPU in seconds, one warm-up per build before alternating timed blocks. strace -ff traces one separate unchanged poll per build."
+  },
+  "measurements": {
+    "before": {
+      "userSystemElapsedSecondsPerBlock": [
+        [
+          0.971,
+          0.443,
+          1.434
+        ],
+        [
+          0.929,
+          0.461,
+          1.425
+        ],
+        [
+          0.947,
+          0.456,
+          1.421
+        ],
+        [
+          0.961,
+          0.454,
+          1.432
+        ],
+        [
+          0.965,
+          0.434,
+          1.416
+        ],
+        [
+          0.955,
+          0.471,
+          1.444
+        ],
+        [
+          0.938,
+          0.451,
+          1.407
+        ]
+      ],
+      "medianCpuMsPerPoll": 116.917,
+      "medianElapsedMsPerPoll": 118.75,
+      "processExecutions": 64,
+      "executables": {
+        "awk": 3,
+        "cat": 2,
+        "chmod": 3,
+        "cmp": 6,
+        "cp": 6,
+        "cut": 1,
+        "flock": 1,
+        "mkdir": 1,
+        "mktemp": 2,
+        "openssl": 27,
+        "rm": 7,
+        "sh": 1,
+        "sha256sum": 1,
+        "timeout": 3
+      },
+      "writeOpensInPublisherTree": 31,
+      "writeOpensByFilename": {
+        "cert.der": 3,
+        "cert.pub": 3,
+        "certificates.lock": 1,
+        "key.der": 3,
+        "peer.der": 3,
+        "peer.err": 3,
+        "peer.pem": 3,
+        "peer.txt": 3,
+        "tom.kimberlin.net.crt": 1,
+        "tom.kimberlin.net.expected.der": 1,
+        "tom.kimberlin.net.key": 1,
+        "tomkimberlin.com.crt": 1,
+        "tomkimberlin.com.expected.der": 1,
+        "tomkimberlin.com.key": 1,
+        "www.tomkimberlin.com.crt": 1,
+        "www.tomkimberlin.com.expected.der": 1,
+        "www.tomkimberlin.com.key": 1
+      }
+    },
+    "after": {
+      "userSystemElapsedSecondsPerBlock": [
+        [
+          0.77,
+          0.298,
+          1.086
+        ],
+        [
+          0.752,
+          0.295,
+          1.063
+        ],
+        [
+          0.737,
+          0.306,
+          1.059
+        ],
+        [
+          0.744,
+          0.304,
+          1.064
+        ],
+        [
+          0.734,
+          0.325,
+          1.076
+        ],
+        [
+          0.735,
+          0.315,
+          1.066
+        ],
+        [
+          0.733,
+          0.312,
+          1.061
+        ]
+      ],
+      "medianCpuMsPerPoll": 87.333,
+      "medianElapsedMsPerPoll": 88.667,
+      "processExecutions": 42,
+      "executables": {
+        "awk": 3,
+        "cat": 2,
+        "cmp": 9,
+        "flock": 1,
+        "mkdir": 1,
+        "mktemp": 1,
+        "openssl": 15,
+        "readlink": 1,
+        "rm": 4,
+        "sh": 1,
+        "sha256sum": 1,
+        "timeout": 3
+      },
+      "writeOpensInPublisherTree": 7,
+      "writeOpensByFilename": {
+        "certificates.lock": 1,
+        "peer.pem": 3,
+        "trusted": 3
+      }
+    }
+  },
+  "failureChecks": {
+    "unchanged": "accepted",
+    "changed-acme-key": "rejected",
+    "changed-acme-and-active-key": "rejected",
+    "changed-trust-bundle": "rejected",
+    "wrong-host-with-matching-key": "rejected",
+    "valid-now-expires-in-one-hour": "rejected",
+    "equivalent-PEM-without-separators": "accepted",
+    "same-leaf-different-served-chain": "detected-repair-and-restored-pointer",
+    "correct-chain-failed-handshake": "detected-repair-and-restored-pointer"
+  },
+  "medianPairedCpuPercentSaved": 24.77,
+  "replay": [
+    "git show f27de05:server/publish-certificates.sh > /tmp/onekb-publisher-before.sh",
+    "PUBLISHER_CLIENT_CPU=8 PUBLISHER_SERVER_CPU=10 bash tools/fixtures/benchmark-certificate-publisher.sh /tmp/onekb-publisher-before.sh server/publish-certificates.sh LOCAL_NGINX_IMAGE",
+    "python3 -m unittest discover -s tools -p test_deployment.py"
+  ],
+  "replayNotes": "Run on a Linux Docker host with OpenSSL 3, Bash and nsenter. Select two available CPUs or omit the affinity variables. A local TLS-capable nginx image supplies the disposable listener. strace on PATH also reproduces the syscall counts. The fixture changes only the working paths, CA and destination in copies of the two scripts and blocks production Docker commands."
+}
