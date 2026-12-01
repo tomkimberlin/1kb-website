@@ -121,6 +121,16 @@ if(Object.hasOwn(browser,'fontOverrideEvidence')) {
   console.log('Both enlarged-font derivatives match the current source, verifier and handler; all 32 browser comparisons pass.');
 }
 
+if(browser.aliasRedirectEvidence) {
+  const ref=browser.aliasRedirectEvidence;
+  assert.equal(ref.path,'measurements/alias-redirect-20261201-local.json');
+  assert.equal(hash(ref.path),ref.sha256,'Stale alias benchmark');
+  const study=read(ref.path);
+  assert.equal(study.testedFiles['server/site.js'],browser.verification.handlerSha256,'Alias CPU measurement used a different handler');
+  assert.equal(study.replay.path,'tools/fixtures/alias-redirect-20261201-replay.tar.gz');
+  assert.equal(hash(study.replay.path),study.replay.sha256,'Stale alias replay');
+}
+
 if(Object.hasOwn(browser,'nativeEncodingEvidence')) {
   const ref=browser.nativeEncodingEvidence;
   assert.match(ref?.path??'',/^measurements\/[A-Za-z0-9][A-Za-z0-9._-]*\.json$/,'Invalid native encoding evidence path');

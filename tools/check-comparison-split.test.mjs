@@ -164,6 +164,10 @@ function fixture(t,seed=()=>{}) {
  rmSync(join(root,'measurements/cold-http2-20261201.json'),{force:true});
  seed(root);
  isolateDeployments(root,read(join(root,'measurements/maintenance-20261025-intune-name.json')).verifiedAt);
+ for(const file of ['server/site.js','tools/verify-page.mjs']) {
+  mkdirSync(dirname(join(root,file)),{recursive:true});
+  copyFileSync(join(gitRoot,file),join(root,file));
+ }
  mkdirSync(join(root,'public'));
  for(const file of Object.values(fileNames))copyFileSync(join(repo,'tools/fixtures/comparison-split',file),join(root,'public',file));
  copyFileSync(join(repo,'tools/fixtures/comparison-split/index.html'),join(root,'index.html'));
@@ -269,6 +273,17 @@ test('a published cold HTTP/2 snapshot requires a current pointer',t=>{
  assert.throws(f.check,/cold HTTP.2 snapshot requires/);
 });
 test('synthetic newer page remains independent from actual measured transport and components',t=>{const f=fixture(t),result=f.check();assert.equal(result.liveDate,'2026-11-01');assert.equal(result.measuredDate,'2026-10-25');assert.equal(result.localCandidate,false);});
+test('a changed handler with identical page bodies requires its own browser record',t=>{
+ const f=fixture(t),handler=join(f.root,'server/site.js');
+ writeFileSync(handler,'// synthetic replacement handler');
+ assert.throws(f.check,/explicit local candidate/i);
+ f.config.candidate={page:f.config.current.page};f.flush();
+ assert.throws(f.check,/candidate handler differs/i);
+ const candidate=structuredClone(f.data.page),path='measurements/page-synthetic-handler-local.json';
+ candidate.verification.handlerSha256=hash(readFileSync(handler));f.put(path,candidate);
+ f.config.candidate={page:{path,sha256:hash(readFileSync(join(f.root,path)))}};f.flush();
+ assert.throws(f.check,/candidate browser evidence differs/i);
+});
 test('the retained maintenance record can be the latest page before a candidate is deployed',t=>{const f=fixture(t);f.useMaintenance();const result=f.check();assert.equal(result.liveDate,'2026-10-25');assert.equal(result.localCandidate,true);});
 test('fixture isolates later copied deployments while retaining older, equal and unrelated records',t=>{
  const records={

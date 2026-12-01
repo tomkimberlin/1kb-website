@@ -1,0 +1,119 @@
+{
+  "date": "2026-12-01",
+  "scope": "Established TLS connections to both HTTPS aliases in an isolated nginx worker. The H1, H2 and H3 CPU benchmarks repeatedly requested /p?x=1 from www.tomkimberlin.com.",
+  "runtimeImage": "sha256:8d6a579c86b7e705f1e5f1e5967ea4569f8a8c39bb516e4fcef821c3d079f856",
+  "clientImage": "sha256:f3318da55445a0f69b27f8cd6f8b050a8c0e17eaaf7b728448f95638107c07ff",
+  "baselineSource": "e092a08743e1ef5949b225c9ff1875d326393e52",
+  "testedFiles": {
+    "server/site.js": "dd6eaf49162793e527ae4f1145946873f6b4283b30df67e1c7ff76a315f5e902",
+    "server/nginx.conf": "d9d4e0258372bd81db9ff268c4513b3802faefece904f75b91a7c8d8cbe0e00b"
+  },
+  "method": "Linux Docker network namespace without external networking. One worker on CPU 0 and the client on physical core CPU 2. Seven paired rounds per protocol in seeded random order, with warmup. H1 uses /proc worker ticks at 100 Hz. H2 and H3 use scheduler CPU nanoseconds.",
+  "protocols": {
+    "http/1.1": {
+      "requestsPerRun": 28000,
+      "unit": "workerTicks",
+      "before": [
+        25,
+        24,
+        24,
+        25,
+        25,
+        25,
+        25
+      ],
+      "after": [
+        23,
+        23,
+        24,
+        23,
+        23,
+        23,
+        23
+      ],
+      "medianWorkerMicrosecondsPerRequestBefore": 8.929,
+      "medianWorkerMicrosecondsPerRequestAfter": 8.214,
+      "medianPairedPercentSaved": 8.0
+    },
+    "h2": {
+      "requestsPerRun": 12000,
+      "unit": "workerNs",
+      "before": [
+        121753618,
+        120598561,
+        120130502,
+        120095526,
+        117945422,
+        120611342,
+        119406641
+      ],
+      "after": [
+        110058426,
+        112736920,
+        112058421,
+        110225513,
+        110552493,
+        109632007,
+        110512056
+      ],
+      "medianWorkerMicrosecondsPerRequestBefore": 10.011,
+      "medianWorkerMicrosecondsPerRequestAfter": 9.209,
+      "medianPairedPercentSaved": 7.45
+    },
+    "h3": {
+      "requestsPerRun": 3200,
+      "unit": "workerNs",
+      "before": [
+        47308182,
+        49976548,
+        48795745,
+        48730066,
+        50047103,
+        49760205,
+        48385322
+      ],
+      "after": [
+        45632344,
+        45427868,
+        46125049,
+        44718065,
+        45218016,
+        45549248,
+        45767833
+      ],
+      "medianWorkerMicrosecondsPerRequestBefore": 15.249,
+      "medianWorkerMicrosecondsPerRequestAfter": 14.234,
+      "medianPairedPercentSaved": 8.23
+    }
+  },
+  "equivalence": {
+    "orderedStatusHeadersAndBytesComparisons": 1090,
+    "delayedH1AndH2Requests": 12,
+    "completedH1UploadsAndReuse": 8,
+    "delayedH3Uploads": 12,
+    "h2GetFramesFirstAndReused": [
+      [
+        1,
+        4,
+        52
+      ],
+      [
+        0,
+        1,
+        0
+      ]
+    ],
+    "h3GetResponseStreamBytesFirstAndReused": [
+      57,
+      57,
+      57,
+      57
+    ],
+    "responsesPerConnectionInFramingCheck": 4
+  },
+  "replay": {
+    "path": "tools/fixtures/alias-redirect-20261201-replay.tar.gz",
+    "sha256": "f17d6eac30546ff45328cab35082ce613fd522e371eb6a78cf3ae8b43753323d",
+    "instructions": "Extract the archive and follow its README to repeat the response and worker-CPU measurements on a Linux Docker host."
+  }
+}

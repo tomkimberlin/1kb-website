@@ -46,6 +46,8 @@ COPY server/http2-public-fields.patch /build/http2-public-fields.patch
 RUN patch --fuzz=0 -p1 < /build/http2-public-fields.patch
 COPY server/http2-memory-records.patch /build/http2-memory-records.patch
 RUN patch --fuzz=0 -p1 < /build/http2-memory-records.patch
+COPY server/bodyless-request.patch /build/bodyless-request.patch
+RUN patch --fuzz=0 -p1 < /build/bodyless-request.patch
 COPY server/quic-defaults.patch /build/quic-defaults.patch
 RUN patch --fuzz=0 -p1 < /build/quic-defaults.patch
 COPY server/quic-backend-defaults.patch /build/quic-backend-defaults.patch

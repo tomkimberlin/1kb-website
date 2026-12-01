@@ -8,7 +8,7 @@ import {runInNewContext} from 'node:vm';
 const root=process.env.ONEKB_VERIFY_FIXTURE;
 const scenario=process.env.ONEKB_VERIFY_SCENARIO;
 const source=readFileSync(join(root,'server/site.js'),'utf8')
- .replace('export default {serve, headers};','globalThis.site={serve,headers};');
+ .replace(/export default (\{[^}]+\});/, 'globalThis.site=$1;');
 const context={Buffer,onekbRepresentations:JSON.parse(readFileSync(join(root,'public/representations.json')))};
 runInNewContext(source,context);
 function response(url,args) {
