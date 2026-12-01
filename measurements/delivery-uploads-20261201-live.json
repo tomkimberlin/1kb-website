@@ -1,0 +1,98 @@
+{
+  "scope": "Public origin. The page and 12 TLS Certificate responses were verified during the runtime switch. For request timing, the client sent only headers, waited 250 ms on the public connection and then sent its four-byte request body. Each completed response matched the expected page representation or empty HEAD.",
+  "runtimeSource": "236b8a771b28d10a6135363bd226c24fa658c50e",
+  "imageSwitch": {
+    "startedAt": "2026-12-01T21:14:01Z",
+    "verifiedAt": "2026-12-01T21:14:13Z",
+    "originalImage": "sha256:8d6a579c86b7e705f1e5f1e5967ea4569f8a8c39bb516e4fcef821c3d079f856",
+    "candidateImage": "sha256:affd24216ded4a02fb9680a8fc06fb466c128b82ebdaa388c0e9abdbd8210148",
+    "originalTag": "onekb-nginx:20261201b",
+    "candidateTag": "onekb-nginx:20261201c"
+  },
+  "pageDeployment": {
+    "path": "measurements/deployment-20261201-guard.json",
+    "sha256": "e312d138c9cb1e29b1b9a4acf4a19ce54c4411c60756f6326ebdd425765c9a1d"
+  },
+  "requestBody": {
+    "before": {
+      "logSha256": "b83b0c8a793993cfe922035de18f6ff6881200979de5c4a423186994ababb408",
+      "cases": 24,
+      "finalHeadersDuringPause": 24,
+      "protocols": [
+        "http/1.1",
+        "h2",
+        "h3"
+      ],
+      "methods": [
+        "GET",
+        "HEAD"
+      ],
+      "profiles": [
+        "Chromium",
+        "Linux curl"
+      ],
+      "uploadFraming": [
+        "explicit length",
+        "chunked or open stream"
+      ]
+    },
+    "after": {
+      "logSha256": "e4646167a1ece9c37c377d44077eb53100dbe8bf7bcc932a72bdd18c0760ad62",
+      "cases": 24,
+      "finalHeadersDuringPause": 0,
+      "protocols": [
+        "http/1.1",
+        "h2",
+        "h3"
+      ],
+      "methods": [
+        "GET",
+        "HEAD"
+      ],
+      "profiles": [
+        "Chromium",
+        "Linux curl"
+      ],
+      "uploadFraming": [
+        "explicit length",
+        "chunked or open stream"
+      ]
+    }
+  },
+  "tls": {
+    "before": {
+      "logSha256": "347f31835d2962d52ed1318b97bf40d7abf9107a6205f8b2c17930e90c4cd477",
+      "trustedFreshHandshakes": 12,
+      "httpChecks": 120,
+      "aliasChecks": 12,
+      "http3Checks": 36
+    },
+    "after": {
+      "logSha256": "069ff593eb9adfed5578c58c37f2bfec05f754a96d6d0f447939f7841221bacb",
+      "trustedFreshHandshakes": 12,
+      "httpChecks": 120,
+      "aliasChecks": 12,
+      "http3Checks": 36
+    }
+  },
+  "clientRendering": {
+    "before": {
+      "reportSha256": "7ff8e779278201f3b590b6db10c4b062471e17153ed72259b7393814528854df",
+      "screenshots": 8,
+      "links": 9,
+      "engines": [
+        "chromium",
+        "webkit"
+      ]
+    },
+    "after": {
+      "reportSha256": "438c27add950bc876316c91cc8c0743c8d639e5a3138f2edfc35e11f9b5bba94",
+      "screenshots": 8,
+      "links": 9,
+      "engines": [
+        "chromium",
+        "webkit"
+      ]
+    }
+  }
+}

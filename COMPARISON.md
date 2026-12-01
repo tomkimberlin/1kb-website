@@ -3,14 +3,8 @@
 <!-- comparison:current:start -->
 ## Latest verified page
 
-Verified 2026-12-01: **1,038 B HTML; 376 B Brotli; 534 B gzip; 522 B deflate.** [Page evidence](measurements/page-20261201-native-local.json) and [deployment evidence](measurements/deployment-20261201-clients.json) bind the verified representations. This page verification does not measure delivery overhead.
+Verified 2026-12-01: **1,038 B HTML; 376 B Brotli; 534 B gzip; 522 B deflate.** [Page evidence](measurements/page-20261201-alias-local.json) and [deployment evidence](measurements/deployment-20261201-guard.json) bind the verified representations. This page verification does not measure delivery overhead.
 <!-- comparison:current:end -->
-
-<!-- comparison:candidate:start -->
-## HTTPS redirects awaiting deployment
-
-Both aliases finish their redirects in nginx. The main page uses its existing body reader for framed requests. [Redirect CPU measurements](measurements/alias-redirect-20261201-local.json) · [Build and browser checks](measurements/page-20261201-alias-local.json).
-<!-- comparison:candidate:end -->
 
 The deployment record lists expected alias destinations; verifier logs retain aggregate pass results rather than per-request response records. The www check covers an HTTPS query redirect, while the other alias includes root, path and query checks. The readback trust flag includes a separate private readiness probe that clears CA overrides in its own process and uses normal certificate validation. Log hashes identify retained private files; they do not authenticate observations, identify the trust store or libraries, or establish which worker served each public request.
 
