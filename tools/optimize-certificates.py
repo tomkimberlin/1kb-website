@@ -25,6 +25,10 @@ PARAMS = {0: 0, 1: 11, 2: 16, 4: 0, 7: 1, 8: 18}
 DISTANCE_CANDIDATES = tuple((postfix, direct << postfix)
                             for postfix in range(4) for direct in range(16))
 PARAMETER_SEARCH_SECONDS = 5.0
+SMALL_CHAIN_BYTES = 8192
+HISTOGRAM_BIAS_PARAMETER = 256  # Private option in the pinned offline encoder
+HISTOGRAM_BIASES = (256, 512)
+QUALITY_10_PARAMS = {**PARAMS, 1: 10, 4: 1}
 MODEL = {'distanceSeed': 1, 'literalScale': 0.9, 'commandScale': 1.02, 'distanceScale': 1.1,
          'histogramStreakLimit': 1536, 'histogramBias': 128,
          'zeroRunThreshold': 7, 'nonzeroEntryThreshold': 16}
@@ -107,6 +111,13 @@ def build_encoder(root, library, archive_path):
             raise RuntimeError('Pinned Brotli source does not match patch: ' + old)
         return text.replace(old, new)
 
+    def patch_file(relative, *edits):
+        path = tree / relative
+        text = path.read_text()
+        for edit in edits:
+            text = replace(text, *edit)
+        path.write_text(text)
+
     path = tree / 'c/enc/backward_references_hq.c'
     text = path.read_text()
     text = replace(text, 'FastLog2(20 + (uint32_t)i)', 'FastLog2(1 + (uint32_t)i)')
@@ -127,12 +138,36 @@ def build_encoder(root, library, archive_path):
     text = path.read_text()
     for old, new, count in (
         ('const size_t streak_limit = 1240;', 'const size_t streak_limit = 1536;', 1),
-        ('/ 3 + 420;', '/ 3 + 128;', 2),
+        ('/ 3 + 420;', '/ 3 + histogram_bias;', 2),
         ('symbol == 0 && step >= 5', 'symbol == 0 && step >= 7', 1),
         ('if (nonzeros < 28)', 'if (nonzeros < 16)', 1),
     ):
         text = replace(text, old, new, count)
     path.write_text(text)
+
+    # The original 128 bias stays the default. Forward the trial value on the
+    # encoder state so two encoders can use different models concurrently.
+    patch_file('c/include/brotli/encode.h', ('  BROTLI_PARAM_MODE = 0,',
+        f'  BROTLI_PARAM_MODE = 0,\n  BROTLI_PARAM_CERTIFICATE_HISTOGRAM_BIAS = {HISTOGRAM_BIAS_PARAMETER},'))
+    patch_file('c/enc/params.h', ('  int quality;', '  int quality;\n  uint32_t certificate_histogram_bias;'))
+    patch_file('c/enc/encode.c',
+        ('    case BROTLI_PARAM_QUALITY:', '''    case BROTLI_PARAM_CERTIFICATE_HISTOGRAM_BIAS:
+      if (value > 512) return BROTLI_FALSE;
+      state->params.certificate_histogram_bias = value;
+      return BROTLI_TRUE;
+    case BROTLI_PARAM_QUALITY:'''),
+        ('  params->quality = BROTLI_DEFAULT_QUALITY;',
+         '  params->quality = BROTLI_DEFAULT_QUALITY;\n  params->certificate_histogram_bias = 128;'),
+        ('BrotliOptimizeHistograms(block_params.dist.alphabet_size_limit, &mb);',
+         'BrotliOptimizeHistograms(params->certificate_histogram_bias,\n'
+         '          block_params.dist.alphabet_size_limit, &mb);'))
+    for suffix in ('c', 'h'):
+        patch_file(f'c/enc/metablock.{suffix}', (
+            'BrotliOptimizeHistograms(uint32_t num_distance_codes,',
+            'BrotliOptimizeHistograms(uint32_t histogram_bias, uint32_t num_distance_codes,'))
+        patch_file(f'c/enc/entropy_encode.{suffix}',
+                   ('uint8_t* good_for_rle)', 'uint8_t* good_for_rle, uint32_t histogram_bias)'))
+    patch_file('c/enc/metablock.c', ('good_for_rle);', 'good_for_rle, histogram_bias);', 3))
 
     compiler = shlex.split(os.environ.get('CC', 'cc'))
     sources = sorted((tree / 'c/common').glob('*.c')) + sorted((tree / 'c/enc').glob('*.c')) + sorted((tree / 'c/dec').glob('*.c'))
@@ -182,7 +217,7 @@ def encode_candidate(source, lib, params):
     return encoded
 
 
-def select_encoding(source, library):
+def select_encoding(source, library, *, refine=False):
     lib = c.CDLL(str(library))
     # The deployed recipe is mandatory and wins ties. Optional trials cannot
     # replace a valid baseline with larger, invalid or incomplete output.
@@ -191,13 +226,20 @@ def select_encoding(source, library):
     attempted, failed = 1, 0
     deadline = time.monotonic() + PARAMETER_SEARCH_SECONDS
     deadline_reached = False
-    for postfix, direct in DISTANCE_CANDIDATES:
-        if (postfix, direct) == (PARAMS[7], PARAMS[8]):
-            continue
+    def optional_params():
+        for postfix, direct in DISTANCE_CANDIDATES:
+            if (postfix, direct) != (PARAMS[7], PARAMS[8]):
+                yield {**PARAMS, 7: postfix, 8: direct}
+        if refine and len(source) <= SMALL_CHAIN_BYTES:
+            distance_winner = selected
+            for bias in HISTOGRAM_BIASES:
+                yield {**distance_winner, HISTOGRAM_BIAS_PARAMETER: bias}
+            yield QUALITY_10_PARAMS
+
+    for params in optional_params():
         if time.monotonic() >= deadline:
             deadline_reached = True
             break
-        params = {**PARAMS, 7: postfix, 8: direct}
         attempted += 1
         try:
             candidate = encode_candidate(source, lib, params)
@@ -265,13 +307,19 @@ def require_distinct_outputs(outputs, inputs):
         protected.append(output)
 
 
-def encoder_provenance(library):
-    return {'brotliRevision': REVISION, 'archiveSha256': ARCHIVE_SHA256,
+def encoder_provenance(library, *, refine=True):
+    result = {'brotliRevision': REVISION, 'archiveSha256': ARCHIVE_SHA256,
             'params': {str(key): value for key, value in PARAMS.items()}, 'model': MODEL,
             'parameterSearch': {'distanceCandidates': [list(pair) for pair in DISTANCE_CANDIDATES],
                                 'baselineFirst': True, 'trialLaunchBudgetSeconds': PARAMETER_SEARCH_SECONDS},
             'encoderSha256': hashlib.sha256(library.read_bytes()).hexdigest(),
             'decoder': 'unmodified Brotli 1.2.1 decoder'}
+    if refine:
+        result['smallChainRefinement'] = {
+            'maxInputBytes': SMALL_CHAIN_BYTES, 'histogramBiasParameter': HISTOGRAM_BIAS_PARAMETER,
+            'histogramBiases': list(HISTOGRAM_BIASES), 'quality10Params': {str(k): v for k, v in QUALITY_10_PARAMS.items()},
+        }
+    return result
 
 
 def load_encoder_provenance(library):
@@ -280,7 +328,8 @@ def load_encoder_provenance(library):
         recorded = json.loads(manifest.read_text())
     except (OSError, ValueError) as error:
         raise ValueError('Missing or invalid encoder manifest; use --build-encoder to produce the library and its .json file') from error
-    expected = encoder_provenance(library)
+    # Libraries built before the refinement retain their original 64-trial recipe.
+    expected = encoder_provenance(library, refine=isinstance(recorded, dict) and 'smallChainRefinement' in recorded)
     if not isinstance(recorded, dict) or any(recorded.get(key) != value for key, value in expected.items()):
         raise ValueError('Encoder manifest does not match the library checksum or pinned recipe; rebuild with --build-encoder')
     return recorded
@@ -390,7 +439,7 @@ def main():
         if source is None:
             print(json.dumps({'encoder': str(library), **provenance}))
             return
-        encoded, selection = select_encoding(source, library)
+        encoded, selection = select_encoding(source, library, refine='smallChainRefinement' in provenance)
         metadata = {'inputFormat': 'TLS 1.3 Certificate body', 'inputSha256': input_sha,
                     'inputBytes': len(source), 'certificates': certificate_count,
                     **provenance, **selection}
