@@ -15,7 +15,7 @@ The archived chart subtracts the complete page body from TLS bytes through the f
 <details>
 <summary>Current page sizes and 1KB Club qualification</summary>
 
-| Measurement | Scope | Local build, December 1, 2026 |
+| Measurement | Scope | Verified live December 1, 2026 |
 | --- | --- | ---: |
 | Brotli response body | Encoded page body | 376 B |
 | Gzip response body | Encoded page body | 534 B |
@@ -39,7 +39,7 @@ npm run check
 npm run check:measurements
 ```
 
-`index.html` is the source; the build writes four representations and nginx's preload snapshot to `public/`, plus [build-report.json](build-report.json). Keep source ASCII and use character references for Unicode. The 128 B response allowance is a build budget. See the [December build measurements](measurements/page-20261201-html-local.json) and the [previous live verification](measurements/deployment-20261201-parse.json).
+`index.html` is the source; the build writes four representations and nginx's preload snapshot to `public/`, plus [build-report.json](build-report.json). Keep source ASCII and use character references for Unicode. The 128 B response allowance is a build budget. See the [December build measurements](measurements/page-20261201-html-local.json) and the [live verification](measurements/deployment-20261201-html.json).
 
 Optional browser comparisons need Playwright (`npm install --no-save --package-lock=false playwright`) and Chromium/WebKit (`npx playwright install chromium webkit`). Save the original HTML before editing, then run `npm run test:browser -- --baseline PATH_TO_ORIGINAL_HTML`. Python optimizer tests (`npm run test:optimizers`) need Python 3.
 
