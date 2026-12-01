@@ -1,0 +1,46 @@
+--- a/src/http/ngx_http_variables.c
++++ b/src/http/ngx_http_variables.c
+@@ -47,6 +47,8 @@
+     ngx_http_variable_value_t *v, uintptr_t data);
+ #endif
+ 
++static ngx_int_t ngx_http_variable_onekb_bodyless_request(ngx_http_request_t *r,
++    ngx_http_variable_value_t *v, uintptr_t data);
+ static ngx_int_t ngx_http_variable_content_length(ngx_http_request_t *r,
+     ngx_http_variable_value_t *v, uintptr_t data);
+ static ngx_int_t ngx_http_variable_host(ngx_http_request_t *r,
+@@ -189,6 +191,9 @@
+     { ngx_string("http_cookie"), NULL, ngx_http_variable_cookies,
+       offsetof(ngx_http_request_t, headers_in.cookie), 0, 0 },
+ 
++    { ngx_string("onekb_bodyless_request"), NULL,
++      ngx_http_variable_onekb_bodyless_request, 0, 0, 0 },
++
+     { ngx_string("content_length"), NULL, ngx_http_variable_content_length,
+       0, 0, 0 },
+ 
+@@ -1186,6 +1191,24 @@
+ }
+ 
+ #endif
++
++
++static ngx_int_t
++ngx_http_variable_onekb_bodyless_request(ngx_http_request_t *r,
++    ngx_http_variable_value_t *v, uintptr_t data)
++{
++    /* Match the immediate completion path in ngx_http_read_client_request_body.
++     * Preserve that function's Expect handling on the normal content route. */
++    if (r->headers_in.content_length_n < 0 && !r->headers_in.chunked
++        && r->headers_in.expect == NULL)
++    {
++        *v = ngx_http_variable_true_value;
++    } else {
++        *v = ngx_http_variable_null_value;
++    }
++
++    return NGX_OK;
++}
+ 
+ 
+ static ngx_int_t
