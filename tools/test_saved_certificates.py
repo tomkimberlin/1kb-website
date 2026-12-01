@@ -16,6 +16,15 @@ SAVED = {
     '10d003a9fcefe2199c69d4a16f8916b3343947c88c83f254afbd558f5810b91f':
         ('90f2fbfce98994ffeba62aacf34c679c33302332ce1ee1ae89826928bde6f4c9',
          'e8006a8face2291325914cdb63461e389e7aba77032398460882ef84c25d5a89'),
+    'a06bcd7a74dc9dade04c40a196137141c790add620d9ad5fa64e60073887e8d1':
+        ('15b05ab5b48bb4ecd40421cfa7119fa5cf3d3ac793eef5887c2fb2790cbb15f4',
+         '386931e152dca863d87fef9b0bc1918c825c3dd0452b6aacc48bfdea50f33be0'),
+    '354f83e7797c442827915be08efabf0844693066382d213f64fe2b56dbd194c6':
+        ('f3d8e173a32b192c736ffdcddf62b89962812026acb6a26e6823110529261a0f',
+         '1f07f7718ba382d4018dd2910db3cf9ceee3d60f035b1bb450dad76192eda654'),
+    'c6c94966ec285a4ef4e61eda3fff9e0d60632865050827ac9df7cfc74bb20eea':
+        ('7876743b7c1e573ea93b87cf42904d8b86191f4411cffea4bddccfae1883d21f',
+         'acf75b11df43ba44d9b085be5164267b1bda3005f7e06900ebf71db28907bb7b'),
 }
 spec = importlib.util.spec_from_file_location('certificate_optimizer', ROOT / 'tools/optimize-certificates.py')
 optimizer = importlib.util.module_from_spec(spec)
