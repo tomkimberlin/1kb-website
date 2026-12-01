@@ -26,11 +26,19 @@ const env={...process.env,GIT_AUTHOR_NAME:'Synthetic test',GIT_AUTHOR_EMAIL:'syn
 const git=(cwd,args,options={})=>execFileSync('git',args,{cwd,env,maxBuffer:64*1024*1024,...options});
 git(gitRoot,['init','--quiet','--object-format=sha1',`--template=${empty}`]);
 const historic=read(join(repo,'measurements/deployment-20261025-adjacent.json')).pageCommit;
-const pack=git(repo,['pack-objects','--stdout','--revs'],{input:`${historic}\n${actualAdjacentBinding.normalizer.sourceCommit}\n2fa4e3fe7e2b6863f6a62ab46fd7dbdafb459e0a\n`});
+const browserFixtureCommit='2fa4e3fe7e2b6863f6a62ab46fd7dbdafb459e0a';
+const pack=git(repo,['pack-objects','--stdout','--revs'],{input:`${historic}\n${actualAdjacentBinding.normalizer.sourceCommit}\n${browserFixtureCommit}\n`});
 git(gitRoot,['index-pack','--stdin'],{input:pack});
 // The synthetic page commit only contains test inputs and reviewed validators.
 for(const file of ['index.html','tools/verify-page.mjs','server/site.js','server/deploy.sh','build.mjs','server/verify.mjs','server/verify-alias.mjs','server/verify-response.mjs']) {
- mkdirSync(dirname(join(gitRoot,file)),{recursive:true});copyFileSync(join(repo,file==='index.html'?'tools/fixtures/comparison-split/index.html':file),join(gitRoot,file));
+ const destination=join(gitRoot,file);
+ mkdirSync(dirname(destination),{recursive:true});
+ // The browser reports in this fixture were recorded with the October handler.
+ if(file==='server/site.js'||file==='tools/verify-page.mjs') {
+  writeFileSync(destination,git(gitRoot,['show',browserFixtureCommit+':'+file]));
+ } else {
+  copyFileSync(join(repo,file==='index.html'?'tools/fixtures/comparison-split/index.html':file),destination);
+ }
 }
 mkdirSync(join(gitRoot,'compression'));
 copyFileSync(join(repo,'tools/fixtures/comparison-split/index.html.gz'),join(gitRoot,'compression/index.html.gz'));

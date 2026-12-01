@@ -28,7 +28,7 @@ jobs:
       - run: npm run check:measurements
       - name: Reproduce the published encoding choices
         run: |
-          python3 tools/reproduce-encodings-20261201.py "$RUNNER_TEMP/replayed-page"
+          python3 tools/reproduce-page-parse.py "$RUNNER_TEMP/replayed-page"
           for suffix in br gz deflate; do
             cmp "public/index.html.$suffix" "$RUNNER_TEMP/replayed-page/index.html.$suffix"
           done

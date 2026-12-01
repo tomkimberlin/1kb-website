@@ -1,0 +1,172 @@
+{
+  "measuredAt": "2026-12-01T19:55:59.788274+00:00",
+  "scope": "Isolated nginx worker CPU on Alfred over loopback HTTP/1.1 with TLS and connection reuse. No production latency, capacity, traffic-mix or cost-in-dollars claim.",
+  "method": "Two HTTP/1.1 loopback TLS listeners use the same single-worker origin image and immutable snapshot. The client checks status and the exact returned body on every GET and framing and cache headers on the first response of each connection. Each timed round includes TLS setup, one initial GET and 48,000 pipelined GETs in batches of eight. CPU is the nginx worker user+system tick delta divided by completed requests; it excludes client CPU. Nine rounds shuffle before/after order with seed 20261201 after 6,001 warmup GETs per variant.",
+  "runtimeImage": "sha256:9076356c311a22cf274c1936f9b15ffd47ed707feff1174e3b136779ffedb7a2",
+  "clientImage": "sha256:2893cf9f584f34cfa2d0b8dd6ba9e63dfacd1e1105a304bb4f72317b00f89029",
+  "serverCpu": 8,
+  "clientCpu": 9,
+  "tickHz": 100,
+  "rounds": 9,
+  "requestsPerVariantPerProfilePerRound": 48001,
+  "totalMeasuredRequests": 3456072,
+  "sourceSha256": {
+    "baseline.js": "539dd2f727a4b1ff595a1e9dc814cfe9b46f915ccc00bcf8c4aa811799c4ccd1",
+    "candidate.js": "c2e273e628ecda2171cc988953287d35a33bc0d17328e70133891dd79b4394a7",
+    "representations.json": "6e9ace60ad4bc50f3fff556b7a99d75977efadda39f406a6b59b3a7a70c111eb",
+    "client.py": "d59e410714f7284cf8c4ea9a20953bb36d859996c80542dcb0de6be84f01f6a0",
+    "run.sh": "15d53955f771be8dc428a48194f62cb5718c30dd25b01f9743dfd1ef612aae1f",
+    "results.ndjson": "5b14c19614cd0ad336da6e826dc4aca070dc126acfb78be3750cf389250e5da9"
+  },
+  "acceptEncoding": {
+    "browser": "gzip, deflate, br, zstd",
+    "curl": "br",
+    "weighted": "gzip;q=1, br;q=0.8, deflate;q=0",
+    "identity": ""
+  },
+  "results": {
+    "browser": {
+      "beforeMedianCpuMicrosecondsPerRequest": 23.541,
+      "afterMedianCpuMicrosecondsPerRequest": 16.666,
+      "medianPairedPercentReduction": 29.2,
+      "pairedPercentReductionRange": [
+        27.68,
+        30.7
+      ],
+      "beforeTicks": [
+        112,
+        112,
+        113,
+        113,
+        113,
+        111,
+        111,
+        113,
+        114
+      ],
+      "afterTicks": [
+        81,
+        79,
+        80,
+        80,
+        80,
+        79,
+        78,
+        80,
+        79
+      ]
+    },
+    "curl": {
+      "beforeMedianCpuMicrosecondsPerRequest": 20.416,
+      "afterMedianCpuMicrosecondsPerRequest": 16.458,
+      "medianPairedPercentReduction": 19.59,
+      "pairedPercentReductionRange": [
+        18.18,
+        21.78
+      ],
+      "beforeTicks": [
+        98,
+        98,
+        99,
+        99,
+        99,
+        97,
+        98,
+        101,
+        98
+      ],
+      "afterTicks": [
+        80,
+        78,
+        79,
+        81,
+        79,
+        78,
+        79,
+        79,
+        79
+      ]
+    },
+    "weighted": {
+      "beforeMedianCpuMicrosecondsPerRequest": 28.333,
+      "afterMedianCpuMicrosecondsPerRequest": 27.916,
+      "medianPairedPercentReduction": 1.47,
+      "pairedPercentReductionRange": [
+        0.0,
+        9.59
+      ],
+      "beforeTicks": [
+        137,
+        136,
+        135,
+        138,
+        146,
+        135,
+        136,
+        134,
+        133
+      ],
+      "afterTicks": [
+        134,
+        132,
+        135,
+        136,
+        132,
+        130,
+        134,
+        134,
+        133
+      ]
+    },
+    "identity": {
+      "beforeMedianCpuMicrosecondsPerRequest": 21.041,
+      "afterMedianCpuMicrosecondsPerRequest": 17.5,
+      "medianPairedPercentReduction": 16.83,
+      "pairedPercentReductionRange": [
+        15.84,
+        18.45
+      ],
+      "beforeTicks": [
+        99,
+        103,
+        101,
+        100,
+        101,
+        101,
+        100,
+        101,
+        101
+      ],
+      "afterTicks": [
+        83,
+        84,
+        84,
+        84,
+        83,
+        83,
+        84,
+        85,
+        84
+      ]
+    }
+  },
+  "verified": {
+    "handlerDifferential": {
+      "encodingLists": 39366,
+      "handlerComparisons": 4608,
+      "sources": {
+        "baseline": "539dd2f727a4b1ff595a1e9dc814cfe9b46f915ccc00bcf8c4aa811799c4ccd1",
+        "next/exactOnly": "c2e273e628ecda2171cc988953287d35a33bc0d17328e70133891dd79b4394a7"
+      }
+    },
+    "isolatedHttp11And2Checks": 120,
+    "isolatedAliasChecks": 12,
+    "isolatedHttp3ExactRepresentations": 4,
+    "headlessBrowserReports": {
+      "normal": "4de4f7a586dd5d92d69ce402be48ae659102dcd016be9c722983bea2a5677837",
+      "root": "f24defc3a5a19b58130c4dd4751b66921fdf79e0590cd9ba897b60d79b34800b",
+      "body": "10e72f1802aeb0da6f6f2e36467fbfc593cbc6202d2ff538d0dfc1a68c57b86b"
+    }
+  },
+  "replay": "Build the 384-byte page at 76d80bd for public/representations.json and its server/site.js. On a Linux Docker host run sh tools/bench-handler/run.sh OLD_HANDLER NEW_HANDLER REPRESENTATIONS. NGINX_IMAGE and PYTHON_IMAGE accept local images. The worker and client use separate CPU cores."
+}

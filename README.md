@@ -21,14 +21,14 @@ This broader measure counts traffic through connection close, including estimate
 <details>
 <summary>Current page sizes and 1KB Club qualification</summary>
 
-| Measurement | Scope | Verified live December 1, 2026 |
+| Measurement | Scope | Local build, December 1, 2026 |
 | --- | --- | ---: |
-| Brotli response body | Encoded page body | 384 B |
-| Gzip response body | Encoded page body | 538 B |
-| Deflate response body | Encoded page body | 526 B |
+| Brotli response body | Encoded page body | 376 B |
+| Gzip response body | Encoded page body | 537 B |
+| Deflate response body | Encoded page body | 525 B |
 | Raw HTML | Decoded page | 1,040 B |
 
-The page is the same 1,040 bytes of HTML. A different choice of compression codes saves 7 bytes with Brotli and 3 with either fallback.
+All four versions decode to the same HTML. Compared with October, the Brotli body is 15 bytes smaller and each fallback saves 4 bytes.
 
 The last [1KB Club](https://1kb.club/submit/) scanner check was October 5: [report](https://www.debugbear.com/test/website-speed/Gv3z2tDz/overview), [evidence](measurements/debugbear-20261005.json).
 
@@ -45,7 +45,7 @@ npm run check
 npm run check:measurements
 ```
 
-`index.html` is the source; the build writes four representations and nginx's preload snapshot to `public/`, plus [build-report.json](build-report.json). Keep source ASCII and use character references for Unicode. The 128 B response allowance is a build budget. See the [December build measurements](measurements/page-20261201-tables-local.json) and the [live verification](measurements/deployment-20261201-tables.json).
+`index.html` is the source; the build writes four representations and nginx's preload snapshot to `public/`, plus [build-report.json](build-report.json). Keep source ASCII and use character references for Unicode. The 128 B response allowance is a build budget. See the [December build measurements](measurements/page-20261201-parse-local.json) and the [live verification](measurements/deployment-20261201-tables.json).
 
 Optional browser comparisons need Playwright (`npm install --no-save --package-lock=false playwright`) and Chromium/WebKit (`npx playwright install chromium webkit`). Save the original HTML before editing, then run `npm run test:browser -- --baseline PATH_TO_ORIGINAL_HTML`. Python optimizer tests (`npm run test:optimizers`) need Python 3.
 
