@@ -1,0 +1,37 @@
+{
+  "verifiedAt": "2026-12-02T14:14:52Z",
+  "scope": "Image-only security deployment on the public origin",
+  "buildBase": "53ca2b0456029c7137d0f081d59c0673c79f482e",
+  "openSSL": {
+    "previous": "3.5.9",
+    "active": "3.5.10",
+    "sourceSHA256": "809c73022dfbda5dc7c6c6908cb838d59cbbace61c02f4e6b5cbf0b3c456ca03",
+    "releaseNotes": "https://openssl-library.org/news/openssl-3.5-notes/"
+  },
+  "nginx": "1.30.7",
+  "container": {
+    "imageTag": "onekb-nginx:20261202-openssl3510",
+    "image": "sha256:89c5059d06806179c0ae980cce0cd30ba32041b7910935f87d709f83a7f971f0",
+    "rollbackImage": "sha256:affd24216ded4a02fb9680a8fc06fb466c128b82ebdaa388c0e9abdbd8210148",
+    "previousContainerRetained": true,
+    "effectiveSettingsMatch": true
+  },
+  "verification": {
+    "nativeBuildGatesPassed": true,
+    "applicationTests": 84,
+    "staged": {
+      "http1AndHttp2": 120,
+      "http3": 36
+    },
+    "live": {
+      "http1AndHttp2": 120,
+      "http3": 36,
+      "redirects": 12,
+      "certificateChains": 3,
+      "certificateEncodings": 12,
+      "certificateChainsAndEncodingsMatchBaseline": true,
+      "pageBrotliSHA256": "cca6554b6727bb058abd89fc4e6e815f556d7864f2cc2d11978cd9c5b26ef77c",
+      "nginxLoadedVersionVerified": true
+    }
+  }
+}
