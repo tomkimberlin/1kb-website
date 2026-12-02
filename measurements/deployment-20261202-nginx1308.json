@@ -1,0 +1,36 @@
+{
+  "verifiedAt": "2026-12-02T14:23:18Z",
+  "scope": "Image-only maintenance deployment on the public origin",
+  "buildBase": "fbe93b0499088abca8bf0ce49a9677cd11755ce8",
+  "nginx": {
+    "previous": "1.30.7",
+    "active": "1.30.8",
+    "sourceSHA256": "f867314ada32e717b949930859656c48a72dc6657aec598db58af2f98a40e1c1",
+    "signingKeyFingerprint": "D6786CE303D9A9022998DC6CC8464D549AF75C0A",
+    "runtimeBase": "nginx@sha256:8eb04fe3b385090e9aa02961f77398ad09b6bf33ab07f6669a5bb7acce22c0d3"
+  },
+  "openSSL": "3.5.10",
+  "container": {
+    "imageTag": "onekb-nginx:20261202-nginx1308",
+    "image": "sha256:db1e1350597206eed1ac1ed2d4ed620e6cd318127bd68ec8ef6b04b5a0555358",
+    "rollbackImage": "sha256:89c5059d06806179c0ae980cce0cd30ba32041b7910935f87d709f83a7f971f0",
+    "previousContainerRetained": true,
+    "effectiveSettingsMatch": true
+  },
+  "verification": {
+    "nativeBuildGatesPassed": true,
+    "staged": {
+      "http1AndHttp2": 120,
+      "http3": 36
+    },
+    "live": {
+      "http1AndHttp2": 120,
+      "http3": 36,
+      "redirects": 12,
+      "certificateChains": 3,
+      "certificateEncodings": 12,
+      "certificateChainsAndEncodingsMatchBaseline": true,
+      "pageBrotliSHA256": "cca6554b6727bb058abd89fc4e6e815f556d7864f2cc2d11978cd9c5b26ef77c"
+    }
+  }
+}
