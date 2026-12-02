@@ -6,9 +6,9 @@ Certificates and connection setup cost more than the page itself. Precompressed 
 
 ## Delivery overhead
 
-![Archived TLS overhead was 6,203 B for Cloudflare, 5,421 B for stock nginx and 4,432 B for optimized nginx.](docs/delivery-overhead/delivery-overhead.svg#gh-light-mode-only) ![Archived TLS overhead was 6,203 B for Cloudflare, 5,421 B for stock nginx and 4,432 B for optimized nginx.](docs/delivery-overhead/delivery-overhead-dark.svg#gh-dark-mode-only)
+![Cold HTTP/2 overhead on the live site fell from 5,247 to 5,226 B. Earlier tests measured 5,421 B for stock nginx, 4,432 B for optimized nginx and 6,203 B on a Cloudflare test route.](docs/delivery-overhead/delivery-overhead.svg#gh-light-mode-only) ![Cold HTTP/2 overhead on the live site fell from 5,247 to 5,226 B. Earlier tests measured 5,421 B for stock nginx, 4,432 B for optimized nginx and 6,203 B on a Cloudflare test route.](docs/delivery-overhead/delivery-overhead-dark.svg#gh-dark-mode-only)
 
-The archived chart subtracts the complete page body from TLS bytes through the first HTTP/2 response. Both nginx tests used the same certificate chain. [Chart method and samples](docs/delivery-overhead/).
+On December 1, the median TLS transfer for a fresh HTTP/2 page load fell by **36 B**. The Brotli page was 15 B smaller, and connection overhead fell by 21 B. [Chart data and method](docs/delivery-overhead/).
 
 **Estimated delivery overhead was 6,919 B on December 1, 2026.** Across three cold connections (6,918–6,970 B), the estimate includes IPv4/TCP through close and DNS, with the 376 B Brotli body subtracted. Median TLS overhead through receipt of the page was 5,226 B. [Runs and certificate changes](COMPARISON.md#cold-http2-measurements-on-december-1-2026).
 

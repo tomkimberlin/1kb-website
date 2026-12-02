@@ -1,6 +1,10 @@
-# Archived delivery-overhead comparison
+# Cold HTTP/2 delivery overhead
 
 The graph counts **TLS bytes sent and received on a cold connection through the first complete HTTP/2 page response, minus the entire encoded body**. TCP/IP, DNS and connection-close traffic are excluded.
+
+On December 1, 2026, the live site’s median TLS overhead fell from **5,247 to 5,226 B**. The Brotli body fell from 391 to 376 B, bringing the total TLS transfer from 5,638 to 5,602 B. Each median comes from three fresh connections. [December samples](../../measurements/cold-http2-20261201.json) and [results by stage](../../COMPARISON.md#cold-http2-measurements-on-december-1-2026).
+
+## Earlier tests
 
 | Graph label | Overhead | Meaning |
 | --- | ---: | --- |
@@ -55,4 +59,4 @@ npm install --prefix /tmp/onekb-graph-render --no-save --package-lock=false shar
 SHARP_MODULE=/tmp/onekb-graph-render/node_modules/sharp node docs/delivery-overhead/render.mjs
 ```
 
-The renderer uses the archived Cloudflare point and the primary fixture medians. Bars start at zero and share one scale; their measurement context is described above and in the accessible image description. The separately measured live result is described above, not plotted as a matched test. The README uses GitHub's theme markers and two identical transparent SVG files so browsers keep the selected theme fragment separate, including when the site and system themes differ. A Markdown renderer without those markers may display both links. The unfragmented SVG uses a neutral palette for direct viewing, and a PNG is also generated for preview. This is documentation only and adds no request to the live page.
+The renderer reads the saved December connections and the two archived test records. All bars start at zero and use the same byte scale. It generates the light and dark SVGs for GitHub and a [PNG copy](delivery-overhead.png).
