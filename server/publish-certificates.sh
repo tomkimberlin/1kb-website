@@ -14,12 +14,11 @@ else
     printf 'Certificate publication lock failed (exit %s).\n' "$lock_status" >&2
     exit "$lock_status"
 fi
-snapshot=$(mktemp -d "$base/tls/releases/.pending.XXXXXX")
-run=${snapshot##*/}
-next="$base/tls/next-$run"
-rollback_link="$base/tls/rollback-$run"
-state_next="$base/state/certificate-fingerprint-$run"
-state_previous="$base/state/certificate-fingerprint-previous-$run"
+snapshot=
+next=
+rollback_link=
+state_next=
+state_previous=
 verification=
 activation_started=false
 reload_requested=false
@@ -63,7 +62,7 @@ cleanup() {
     fi
     if test -n "$snapshot"; then rm -rf "$snapshot"; fi
     if test -n "$verification"; then rm -rf "$verification"; fi
-    rm -f "$next" "$rollback_link" "$state_next" "$state_previous"
+    if test -n "$next"; then rm -f "$next" "$rollback_link" "$state_next" "$state_previous"; fi
     exit "$status"
 }
 trap cleanup EXIT
@@ -75,28 +74,22 @@ verify_certificates() {
     if test -z "$verification"; then
         verification=$(mktemp -d "$base/state/.certificate-check.XXXXXX") || return 1
     fi
-    for domain in tomkimberlin.com www.tomkimberlin.com tom.kimberlin.net; do
-        # Canonical DER compares all certificates, including a changed chain
-        # whose leaf certificate is unchanged. No private keys enter this step.
-        openssl crl2pkcs7 -nocrl -certfile "$expected/$domain.crt" -outform DER \
-            -out "$verification/$domain.expected.der" >/dev/null 2>&1 || return 1
-    done
     for attempt in 1 2 3; do
         verified=true
         for domain in tomkimberlin.com www.tomkimberlin.com tom.kimberlin.net; do
-            # The transcript may contain session material. Keep it private,
-            # extract only certificate PEM blocks, then remove it immediately.
-            if ! timeout -k 1 4 openssl s_client -connect 192.168.0.2:8443 \
-                -servername "$domain" -verify_hostname "$domain" \
-                -verify_return_error -CAfile /etc/ssl/certs/ca-certificates.crt \
-                -showcerts </dev/null >"$verification/peer.txt" 2>"$verification/peer.err"; then
-                rm -f "$verification/peer.txt" "$verification/peer.err"
-                verified=false
-                break
-            fi
-            if ! awk '
+            # Stream session diagnostics through the PEM filter. This private
+            # marker preserves the TLS exit status across the POSIX pipeline.
+            rm -f "$verification/trusted" || return 1
+            if ! {
+                timeout -k 1 4 openssl s_client -connect 192.168.0.2:8443 \
+                    -servername "$domain" -verify_hostname "$domain" \
+                    -verify_return_error -CAfile /etc/ssl/certs/ca-certificates.crt \
+                    -showcerts </dev/null 2>/dev/null && : >"$verification/trusted"
+            } | awk '
                 /^-----BEGIN CERTIFICATE-----$/ {
                     if (inside) { invalid=1; exit 1 }
+                    # The ACME bundle separates adjacent PEM blocks with a blank line.
+                    if (count) print ""
                     inside=1; count++
                 }
                 inside { print }
@@ -105,15 +98,18 @@ verify_certificates() {
                     inside=0
                 }
                 END { if (invalid || inside || !count) exit 1 }
-            ' "$verification/peer.txt" >"$verification/peer.pem"; then
-                rm -f "$verification/peer.txt" "$verification/peer.err"
+            ' >"$verification/peer.pem" || ! test -f "$verification/trusted"; then
                 verified=false
                 break
             fi
-            rm -f "$verification/peer.txt" "$verification/peer.err"
-            if ! openssl crl2pkcs7 -nocrl -certfile "$verification/peer.pem" -outform DER \
+            if cmp -s "$verification/peer.pem" "$expected/$domain.crt"; then continue; fi
+            # ACME may serialize the very same chain with different PEM
+            # whitespace. Compare the complete ordered DER in that case.
+            if ! openssl crl2pkcs7 -nocrl -certfile "$expected/$domain.crt" -outform DER \
+                -out "$verification/expected.der" >/dev/null 2>&1 || \
+                ! openssl crl2pkcs7 -nocrl -certfile "$verification/peer.pem" -outform DER \
                 -out "$verification/peer.der" >/dev/null 2>&1 || \
-                ! cmp -s "$verification/peer.der" "$verification/$domain.expected.der"; then
+                ! cmp -s "$verification/peer.der" "$verification/expected.der"; then
                 verified=false
                 break
             fi
@@ -123,6 +119,58 @@ verify_certificates() {
     done
     return 1
 }
+validate_pairs() {
+    for domain in tomkimberlin.com www.tomkimberlin.com tom.kimberlin.net; do
+        cert="$1/$domain.crt"
+        # The trust and hostname checks use the same verified leaf.
+        openssl verify -CAfile /etc/ssl/certs/ca-certificates.crt -verify_hostname "$domain" \
+            -untrusted "$cert" "$cert" >/dev/null || return 1
+        openssl x509 -in "$cert" -noout -checkend 86400 >/dev/null || return 1
+        # Both commands serialize the SubjectPublicKeyInfo in canonical PEM.
+        cert_pub=$(openssl x509 -in "$cert" -pubkey -noout) || return 1
+        key_pub=$(openssl pkey -in "$1/$domain.key" -pubout) || return 1
+        test -n "$cert_pub" && test "$cert_pub" = "$key_pub" || return 1
+    done
+}
+matches_acme() {
+    dir=$1
+    for domain in tomkimberlin.com www.tomkimberlin.com tom.kimberlin.net; do
+        set -- "$base/acme/$domain-"*.crt
+        test "$#" -eq 1 && cmp -s "$1" "$dir/$domain.crt" \
+            && cmp -s "${1%.crt}.key" "$dir/$domain.key" || return 1
+    done
+}
+release_fingerprint() {
+    sum=$(cat "$1/tomkimberlin.com.crt" "$1/www.tomkimberlin.com.crt" "$1/tom.kimberlin.net.crt" | sha256sum) || return 1
+    printf '%s\n' "${sum%% *}"
+}
+
+live_drift=false
+recorded=
+if test -f "$base/state/certificate-fingerprint"; then recorded=$(cat "$base/state/certificate-fingerprint"); fi
+release_root=$(cd "$base/tls/releases" && pwd -P)
+active=$(readlink -f "$base/tls/current") || active=
+case "$active" in
+    "$release_root"/*)
+        if test -n "$recorded" && matches_acme "$active"; then
+            observed=$(release_fingerprint "$active")
+            if test "$observed" = "$recorded"; then
+                # Release files are immutable. Renewal during these comparisons
+                # can leave work for the next poll, but cannot modify this input.
+                validate_pairs "$active"
+                if test "${ONEKB_PREPARE_ONLY:-0}" = 1 || verify_certificates "$active"; then exit 0; fi
+                live_drift=true
+            fi
+        fi
+        ;;
+esac
+
+snapshot=$(mktemp -d "$base/tls/releases/.pending.XXXXXX")
+run=${snapshot##*/}
+next="$base/tls/next-$run"
+rollback_link="$base/tls/rollback-$run"
+state_next="$base/state/certificate-fingerprint-$run"
+state_previous="$base/state/certificate-fingerprint-previous-$run"
 for domain in tomkimberlin.com www.tomkimberlin.com tom.kimberlin.net; do
     set -- "$base/acme/$domain-"*.crt
     test "$#" -eq 1
@@ -130,20 +178,11 @@ for domain in tomkimberlin.com www.tomkimberlin.com tom.kimberlin.net; do
     # renewal during copying either yields a complete pair or fails validation.
     cp "$1" "$snapshot/$domain.crt"
     cp "${1%.crt}.key" "$snapshot/$domain.key"
-    cert="$snapshot/$domain.crt"
-    key="$snapshot/$domain.key"
-    chmod 600 "$cert" "$key"
-    openssl x509 -in "$cert" -noout -checkhost "$domain" >/dev/null
-    openssl x509 -in "$cert" -noout -checkend 86400 >/dev/null
-    openssl verify -CAfile /etc/ssl/certs/ca-certificates.crt -untrusted "$cert" "$cert" >/dev/null
-    openssl x509 -in "$cert" -pubkey -noout > "$snapshot/cert.pub"
-    openssl pkey -pubin -in "$snapshot/cert.pub" -outform DER > "$snapshot/cert.der"
-    openssl pkey -in "$key" -pubout -outform DER > "$snapshot/key.der"
-    cmp -s "$snapshot/cert.der" "$snapshot/key.der"
+    chmod 600 "$snapshot/$domain.crt" "$snapshot/$domain.key"
 done
-rm -f "$snapshot/cert.pub" "$snapshot/cert.der" "$snapshot/key.der"
-fingerprint=$(cat "$snapshot/tomkimberlin.com.crt" "$snapshot/www.tomkimberlin.com.crt" "$snapshot/tom.kimberlin.net.crt" | sha256sum | cut -d' ' -f1)
-if test -f "$base/state/certificate-fingerprint" && test "$fingerprint" = "$(cat "$base/state/certificate-fingerprint")"; then
+validate_pairs "$snapshot"
+fingerprint=$(release_fingerprint "$snapshot")
+if ! "$live_drift" && test "$fingerprint" = "$recorded"; then
     if test "${ONEKB_PREPARE_ONLY:-0}" = 1 || verify_certificates "$snapshot"; then exit 0; fi
 fi
 # A unique immutable directory also avoids rewriting an older active release.

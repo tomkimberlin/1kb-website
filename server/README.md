@@ -64,7 +64,7 @@ Use a bounded normal execution deadline and allow ownership-checked cleanup and 
 
 ## Certificates and DNS
 
-Native nginx ACME renews ECDSA certificates using Let's Encrypt's `tlsserver` profile and ISRG Root X2 chain preference. The publisher checks trust, hostname, at least one day's validity and matching keys before atomically activating a complete release. Fresh trusted handshakes must then serve the exact full chains for all three hostnames before the publisher records success, including on unchanged-fingerprint runs; failed activation restores and verifies the previous served chains.
+Native nginx ACME renews ECDSA certificates using Let's Encrypt's `tlsserver` profile and ISRG Root X2 chain preference. The publisher checks trust, hostname, at least one day's validity and matching keys. Each poll verifies the complete served chains for all three hostnames. Renewals activate atomically and failed activations restore and verify the previous chains. When the ACME files match the active release, the publisher checks that release in place. An isolated benchmark measured 64 → 42 process launches and 117 → 87 ms of CPU per unchanged poll. [Measurements and replay](../measurements/certificate-publisher-20261201-local.json).
 
 Optional compression tests a bounded distance-code pool, retaining the baseline recipe and smaller exact saved output. It receives public PEM files only, without network or private keys, with a 45-second deadline and five-second stop grace. Failure permits renewal with normal compression. The runtime accepts cached encodings only after complete decompression and exact comparison. Refreshing unchanged certificates' compression requires running the helper, testing and reloading nginx.
 
