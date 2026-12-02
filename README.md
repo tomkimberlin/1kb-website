@@ -6,21 +6,27 @@ Certificates and connection setup cost more than the page itself. Precompressed 
 
 ## Delivery overhead
 
-![Cold HTTP/2 overhead on the live site fell from 5,247 to 5,226 B. Earlier tests measured 5,421 B for stock nginx, 4,432 B for optimized nginx and 6,203 B on a Cloudflare test route.](docs/delivery-overhead/delivery-overhead.svg#gh-light-mode-only) ![Cold HTTP/2 overhead on the live site fell from 5,247 to 5,226 B. Earlier tests measured 5,421 B for stock nginx, 4,432 B for optimized nginx and 6,203 B on a Cloudflare test route.](docs/delivery-overhead/delivery-overhead-dark.svg#gh-dark-mode-only)
+<!-- delivery-chart:start -->
+![Cold HTTP/2 overhead: 5,247 B before, 5,226 B after, and 5,226 B on December 2, 2026. Earlier test values are in the chart data.](docs/delivery-overhead/delivery-overhead.svg#gh-light-mode-only) ![Cold HTTP/2 overhead: 5,247 B before, 5,226 B after, and 5,226 B on December 2, 2026. Earlier test values are in the chart data.](docs/delivery-overhead/delivery-overhead-dark.svg#gh-dark-mode-only)
 
-On December 1, the median TLS transfer for a fresh HTTP/2 page load fell by **36 B**. The Brotli page was 15 B smaller, and connection overhead fell by 21 B. [Chart data and method](docs/delivery-overhead/).
+On December 1, 2026, median TLS transfer fell by 36 B through the first page. The Brotli body fell by 15 B and connection overhead fell by 21 B. [Chart data and method](docs/delivery-overhead/).
+
+The [1KB Club recheck on December 2, 2026](COMPARISON.md#latest-1kb-club-comparison) measured **5,226 B** of TLS overhead here, or **6,918 B** including estimated TCP/IP and DNS through close.
+<!-- delivery-chart:end -->
+
+<details>
+<summary>Page sizes, earlier delivery measurements and 1KB Club qualification</summary>
 
 **Estimated delivery overhead was 6,919 B on December 1, 2026.** Across three cold connections (6,918–6,970 B), the estimate includes IPv4/TCP through close and DNS, with the 376 B Brotli body subtracted. Median TLS overhead through receipt of the page was 5,226 B. [Runs and certificate changes](COMPARISON.md#cold-http2-measurements-on-december-1-2026).
 
-<details>
-<summary>Current page sizes and 1KB Club qualification</summary>
-
+<!-- page-sizes:start -->
 | Measurement | Scope | Verified live December 1, 2026 |
 | --- | --- | ---: |
 | Brotli response body | Encoded page body | 376 B |
 | Gzip response body | Encoded page body | 534 B |
 | Deflate response body | Encoded page body | 522 B |
 | Raw HTML | Decoded page | 1,038 B |
+<!-- page-sizes:end -->
 
 Removing two line breaks saves two bytes in the HTML and three bytes in each gzip or deflate response.
 
