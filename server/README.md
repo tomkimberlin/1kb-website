@@ -68,6 +68,8 @@ Native nginx ACME renews ECDSA certificates using Let's Encrypt's `tlsserver` pr
 
 Optional compression tests a bounded distance-code pool, retaining the baseline recipe and smaller exact saved output. It receives public PEM files only, without network or private keys, with a 45-second deadline and five-second stop grace. Failure permits renewal with normal compression. The runtime accepts cached encodings only after complete decompression and exact comparison. Refreshing unchanged certificates' compression requires running the helper, testing and reloading nginx.
 
+For certificate bodies up to 8 KiB, the renewal helper tries two ways to smooth the Brotli symbol counts and one quality-10 encoding after its usual distance search. All three share the existing five-second search budget. Across five site chains, fresh cache entries were 0–4 bytes smaller. The three hand-optimized December entries still win when present. [Measurements](../measurements/certificate-renewal-brotli-20261201-local.json) · [Replay tool](../tools/measure-certificate-renewal.py).
+
 For zlib-only clients, renewal writes `<certificate-body-sha256>.zz` when one Zopfli iteration beats stock zlib. [December zlib measurements](../measurements/certificate-zlib-20261201-local.json).
 
 At configuration load, the static certificate cache also tries Zstandard level 16 on certificate bodies up to 16 KiB. It installs a shorter stream only after decoding it to the same certificate. [December measurements](../measurements/certificate-zstd-20261201-local.json).

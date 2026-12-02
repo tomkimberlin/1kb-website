@@ -235,11 +235,11 @@ class CertificateOptimizerTests(unittest.TestCase):
         self.assertTrue(all(0 <= p <= 3 and 0 <= d <= 15 << p and d % (1 << p) == 0
                             for p, d in pairs))
 
-    def select(self, effect, clock=None):
+    def select(self, effect, clock=None, *, refine=False):
         with patch.object(optimizer.c, 'CDLL', return_value=object()), \
              patch.object(optimizer, 'encode_candidate', side_effect=effect) as encode, \
              patch.object(optimizer.time, 'monotonic', side_effect=clock or (lambda: 0)):
-            selected, facts = optimizer.select_encoding(self.source, self.library)
+            selected, facts = optimizer.select_encoding(self.source, self.library, refine=refine)
         return selected, facts, encode
 
     def test_distance_search_selects_smaller_candidate_and_records_actual_parameters(self):
@@ -271,6 +271,57 @@ class CertificateOptimizerTests(unittest.TestCase):
         self.assertEqual(calls.call_count, 64)
         self.assertEqual(facts['parameterSearchResult']['failed'], 2)
         self.assertEqual(facts['params'], {str(k): v for k, v in optimizer.PARAMS.items()})
+
+    def test_small_chain_trials_follow_the_distance_winner_and_keep_first_on_ties(self):
+        winning = {**optimizer.PARAMS, 7: 2, 8: 12}
+        def candidate(source, lib, params):
+            if params in (winning, optimizer.QUALITY_10_PARAMS):
+                return b'middle'
+            return b'tiny' if 256 in params and params[7] == 2 else self.large
+        best, facts, calls = self.select(candidate, refine=True)
+        self.assertEqual(best, b'tiny')
+        self.assertEqual([call.args[2] for call in calls.call_args_list[-3:]], [
+            {**winning, 256: 256}, {**winning, 256: 512}, optimizer.QUALITY_10_PARAMS])
+        self.assertEqual(facts['params'], {str(k): v for k, v in {**winning, 256: 256}.items()})
+        self.assertEqual(facts['parameterSearchResult']['attempted'], 67)
+
+    def test_smaller_quality_ten_result_can_win_after_failed_bias_trials(self):
+        def candidate(source, lib, params):
+            if 256 in params:
+                raise MemoryError('optional histogram trial unavailable')
+            return self.small if params[1] == 10 else self.large
+        best, facts, _ = self.select(candidate, refine=True)
+        self.assertEqual(best, self.small)
+        self.assertEqual(facts['params']['1'], 10)
+        self.assertEqual(facts['parameterSearchResult']['failed'], 2)
+
+    def test_refinement_shares_deadline_and_keeps_completed_distance_search(self):
+        best, facts, calls = self.select(lambda *args: self.small, clock=iter([0]*64+[10]).__next__, refine=True)
+        self.assertEqual((best, calls.call_count), (self.small, 64))
+        self.assertTrue(facts['parameterSearchResult']['deadlineReached'])
+
+    def test_deadline_keeps_a_completed_bias_trial(self):
+        def candidate(source, lib, params):
+            return self.small if 256 in params else self.large
+        best, facts, calls = self.select(candidate, clock=iter([0]*65+[10]).__next__, refine=True)
+        self.assertEqual((best, calls.call_count, facts['params']['256']), (self.small, 65, 256))
+        self.assertTrue(facts['parameterSearchResult']['deadlineReached'])
+
+    def test_larger_inputs_skip_the_extra_trials(self):
+        self.source = b'x' * (optimizer.SMALL_CHAIN_BYTES + 1)
+        _, facts, _ = self.select(lambda *args: self.small, refine=True)
+        self.assertEqual(facts['parameterSearchResult']['attempted'], 64)
+
+    def test_legacy_manifest_preserves_the_legacy_search(self):
+        legacy = optimizer.encoder_provenance(self.library, refine=False)
+        self.assertNotIn('smallChainRefinement', legacy)
+        Path(str(self.library) + '.json').write_text(json.dumps(legacy))
+        self.assertEqual(optimizer.load_encoder_provenance(self.library), legacy)
+        current = optimizer.encoder_provenance(self.library)
+        current['smallChainRefinement']['maxInputBytes'] = 1
+        Path(str(self.library) + '.json').write_text(json.dumps(current))
+        with self.assertRaisesRegex(ValueError, 'manifest does not match'):
+            optimizer.load_encoder_provenance(self.library)
 
     def test_baseline_failure_stops_before_optional_trials(self):
         with patch.object(optimizer.c, 'CDLL', return_value=object()), \
