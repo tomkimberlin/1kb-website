@@ -13,6 +13,23 @@ The October 27 deployment record does not specify Node or zlib versions. The che
 The checker rejects committed symlinks and limits decompression of saved gzip and Brotli candidates to the larger of 1 MiB or the source size plus one byte. The build can follow symlinks or ignore an unrelated candidate exceeding that limit, so those cases need separate evidence. The Brotli check repeats the build's stock encoder grid on the checker's Node/Brotli runtime; a different runtime can select different bytes and needs separate evidence.
 
 
+<!-- club:latest:start -->
+## Latest 1KB Club comparison
+
+Three fresh connections per site on 2026-12-02. Each column subtracts the complete encoded page body. Values are median bytes (range).
+
+| Website | TLS through first page | Estimated TCP/IP + DNS through close |
+| --- | ---: | ---: |
+| [This website](https://tomkimberlin.com/) | 5,226 (5,226–5,227) | 6,918 (6,918–6,971) |
+| [pba.im/200B](https://pba.im/200B) | 7,693 (7,692–7,694) | 9,420 (9,370–9,421) |
+| [cv.btxx.org](https://cv.btxx.org/) | 7,630 (7,628–7,658) | 10,020 (9,998–10,050) |
+| [5.vg](https://5.vg/) | 7,251 (7,251–7,251) | 9,100 (9,048–9,152) |
+| [1k.lom.me](https://1k.lom.me/) | 8,895 (8,895–8,896) | 10,997 (10,997–10,998) |
+| [hi.mrkrk.me](https://hi.mrkrk.me/) | 3/3 failed (Timeout) | — |
+
+[Samples and client image](measurements/club/20261202T163752Z.json). The October and September tables below retain their original measurements.
+<!-- club:latest:end -->
+
 ## Reused HTTP/2 connections and certificate compression
 
 On the live site, the first Brotli response used 63 bytes of HTTP/2 header data before and after the runtime change. The next request on the same connection fell from 63 to 6 bytes when the date matched, or from 63 to 29 after the date changed. The body stayed at 376 bytes. With Zstandard as the sole certificate algorithm, complete TLS certificate messages fell from 1,588 to 1,551 bytes on the main site, 1,596 to 1,555 on `www`, and 1,600 to 1,562 on `tom.kimberlin.net`. [Public handshakes, HTTP/2 and browser checks](measurements/delivery-runtime-20261201-live.json).
@@ -95,7 +112,7 @@ Three cold first-document exchanges per site count both directions and subtract 
 These October figures belong to the page and deployment measured then.
 <!-- comparison:measured:end -->
 
-The [archived October 26 graph](docs/delivery-overhead/) compares stock and optimized nginx with matched test certificates.
+The [README chart](docs/delivery-overhead/) includes the October 26 stock and optimized nginx tests, which used matched certificates.
 
 <!-- comparison:gallery:start -->
 ## Historical six-site sample — September 22, 2026
@@ -141,31 +158,25 @@ The October 22 runtime comparison used a frozen OpenSSL 3.5.8 client against the
 
 The latest verified page and the dated transport measurement have separate evidence. Verifying a later page does not change earlier transport values; collect and review a fresh measurement before updating them.
 
-The [probe](tools/compare-gallery.py) requires a Linux host with Docker, host networking and raw-socket access. It captures metadata only for the connected local address, selected peer address and TCP source port, and requires HTTP 200 before publishing a decoded document. The capture interface is set to `br0` in the probe; change that binding if the host uses a different interface for outbound traffic.
+The [probe](tools/compare-gallery.py) measures the first document over a fresh TLS connection and captures IPv4/TCP metadata on the Linux host’s `br0` interface. The packet estimate uses a 1,500-byte MTU and adds DNS for A, AAAA and HTTPS. The frozen client offers HTTP/2 and HTTP/1.1. Each successful capture requires HTTP 200, normal certificate validation, both handshake packets and zero kernel drops.
 
-A socket-local kernel filter limits queued traffic to the selected peer and ports; the Python parser still checks the actual local address. Missing SYN/SYN-ACK, unavailable or inconsistent packet counters, or any reported socket drops fail the capture before a decoded document is published. Passing these checks supplies necessary capture-integrity evidence, not proof of complete link visibility. The September sample predates the counter checks.
-
-From the repository root, build the OpenSSL/nginx image and then the measurement image:
+On the origin, use the same gallery image for both captures. Before deploying, capture this site alone. Once the change is active and verified, capture all six sites. Choose new private directories for each release.
 
 ```sh
-docker build -t onekb-nginx:20261201a -f server/Dockerfile .
-docker build -t onekb-gallery:local -f tools/gallery.Dockerfile .
+sh tools/collect-gallery.sh /tmp/onekb-before-RELEASE --own
+# Deploy and verify the change, then run the peer comparison.
+sh tools/collect-gallery.sh /tmp/onekb-after-RELEASE
 ```
 
-These commands build a new client from the current sources; they do not recreate or overwrite the frozen October 22 measurement image. Record the actual image identity and dependency versions for each new comparison.
-
-Collect a sample:
+Copy the capture directories back to the checkout if needed. Save the dated performance evidence and update its links first, then publish the three rounds and rebuild the README images.
 
 ```sh
-mkdir -p optimization/gallery
-docker run --rm --network host --cap-drop ALL --cap-add NET_RAW \
-  --security-opt no-new-privileges --read-only \
-  --tmpfs /tmp:rw,noexec,nosuid,size=16m \
-  -v "$PWD/tools/compare-gallery.py:/probe.py:ro" \
-  -v "$PWD/optimization/gallery:/out" \
-  onekb-gallery:local --out /out/run-1 --port 46280
+node tools/club-comparison.mjs --import /tmp/onekb-after-RELEASE /tmp/onekb-before-RELEASE
+npm install --prefix /tmp/onekb-graph-render --no-save --package-lock=false sharp@0.35.5
+SHARP_MODULE=/tmp/onekb-graph-render/node_modules/sharp npm run render:chart
+npm run check:measurements
 ```
 
-Repeat with distinct output directories and source-port ranges for additional samples. Failed requests remain in `results.json` and make the command exit unsuccessfully; the runner still attempts every site. The output directory also receives the fetched HTML for local inspection; only `results.json` metadata is used in the published comparison.
+For a standalone recheck, omit the before directory and the chart retains the last measured before-and-after. The importer publishes byte counts and raw-report hashes. Captured HTML, addresses and packet records stay in the private directory. A peer needs three successful responses for a median. Failed attempts remain visible in the table. CI replays the saved measurements offline. The public sites are contacted only when collecting a new sample.
 
 The September 26 probe fixes preserve query strings and reject failed captures, incomplete responses and unrequested HTTP/2 streams; decoding is capped at 1 MiB per layer and each TLS/HTTP exchange at 30 seconds. These checks apply to future runs, leaving the September 22 table unchanged; run the offline regressions with `python3 tools/test_compare_gallery.py` after installing `tools/gallery-requirements.txt` in a Python virtual environment.

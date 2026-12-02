@@ -8,4 +8,10 @@ The page deploy does not update the server image, host scripts or Unraid templat
 
 Update the relevant documentation and deployment evidence after verification. Preserve historical measurements; do not present local benchmarks as live-site results. This workflow applies to the requested website work, not unrelated changes, and does not call for a recurring automation.
 
-After every verified body or transport byte reduction, update the latest own-site section of [COMPARISON.md](COMPARISON.md), its dated evidence and [comparison pointer](measurements/comparison-current.json). Keep body sizes and full-body-subtracted overhead separate. Preserve the historical peer sample until all peers are remeasured; run `npm run check:measurements` before publication. For a changed working body, also update the saved local browser evidence and its page argument in `check:measurements`; keep that candidate separate from verified live figures.
+## Landing an optimization
+
+Every shipped improvement gets a dated before-and-after measurement, including savings in CPU, memory, or certificate maintenance. Update the relevant Markdown and the main README with the result. For page or transport changes, advance the [comparison evidence](measurements/comparison-current.json). Keep local benchmarks, deployed page sizes and live transfer measurements labeled. For a changed working body, also update the saved local browser evidence and its argument in `check:measurements`.
+
+For a live before-and-after, collect three own-site requests before deployment. After the improvement is active, recheck this site and all five existing 1KB Club peers from the same client, three fresh connections per site. Follow [Reproduce a new sample](COMPARISON.md#reproduce-a-new-sample). Publish the dated samples and comparison, regenerate both README chart images and the PNG, inspect the chart in light and dark mode, and run `npm run check:measurements`. Include the evidence and docs in the release or its verified deployment follow-up before reporting completion.
+
+Keep earlier comparisons dated. If a peer fails, record its attempts in the new table. If the measurement host itself is unavailable, report the blocked recheck and keep the release follow-up open.

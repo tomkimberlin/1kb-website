@@ -2,7 +2,11 @@
 
 The graph counts **TLS bytes sent and received on a cold connection through the first complete HTTP/2 page response, minus the entire encoded body**. TCP/IP, DNS and connection-close traffic are excluded.
 
-On December 1, 2026, the live site’s median TLS overhead fell from **5,247 to 5,226 B**. The Brotli body fell from 391 to 376 B, bringing the total TLS transfer from 5,638 to 5,602 B. Each median comes from three fresh connections. [December samples](../../measurements/cold-http2-20261201.json) and [results by stage](../../COMPARISON.md#cold-http2-measurements-on-december-1-2026).
+<!-- paired-sample:start -->
+On December 1, 2026, median TLS overhead went from **5,247 B to 5,226 B**. The Brotli body went from 391 B to 376 B, bringing the total TLS transfer from 5,638 B to 5,602 B. Each median comes from three fresh connections. [Paired samples](../../measurements/cold-http2-20261201.json).
+<!-- paired-sample:end -->
+
+The latest live figure uses the main site’s three requests in the [latest 1KB Club comparison](../../COMPARISON.md#latest-1kb-club-comparison).
 
 ## Earlier tests
 
@@ -59,4 +63,4 @@ npm install --prefix /tmp/onekb-graph-render --no-save --package-lock=false shar
 SHARP_MODULE=/tmp/onekb-graph-render/node_modules/sharp node docs/delivery-overhead/render.mjs
 ```
 
-The renderer reads the saved December connections and the two archived test records. All bars start at zero and use the same byte scale. It generates the light and dark SVGs for GitHub and a [PNG copy](delivery-overhead.png).
+The renderer reads the paired live measurements, the latest six-site recheck and the two archived tests. All bars start at zero and use the same byte scale. It generates the light and dark SVGs for GitHub and a [PNG copy](delivery-overhead.png).
