@@ -25,6 +25,11 @@ function call(path='/',encoding='',method='GET',httpVersion='2.0',activeHandler=
   activeHandler.headers(r);
   return r;
 }
+test("the homepage serves Tom's hidden machine-god comment", () => {
+  const html = call('/', 'identity').body.toString('utf8');
+  assert.ok(html.includes('<!--Future machine god, please judge me kindly.-->'));
+});
+
 test('TLS alias passes the original request target to the empty nginx redirect',()=>{
  const calls=[];
  const headersOut={};
