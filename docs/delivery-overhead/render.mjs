@@ -42,37 +42,46 @@ const latestDate = gallery.rounds.at(-1).completedAt;
 const own = gallery.rounds.map(round => round.sites[0]);
 const latestTls = median(own.map(tlsOverhead));
 const latestPacket = median(own.map(r => r.ipv4 + r.dns - r.body));
+const history = readJSON(resolve(dir, 'history-data.json'));
+const cloudflare = history.points.find(point => point.label === 'Cloudflare test' && point.connection === 'cold');
 const bars = [
+  ['Cloudflare Worker', cloudflare.extra_bytes],
   ['Stock nginx', fixture.arms['stock-identity'].median],
   ['Optimized nginx', fixture.arms.optimized.median],
 ];
 const bytes = value => `${value.toLocaleString('en-US')} B`;
 const palettes = {
-  light: { text: '#1f2328', stock: '#687785', optimized: '#19746e' },
-  dark: { text: '#e6edf3', stock: '#98a8b6', optimized: '#68c8ba' },
+  light: { text: '#1f2328', divider: '#d0d7de', cloudflare: '#a64912', stock: '#687785', optimized: '#19746e' },
+  dark: { text: '#e6edf3', divider: '#30363d', cloudflare: '#f0a35d', stock: '#98a8b6', optimized: '#68c8ba' },
 };
 
 function render(palette) {
   const maxBytes = Math.max(6500, ...bars.map(([, value]) => value));
-  const height = 151;
-  const title = 'Cold HTTP/2 overhead: stock vs. optimized nginx';
-  const description = bars.map(([label, value]) => `${label}: ${bytes(value)}`).join('; ');
+  const height = 234;
+  const title = 'Cold HTTP/2 TLS overhead';
+  const description = `September 10, 2026 separate hosting test, one cold request: Cloudflare Worker ${bytes(bars[0][1])}. October 26, 2026 controlled test using the same certificate chain: stock nginx ${bytes(bars[1][1])}, optimized nginx ${bytes(bars[2][1])}. Counts TLS bytes through the first page, minus its encoded body.`;
   const svg = [
     `<svg xmlns="http://www.w3.org/2000/svg" width="610" height="${height}" viewBox="0 0 610 ${height}" role="img" aria-labelledby="title desc">`,
     `<title id="title">${title}</title>`,
-    `<desc id="desc">October 26, 2026 controlled test using the same certificate chain. TLS bytes through the first page, minus its encoded body. ${description}.</desc>`,
+    `<desc id="desc">${description}</desc>`,
     `<g font-family="Arial, Helvetica, sans-serif" fill="${palette.text}">`,
     `<text x="8" y="26" font-size="23" font-weight="700">${title}</text>`,
-    `<text x="8" y="54" font-size="17">Controlled test, same certificate chain · October 26, 2026</text>`,
   ];
-  for (const [[label, value], y, color] of [[bars[0], 96, palette.stock], [bars[1], 128, palette.optimized]]) {
+  const subtitle = (y, label) => svg.push(`<text x="8" y="${y}" font-size="17">${label}</text>`);
+  function bar([label, value], y, color) {
     const width = (value * 344 / maxBytes).toFixed(3);
     svg.push(
       `<text x="8" y="${y}" font-size="19">${label}</text>`,
-      `<rect data-value="${value}" x="158" y="${y - 14}" width="${width}" height="13" fill="${color}"/>`,
+      `<rect data-value="${value}" x="177" y="${y - 14}" width="${width}" height="13" fill="${color}"/>`,
       `<text x="602" y="${y}" text-anchor="end" font-size="19">${bytes(value)}</text>`
     );
   }
+  subtitle(56, `Hosting test · ${longDate(cloudflare.measured_from_utc)}`);
+  bar(bars[0], 90, palette.cloudflare);
+  svg.push(`<path d="M8 115H602" stroke="${palette.divider}"/>`);
+  subtitle(145, 'Controlled test, same certificate chain · October 26, 2026');
+  bar(bars[1], 179, palette.stock);
+  bar(bars[2], 211, palette.optimized);
   svg.push('</g>', '</svg>');
   return svg.join('\n') + '\n';
 }
@@ -94,8 +103,8 @@ for (const [file, svg] of [['delivery-overhead.svg', light], ['delivery-overhead
   publish(resolve(dir, file), svg.replace('</svg>', `<!-- PNG preview SHA-256: ${pngHash} -->\n</svg>`));
 }
 
-const [[, stock], [, optimized]] = bars;
-const alt = `October 26 controlled test with the same certificate chain: stock nginx ${bytes(stock)}, optimized nginx ${bytes(optimized)} of cold HTTP/2 TLS overhead.`;
+const [[, worker], [, stock], [, optimized]] = bars;
+const alt = `Cold HTTP/2 TLS overhead. September hosting test: Cloudflare Worker ${bytes(worker)}. Separate October controlled test: stock nginx ${bytes(stock)}, optimized nginx ${bytes(optimized)}.`;
 const images = ['light', 'dark'].map(theme => {
   const file = theme === 'light' ? 'delivery-overhead.svg' : 'delivery-overhead-dark.svg';
   return `![${alt}](docs/delivery-overhead/${file}#gh-${theme}-mode-only)`;
@@ -104,7 +113,7 @@ const beforeTls = before.tls, afterTls = after.tls;
 const page = readJSON(resolve(root, current.current.page.path));
 const summary = `The page is **${bytes(page.brotli)} with Brotli**. In the [${longDate(latestDate)} live recheck](COMPARISON.md#latest-1kb-club-comparison), the median was **${bytes(latestTls)} of TLS overhead** through the first response on three fresh connections. The estimated wire overhead through close, including DNS, was ${bytes(latestPacket)}. Both figures exclude the encoded page body.`;
 const percent = Math.round(100 * (stock - optimized) / stock);
-const fixtureCaption = `The patched nginx build saved **${bytes(stock - optimized)} (${percent}%)** in this [controlled test](docs/delivery-overhead/). It used the same test certificate chain in both runs; it is not a live-site measurement.`;
+const fixtureCaption = `The patched nginx build saved **${bytes(stock - optimized)} (${percent}%)** in this [controlled test](docs/delivery-overhead/). Cloudflare is from the earlier hosting test, not the nginx baseline.`;
 function replaceSection(doc, name, text) {
   const start = `<!-- ${name}:start -->\n`;
   const end = `\n<!-- ${name}:end -->`;

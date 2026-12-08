@@ -7,9 +7,9 @@
 <!-- delivery-chart:start -->
 The page is **376 B with Brotli**. In the [December 2, 2026 live recheck](COMPARISON.md#latest-1kb-club-comparison), the median was **5,226 B of TLS overhead** through the first response on three fresh connections. The estimated wire overhead through close, including DNS, was 6,918 B. Both figures exclude the encoded page body.
 
-![October 26 controlled test with the same certificate chain: stock nginx 5,421 B, optimized nginx 4,432 B of cold HTTP/2 TLS overhead.](docs/delivery-overhead/delivery-overhead.svg#gh-light-mode-only) ![October 26 controlled test with the same certificate chain: stock nginx 5,421 B, optimized nginx 4,432 B of cold HTTP/2 TLS overhead.](docs/delivery-overhead/delivery-overhead-dark.svg#gh-dark-mode-only)
+![Cold HTTP/2 TLS overhead. September hosting test: Cloudflare Worker 6,203 B. Separate October controlled test: stock nginx 5,421 B, optimized nginx 4,432 B.](docs/delivery-overhead/delivery-overhead.svg#gh-light-mode-only) ![Cold HTTP/2 TLS overhead. September hosting test: Cloudflare Worker 6,203 B. Separate October controlled test: stock nginx 5,421 B, optimized nginx 4,432 B.](docs/delivery-overhead/delivery-overhead-dark.svg#gh-dark-mode-only)
 
-The patched nginx build saved **989 B (18%)** in this [controlled test](docs/delivery-overhead/). It used the same test certificate chain in both runs; it is not a live-site measurement.
+The patched nginx build saved **989 B (18%)** in this [controlled test](docs/delivery-overhead/). Cloudflare is from the earlier hosting test, not the nginx baseline.
 <!-- delivery-chart:end -->
 
 <details>

@@ -64,4 +64,4 @@ npm install --prefix /tmp/onekb-graph-render --no-save --package-lock=false shar
 SHARP_MODULE=/tmp/onekb-graph-render/node_modules/sharp node docs/delivery-overhead/render.mjs
 ```
 
-The renderer graphs only the two October nginx fixtures, on a common scale starting at zero. It uses the latest live recheck for the README summary and keeps the paired live measurements as text above. It generates light and dark SVGs for GitHub and a [PNG copy](delivery-overhead.png).
+The renderer shows the September Cloudflare Worker result separately from the October nginx pair. All three bars use a common scale starting at zero. It uses the latest live recheck for the README summary and keeps the paired live measurements as text above. It generates light and dark SVGs for GitHub and a [PNG copy](delivery-overhead.png).
