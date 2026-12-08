@@ -6,7 +6,7 @@ The graph counts **TLS bytes sent and received on a cold connection through the 
 On December 1, 2026, median TLS overhead went from **5,247 B to 5,226 B**. The Brotli body went from 391 B to 376 B, bringing the total TLS transfer from 5,638 B to 5,602 B. Each median comes from three fresh connections. [Paired samples](../../measurements/cold-http2-20261201.json).
 <!-- paired-sample:end -->
 
-**Estimated delivery overhead was 6,919 B on December 1, 2026.** This estimate includes IPv4/TCP through close and DNS, minus the encoded body (6,918–6,970 B across three runs). [Full December 1 results](../../COMPARISON.md#cold-http2-measurements-on-december-1-2026).
+**Estimated delivery overhead was 6,919 B on December 1, 2026.** The estimate includes IPv4/TCP through close and DNS, minus the encoded body. The three runs varied slightly (6,918–6,970 B). [Full December 1 results](../../COMPARISON.md#cold-http2-measurements-on-december-1-2026).
 
 The latest live figure uses the main site’s three requests in the [latest 1KB Club comparison](../../COMPARISON.md#latest-1kb-club-comparison).
 
