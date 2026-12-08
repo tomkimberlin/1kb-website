@@ -1,15 +1,20 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="610" height="151" viewBox="0 0 610 151" role="img" aria-labelledby="title desc">
-<title id="title">Cold HTTP/2 overhead: stock vs. optimized nginx</title>
-<desc id="desc">October 26, 2026 controlled test using the same certificate chain. TLS bytes through the first page, minus its encoded body. Stock nginx: 5,421 B; Optimized nginx: 4,432 B.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="610" height="234" viewBox="0 0 610 234" role="img" aria-labelledby="title desc">
+<title id="title">Cold HTTP/2 TLS overhead</title>
+<desc id="desc">September 10, 2026 separate hosting test, one cold request: Cloudflare Worker 6,203 B. October 26, 2026 controlled test using the same certificate chain: stock nginx 5,421 B, optimized nginx 4,432 B. Counts TLS bytes through the first page, minus its encoded body.</desc>
 <g font-family="Arial, Helvetica, sans-serif" fill="#e6edf3">
-<text x="8" y="26" font-size="23" font-weight="700">Cold HTTP/2 overhead: stock vs. optimized nginx</text>
-<text x="8" y="54" font-size="17">Controlled test, same certificate chain · October 26, 2026</text>
-<text x="8" y="96" font-size="19">Stock nginx</text>
-<rect data-value="5421" x="158" y="82" width="286.896" height="13" fill="#98a8b6"/>
-<text x="602" y="96" text-anchor="end" font-size="19">5,421 B</text>
-<text x="8" y="128" font-size="19">Optimized nginx</text>
-<rect data-value="4432" x="158" y="114" width="234.555" height="13" fill="#68c8ba"/>
-<text x="602" y="128" text-anchor="end" font-size="19">4,432 B</text>
+<text x="8" y="26" font-size="23" font-weight="700">Cold HTTP/2 TLS overhead</text>
+<text x="8" y="56" font-size="17">Hosting test · September 10, 2026</text>
+<text x="8" y="90" font-size="19">Cloudflare Worker</text>
+<rect data-value="6203" x="177" y="76" width="328.282" height="13" fill="#f0a35d"/>
+<text x="602" y="90" text-anchor="end" font-size="19">6,203 B</text>
+<path d="M8 115H602" stroke="#30363d"/>
+<text x="8" y="145" font-size="17">Controlled test, same certificate chain · October 26, 2026</text>
+<text x="8" y="179" font-size="19">Stock nginx</text>
+<rect data-value="5421" x="177" y="165" width="286.896" height="13" fill="#98a8b6"/>
+<text x="602" y="179" text-anchor="end" font-size="19">5,421 B</text>
+<text x="8" y="211" font-size="19">Optimized nginx</text>
+<rect data-value="4432" x="177" y="197" width="234.555" height="13" fill="#68c8ba"/>
+<text x="602" y="211" text-anchor="end" font-size="19">4,432 B</text>
 </g>
-<!-- PNG preview SHA-256: 7722df9a7fb868ac36c012c9200ca3951036e1088c1f570f2ac7461d519541f9 -->
+<!-- PNG preview SHA-256: c456b33be58cd7f4abb3766bf769e4dbb275de2dd8bdde4f14eac1393ecb84fa -->
 </svg>

@@ -22,4 +22,4 @@ Keep earlier comparisons dated. If a peer fails, record its attempts in the new 
 
 Lead with the result. Keep a detailed story in OPTIMIZATION.md and dated measurements in COMPARISON.md or the method notes. Use technical terms when they explain what changed. Keep dates and scope next to numbers; don't call an archived measurement current.
 
-Give bars to meaningful comparisons from the same test. Keep rechecks and small changes in text, without dropping their evidence. Inspect both chart themes and make sure the text or alt text conveys the comparison. Documentation-only edits do not require touching the homepage or deploying it.
+Give bars to meaningful comparisons. If one chart shows different tests, separate and label them. Keep rechecks and small changes in text, without dropping their evidence. Inspect both chart themes and make sure the text or alt text conveys the comparison. Documentation-only edits do not require touching the homepage or deploying it.
