@@ -1,23 +1,19 @@
 # 1kb website
 
-My personal page at [tomkimberlin.com](https://tomkimberlin.com/), and an experiment in HTTPS delivery overhead. One HTML document carries the text, CSS and direct links, with native light/dark styling and no scripts or font downloads.
-
-Certificates and connection setup cost more than the page itself. Precompressed bodies and patched nginx/OpenSSL builds reduce those bytes while preserving certificate validation and connection reuse. I built the original page years ago; Astra helped optimize it. [How it works](OPTIMIZATION.md).
+[tomkimberlin.com](https://tomkimberlin.com/) is my personal site. It fits in one HTML file, with no scripts, font downloads or extra requests to display it. The page is only part of the download: the certificate and connection setup take several times as many bytes. [How I made it smaller](OPTIMIZATION.md).
 
 ## Delivery overhead
 
 <!-- delivery-chart:start -->
-![Cold HTTP/2 overhead: 5,247 B before, 5,226 B after, and 5,226 B on December 2, 2026. Earlier test values are in the chart data.](docs/delivery-overhead/delivery-overhead.svg#gh-light-mode-only) ![Cold HTTP/2 overhead: 5,247 B before, 5,226 B after, and 5,226 B on December 2, 2026. Earlier test values are in the chart data.](docs/delivery-overhead/delivery-overhead-dark.svg#gh-dark-mode-only)
+The page is **376 B with Brotli**. In the [December 2, 2026 live recheck](COMPARISON.md#latest-1kb-club-comparison), the median was **5,226 B of TLS overhead** through the first response on three fresh connections. The estimated wire overhead through close, including DNS, was 6,918 B. Both figures exclude the encoded page body.
 
-On December 1, 2026, median TLS transfer fell by 36 B through the first page. The Brotli body fell by 15 B and connection overhead fell by 21 B. [Chart data and method](docs/delivery-overhead/).
+![October 26 controlled test with the same certificate chain: stock nginx 5,421 B, optimized nginx 4,432 B of cold HTTP/2 TLS overhead.](docs/delivery-overhead/delivery-overhead.svg#gh-light-mode-only) ![October 26 controlled test with the same certificate chain: stock nginx 5,421 B, optimized nginx 4,432 B of cold HTTP/2 TLS overhead.](docs/delivery-overhead/delivery-overhead-dark.svg#gh-dark-mode-only)
 
-The [1KB Club recheck on December 2, 2026](COMPARISON.md#latest-1kb-club-comparison) measured **5,226 B** of TLS overhead here, or **6,918 B** including estimated TCP/IP and DNS through close.
+The patched nginx build saved **989 B (18%)** in this [controlled test](docs/delivery-overhead/). It used the same test certificate chain in both runs; it is not a live-site measurement.
 <!-- delivery-chart:end -->
 
 <details>
-<summary>Page sizes, earlier delivery measurements and 1KB Club qualification</summary>
-
-**Estimated delivery overhead was 6,919 B on December 1, 2026.** Across three cold connections (6,918–6,970 B), the estimate includes IPv4/TCP through close and DNS, with the 376 B Brotli body subtracted. Median TLS overhead through receipt of the page was 5,226 B. [Runs and certificate changes](COMPARISON.md#cold-http2-measurements-on-december-1-2026).
+<summary>Page sizes and 1KB Club scanner result</summary>
 
 <!-- page-sizes:start -->
 | Measurement | Scope | Verified live December 1, 2026 |
@@ -28,9 +24,7 @@ The [1KB Club recheck on December 2, 2026](COMPARISON.md#latest-1kb-club-compari
 | Raw HTML | Decoded page | 1,038 B |
 <!-- page-sizes:end -->
 
-Removing two line breaks saves two bytes in the HTML and three bytes in each gzip or deflate response.
-
-The last [1KB Club](https://1kb.club/submit/) scanner check was October 5: [report](https://www.debugbear.com/test/website-speed/Gv3z2tDz/overview), [evidence](measurements/debugbear-20261005.json).
+[1KB Club’s scanner](https://1kb.club/submit/) measured **472 B** on October 5, 2026. That’s a dated [DebugBear result](https://www.debugbear.com/test/website-speed/Gv3z2tDz/overview), not the cost of a fresh connection. [Saved scan](measurements/debugbear-20261005.json).
 
 </details>
 
@@ -45,7 +39,7 @@ npm run check
 npm run check:measurements
 ```
 
-`index.html` is the source; the build writes four representations and nginx's preload snapshot to `public/`, plus [build-report.json](build-report.json). Keep source ASCII and use character references for Unicode. The 128 B response allowance is a build budget. [Local build and browser checks](measurements/page-20261201-alias-local.json) · [Live verification](measurements/deployment-20261201-guard.json).
+`index.html` is the source. The build writes HTML, Brotli, gzip, deflate and nginx’s preload snapshot to `public/` and records their sizes in [build-report.json](build-report.json). [Local browser checks](measurements/page-20261201-alias-local.json) and [live verification](measurements/deployment-20261201-guard.json).
 
 Optional browser comparisons need Playwright (`npm install --no-save --package-lock=false playwright`) and Chromium/WebKit (`npx playwright install chromium webkit`). Save the original HTML before editing, then run `npm run test:browser -- --baseline PATH_TO_ORIGINAL_HTML`. Python optimizer tests (`npm run test:optimizers`) need Python 3.
 

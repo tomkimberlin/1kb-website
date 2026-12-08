@@ -140,7 +140,7 @@ export function latestGalleryPair() {
 
 function table(sample) {
   const lines = ['## Latest 1KB Club comparison', '',
-    `Three fresh connections per site on ${sample.rounds.at(-1).completedAt.slice(0, 10)}. Each column subtracts the complete encoded page body. Values are median bytes (range).`, '',
+    `Our probe tried three fresh connections per site on ${sample.rounds.at(-1).completedAt.slice(0, 10)}. This is separate from the 1KB Club scanner. Both columns subtract the full encoded body and show the median and range in bytes.`, '',
     '| Website | TLS through first page | Estimated TCP/IP + DNS through close |',
     '| --- | ---: | ---: |'];
   const format = n => n.toLocaleString('en-US');

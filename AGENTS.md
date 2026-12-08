@@ -17,3 +17,9 @@ Every shipped improvement gets a dated before-and-after measurement, including s
 For a live before-and-after, collect three own-site requests before deployment. After the improvement is active, recheck this site and all five existing 1KB Club peers from the same client, three fresh connections per site. Follow [Reproduce a new sample](COMPARISON.md#reproduce-a-new-sample). Publish the dated samples and comparison, regenerate both README chart images and the PNG, inspect the chart in light and dark mode, and run `npm run check:measurements`. Include the evidence and docs in the release or its verified deployment follow-up before reporting completion.
 
 Keep earlier comparisons dated. If a peer fails, record its attempts in the new table. If the measurement host itself is unavailable, report the blocked recheck and keep the release follow-up open.
+
+## Writing and charts
+
+Lead with the result. Keep a detailed story in OPTIMIZATION.md and dated measurements in COMPARISON.md or the method notes. Use technical terms when they explain what changed. Keep dates and scope next to numbers; don't call an archived measurement current.
+
+Give bars to meaningful comparisons from the same test. Keep rechecks and small changes in text, without dropping their evidence. Inspect both chart themes and make sure the text or alt text conveys the comparison. Documentation-only edits do not require touching the homepage or deploying it.

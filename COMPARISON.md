@@ -6,17 +6,10 @@
 Verified 2026-12-01: **1,038 B HTML; 376 B Brotli; 534 B gzip; 522 B deflate.** [Page evidence](measurements/page-20261201-alias-local.json) and [deployment evidence](measurements/deployment-20261201-guard.json) bind the verified representations. This page verification does not measure delivery overhead.
 <!-- comparison:current:end -->
 
-The deployment record lists expected alias destinations; verifier logs retain aggregate pass results rather than per-request response records. The www check covers an HTTPS query redirect, while the other alias includes root, path and query checks. The readback trust flag includes a separate private readiness probe that clears CA overrides in its own process and uses normal certificate validation. Log hashes identify retained private files; they do not authenticate observations, identify the trust store or libraries, or establish which worker served each public request.
-
-The October 27 deployment record does not specify Node or zlib versions. The checker recomputes gzip selection using the current runtime, which establishes present reproducibility rather than the deployment's original selection process.
-
-The checker rejects committed symlinks and limits decompression of saved gzip and Brotli candidates to the larger of 1 MiB or the source size plus one byte. The build can follow symlinks or ignore an unrelated candidate exceeding that limit, so those cases need separate evidence. The Brotli check repeats the build's stock encoder grid on the checker's Node/Brotli runtime; a different runtime can select different bytes and needs separate evidence.
-
-
 <!-- club:latest:start -->
 ## Latest 1KB Club comparison
 
-Three fresh connections per site on 2026-12-02. Each column subtracts the complete encoded page body. Values are median bytes (range).
+Our probe tried three fresh connections per site on 2026-12-02. This is separate from the 1KB Club scanner. Both columns subtract the full encoded body and show the median and range in bytes.
 
 | Website | TLS through first page | Estimated TCP/IP + DNS through close |
 | --- | ---: | ---: |
@@ -112,7 +105,7 @@ Three cold first-document exchanges per site count both directions and subtract 
 These October figures belong to the page and deployment measured then.
 <!-- comparison:measured:end -->
 
-The [README chart](docs/delivery-overhead/) includes the October 26 stock and optimized nginx tests, which used matched certificates.
+The [README chart](docs/delivery-overhead/) shows the October 26 stock and optimized nginx tests. Both used the same test certificate chain.
 
 <!-- comparison:gallery:start -->
 ## Historical six-site sample — September 22, 2026
@@ -132,7 +125,7 @@ Each cell shows the median of three cold connections, in bytes. Both directions 
 
 The first column counts encrypted TLS traffic up to completion of the HTML response. The second includes TCP/IP setup, acknowledgments and teardown, an 80 ms idle window, and A/AAAA/HTTPS DNS queries over UDP to 1.1.1.1. It estimates segmentation of offloaded frames at a 1,500-byte MTU. The columns end at different points; subtracting them does not give TCP overhead.
 
-## What accounts for the difference
+### Why this site used fewer bytes in September
 
 This server sent a 1,490-byte compressed Certificate handshake message. The other servers sent uncompressed Certificate messages of 3,399–4,124 bytes. It also sent one 57-byte session ticket. Certificate compression and ticket size outweigh the slightly smaller response headers on some other sites. Combining the encrypted handshake messages also removes 66 bytes of TLS record overhead; the [before/after measurements](measurements/tls-flight-20260922.json) separate that saving from signature-length variation.
 
@@ -140,13 +133,13 @@ All sites received the same representative Chromium request fields and compressi
 
 `pba.im` selected HTTP/1.1; the others selected HTTP/2. `5.vg` selected TLS 1.2. `cv.btxx.org` and `hi.mrkrk.me` selected X25519; this website, `pba.im` and `1k.lom.me` selected X25519MLKEM768.
 
-## Scope and reproduction
+### September measurement scope
 
 At measurement time, the page was 742 bytes of HTML, 317 bytes with Brotli and 468 bytes with gzip. The [raw measurements](measurements/gallery-20260922.json) identify that HTML and Brotli by SHA-256 and include all three runs, ranges, response headers, TLS message lengths and packet metadata. The live Brotli hash matched in every run. Packet payloads, peer HTML and TLS secrets are not included.
 
 The measurements cover the first document exchange on a cold connection. They exclude favicon/subresource discovery, link clicks, link-layer overhead, ARP/NDP cache misses and recursive DNS traffic beyond the chosen resolver. Subtracting the body does not remove incidental framing differences caused by its length. Client capabilities, connection reuse, cached state, routing and packet timing can change the totals.
 
-The [October 5 own-site check](measurements/overhead-20261005.json) and [October 22 certificate check](measurements/overhead-20261022-certificate.json) remain dated evidence. The latest section above replaces their own-site figures; peer results remain the September 22 sample.
+The [October 5 own-site check](measurements/overhead-20261005.json) and [October 22 certificate check](measurements/overhead-20261022-certificate.json) remain dated evidence. Neither updates the September peer table. For a later set of peers, see the [December comparison](#latest-1kb-club-comparison).
 
 The October 22 runtime comparison used a frozen OpenSSL 3.5.8 client against the updated OpenSSL 3.5.9 server, with the same request fields and exact page bodies before and after. TLS and packet-overhead medians did not change during that runtime update. The evidence identifies client and server separately, including source hashes and versions. Historical package versions were not recorded, so the September client is not claimed bit-for-bit identical.
 
@@ -155,8 +148,6 @@ The October 22 runtime comparison used a frozen OpenSSL 3.5.8 client against the
 ## Reproduce a new sample
 
 `npm run check:measurements` checks the current comparison against hashed live evidence, exact page bodies and the latest published verification. A changed working build requires a separate local-candidate section and matching evidence until deployed and verified. Advance the page references with verified deployment evidence; transport remains tied to its measured page until a fresh measurement is reviewed. The historical peer sample stays dated.
-
-The latest verified page and the dated transport measurement have separate evidence. Verifying a later page does not change earlier transport values; collect and review a fresh measurement before updating them.
 
 The [probe](tools/compare-gallery.py) measures the first document over a fresh TLS connection and captures IPv4/TCP metadata on the Linux host’s `br0` interface. The packet estimate uses a 1,500-byte MTU and adds DNS for A, AAAA and HTTPS. The frozen client offers HTTP/2 and HTTP/1.1. Each successful capture requires HTTP 200, normal certificate validation, both handshake packets and zero kernel drops.
 
@@ -178,5 +169,9 @@ npm run check:measurements
 ```
 
 For a standalone recheck, omit the before directory and the chart retains the last measured before-and-after. The importer publishes byte counts and raw-report hashes. Captured HTML, addresses and packet records stay in the private directory. A peer needs three successful responses for a median. Failed attempts remain visible in the table. CI replays the saved measurements offline. The public sites are contacted only when collecting a new sample.
+
+### What the checks establish
+
+Deployment logs record aggregate redirect checks, not every response or the worker that served it. The [latest verified page](#latest-verified-page) links the deployment record and the expected destinations. The October 27 deployment did not record Node or zlib versions: recomputing gzip selection today verifies the current runtime’s result, not the original one. The checker rejects committed symlinks and caps saved gzip/Brotli decoding at the larger of 1 MiB or source size plus one byte; the build handles symlinks and unrelated oversized candidates differently.
 
 The September 26 probe fixes preserve query strings and reject failed captures, incomplete responses and unrequested HTTP/2 streams; decoding is capped at 1 MiB per layer and each TLS/HTTP exchange at 30 seconds. These checks apply to future runs, leaving the September 22 table unchanged; run the offline regressions with `python3 tools/test_compare_gallery.py` after installing `tools/gallery-requirements.txt` in a Python virtual environment.

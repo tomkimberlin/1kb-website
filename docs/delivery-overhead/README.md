@@ -6,19 +6,20 @@ The graph counts **TLS bytes sent and received on a cold connection through the 
 On December 1, 2026, median TLS overhead went from **5,247 B to 5,226 B**. The Brotli body went from 391 B to 376 B, bringing the total TLS transfer from 5,638 B to 5,602 B. Each median comes from three fresh connections. [Paired samples](../../measurements/cold-http2-20261201.json).
 <!-- paired-sample:end -->
 
+**Estimated delivery overhead was 6,919 B on December 1, 2026.** This estimate includes IPv4/TCP through close and DNS, minus the encoded body (6,918–6,970 B across three runs). [Full December 1 results](../../COMPARISON.md#cold-http2-measurements-on-december-1-2026).
+
 The latest live figure uses the main site’s three requests in the [latest 1KB Club comparison](../../COMPARISON.md#latest-1kb-club-comparison).
 
-## Earlier tests
+## Controlled tests
 
-| Graph label | Overhead | Meaning |
+| Test | TLS overhead | Scope |
 | --- | ---: | --- |
-| Cloudflare | 6,203 B | September 10, 2026 temporary-route control |
 | Stock nginx | 5,421 B | Stock nginx 1.30.4; median of 5,420 / 5,421 / 5,421 B |
 | Optimized nginx | 4,432 B | Patched nginx 1.30.4; three samples of 4,432 B |
 
 The two nginx bars come from matched tests using the same generated ECDSA P-256 certificate chain and test CA. Three cold connections to the production site on October 26 measured a median of 5,252 B of TLS overhead with a different certificate. [October live capture](fresh-measurement.json) and [December measurements](../../COMPARISON.md#cold-http2-measurements-on-december-1-2026).
 
-Cloudflare's value comes from an [archived controlled experiment](https://github.com/tomkimberlin/1kb-website/blob/d27361142429199c89e300630cbf9eb561eda9fe/TRANSPORT.md), not a historical public-production capture or a universal provider comparison. It is not paired with these new fixtures; no Cloudflare-to-fixture saving is claimed.
+The September 10 [Cloudflare route test](https://github.com/tomkimberlin/1kb-website/blob/d27361142429199c89e300630cbf9eb561eda9fe/TRANSPORT.md) was a separate experiment: **6,203 B** over a temporary Worker route versus **5,377 B** direct, with the same 271 B Brotli body. One cold connection per route. Those are not stock nginx measurements or a general provider ranking.
 
 ## What “default” means here
 
@@ -63,4 +64,4 @@ npm install --prefix /tmp/onekb-graph-render --no-save --package-lock=false shar
 SHARP_MODULE=/tmp/onekb-graph-render/node_modules/sharp node docs/delivery-overhead/render.mjs
 ```
 
-The renderer reads the paired live measurements, the latest six-site recheck and the two archived tests. All bars start at zero and use the same byte scale. It generates the light and dark SVGs for GitHub and a [PNG copy](delivery-overhead.png).
+The renderer graphs only the two October nginx fixtures, on a common scale starting at zero. It uses the latest live recheck for the README summary and keeps the paired live measurements as text above. It generates light and dark SVGs for GitHub and a [PNG copy](delivery-overhead.png).

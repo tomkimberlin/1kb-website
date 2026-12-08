@@ -761,13 +761,14 @@ export function checkComparison({root=process.cwd(),pointer='measurements/compar
   } else need(block(doc,'current')===renderCurrent(measuredArgs),'Current comparison section is stale');
   need(block(doc,'fresh-gallery',peerComparison!==null)===(peerComparison?renderPeers(peerComparison,deployment.peerComparison).trim():null),'Fresh peer section is stale');
   const readmePrefix=cold?'**Estimated delivery overhead was ':split?'**Latest measured transport result: ':'**Latest verified result: ';
-  const latest=readFileSync(resolve(root,'README.md'),'utf8').split('\n').filter(line=>line.startsWith(readmePrefix));
+  const summaryDoc=cold?'docs/delivery-overhead/README.md':'README.md';
+  const latest=readFileSync(resolve(root,summaryDoc),'utf8').split('\n').filter(line=>line.startsWith(readmePrefix));
   const current=cold?coldSummary.at(-1).packetOverhead:overhead.summary.estimatedTcpPlusDnsMinusBody;
   const measuredDate=cold?snapshot.date:overhead.runs.at(-1).measuredAt.slice(0,10);
   const date=new Date(measuredDate).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric',timeZone:'UTC'});
   const headline=cold?`${readmePrefix}${bytes(current.median)} on ${date}.**`:`${readmePrefix}${bytes(current.median)} estimated overhead, ${date}.**`;
   need(latest.length===1&&latest[0].startsWith(headline)
-    &&latest[0].includes(`(${interval(current)})`)&&latest[0].includes(cold?'](COMPARISON.md#cold-http2-measurements-on-december-1-2026)':`](${historicalRefs.overhead.path})`),'Stale README latest result, range or evidence link');
+    &&latest[0].includes(`(${interval(current)})`)&&latest[0].includes(cold?'](../../COMPARISON.md#cold-http2-measurements-on-december-1-2026)':`](${historicalRefs.overhead.path})`),cold?'Stale chart method result, range or evidence link':'Stale README latest result, range or evidence link');
   const historical=block(doc,'gallery');
   need(historical.includes('September 22, 2026')&&historical.includes(`](${config.historicalGallery.path})`),'Historical gallery date/evidence link is missing');
   need(Array.isArray(gallery.summary)&&gallery.summary.length===6,'Historical gallery must retain six sites');

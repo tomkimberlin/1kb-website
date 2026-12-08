@@ -10,7 +10,6 @@ const check = process.argv[2] === '--check';
 const chartDir = fileURLToPath(new URL('.', import.meta.url));
 const dir = resolve((check ? process.argv[3] : process.argv[2]) || chartDir);
 const readJSON = path => JSON.parse(readFileSync(path, 'utf8'));
-const history = readJSON(resolve(dir, 'history-data.json'));
 const fixture = readJSON(resolve(dir, 'default-reference-20261026.json'));
 const root = resolve(chartDir, '../..');
 const current = readJSON(resolve(root, 'measurements/comparison-current.json'));
@@ -43,53 +42,36 @@ const latestDate = gallery.rounds.at(-1).completedAt;
 const own = gallery.rounds.map(round => round.sites[0]);
 const latestTls = median(own.map(tlsOverhead));
 const latestPacket = median(own.map(r => r.ipv4 + r.dns - r.body));
-const groups = [
-  { title: 'Live site', rows: [
-    [`Before · ${shortDate(before.at)}`, before.tls],
-    [`After · ${shortDate(after.at)}`, after.tls],
-    ...(after.at === latestDate ? [] : [[`Recheck · ${shortDate(latestDate)}`, latestTls]]),
-  ] },
-  { title: 'Matched nginx tests · October 26, 2026', rows: [
-    ['Stock nginx', fixture.arms['stock-identity'].median], ['Optimized nginx', fixture.arms.optimized.median],
-  ] },
-  { title: 'Cloudflare route test · September 10, 2026', rows: [
-    ['Cloudflare', history.points.find(point => point.label === 'Cloudflare test').extra_bytes],
-  ] },
+const bars = [
+  ['Stock nginx', fixture.arms['stock-identity'].median],
+  ['Optimized nginx', fixture.arms.optimized.median],
 ];
 const bytes = value => `${value.toLocaleString('en-US')} B`;
 const palettes = {
-  light: { text: '#1f2328', live: '#19746e', archive: '#687785' },
-  dark: { text: '#e6edf3', live: '#68c8ba', archive: '#98a8b6' },
+  light: { text: '#1f2328', stock: '#687785', optimized: '#19746e' },
+  dark: { text: '#e6edf3', stock: '#98a8b6', optimized: '#68c8ba' },
 };
 
 function render(palette) {
-  const maxBytes = Math.max(6500, ...groups.flatMap(g => g.rows.map(([, value]) => value)));
-  const height = groups[0].rows.length === 3 ? 377 : 346;
-  const title = 'TLS overhead per cold HTTP/2 connection';
-  const description = groups.map(group =>
-    `${group.title}. ${group.rows.map(([label, value]) => `${label} ${bytes(value)}`).join(', ')}.`
-  ).join(' ');
+  const maxBytes = Math.max(6500, ...bars.map(([, value]) => value));
+  const height = 151;
+  const title = 'Cold HTTP/2 overhead: stock vs. optimized nginx';
+  const description = bars.map(([label, value]) => `${label}: ${bytes(value)}`).join('; ');
   const svg = [
     `<svg xmlns="http://www.w3.org/2000/svg" width="610" height="${height}" viewBox="0 0 610 ${height}" role="img" aria-labelledby="title desc">`,
     `<title id="title">${title}</title>`,
-    `<desc id="desc">TLS bytes through receipt of the first page, minus its encoded body. ${description}</desc>`,
+    `<desc id="desc">October 26, 2026 controlled test using the same certificate chain. TLS bytes through the first page, minus its encoded body. ${description}.</desc>`,
     `<g font-family="Arial, Helvetica, sans-serif" fill="${palette.text}">`,
-    `<text x="8" y="29" font-size="26" font-weight="700">${title}</text>`,
+    `<text x="8" y="26" font-size="23" font-weight="700">${title}</text>`,
+    `<text x="8" y="54" font-size="17">Controlled test, same certificate chain · October 26, 2026</text>`,
   ];
-  let y = 71;
-  for (const [index, group] of groups.entries()) {
-    svg.push(`<text x="8" y="${y}" font-size="20" font-weight="700">${group.title}</text>`);
-    for (const [label, value] of group.rows) {
-      y += 31;
-      const width = (value * 344 / maxBytes).toFixed(3);
-      const color = index === 0 ? palette.live : palette.archive;
-      svg.push(
-        `<text x="8" y="${y}" font-size="19">${label}</text>`,
-        `<rect data-value="${value}" x="158" y="${y - 14}" width="${width}" height="13" fill="${color}"/>`,
-        `<text x="602" y="${y}" text-anchor="end" font-size="19">${bytes(value)}</text>`
-      );
-    }
-    y += 47;
+  for (const [[label, value], y, color] of [[bars[0], 96, palette.stock], [bars[1], 128, palette.optimized]]) {
+    const width = (value * 344 / maxBytes).toFixed(3);
+    svg.push(
+      `<text x="8" y="${y}" font-size="19">${label}</text>`,
+      `<rect data-value="${value}" x="158" y="${y - 14}" width="${width}" height="13" fill="${color}"/>`,
+      `<text x="602" y="${y}" text-anchor="end" font-size="19">${bytes(value)}</text>`
+    );
   }
   svg.push('</g>', '</svg>');
   return svg.join('\n') + '\n';
@@ -112,19 +94,17 @@ for (const [file, svg] of [['delivery-overhead.svg', light], ['delivery-overhead
   publish(resolve(dir, file), svg.replace('</svg>', `<!-- PNG preview SHA-256: ${pngHash} -->\n</svg>`));
 }
 
-const alt = `Cold HTTP/2 overhead: ${bytes(before.tls)} before, ${bytes(after.tls)} after, and ${bytes(latestTls)} on ${longDate(latestDate)}. Earlier test values are in the chart data.`;
+const [[, stock], [, optimized]] = bars;
+const alt = `October 26 controlled test with the same certificate chain: stock nginx ${bytes(stock)}, optimized nginx ${bytes(optimized)} of cold HTTP/2 TLS overhead.`;
 const images = ['light', 'dark'].map(theme => {
   const file = theme === 'light' ? 'delivery-overhead.svg' : 'delivery-overhead-dark.svg';
   return `![${alt}](docs/delivery-overhead/${file}#gh-${theme}-mode-only)`;
 }).join(' ');
-const delta = (label, oldValue, newValue) => oldValue === newValue ? `${label} stayed at ${bytes(newValue)}` :
-  `${label} ${newValue < oldValue ? 'fell' : 'rose'} by ${bytes(Math.abs(newValue - oldValue))}`;
 const beforeTls = before.tls, afterTls = after.tls;
-const total = delta('median TLS transfer', beforeTls + before.body, afterTls + after.body);
-const body = delta('The Brotli body', before.body, after.body);
-const overhead = delta('connection overhead', beforeTls, afterTls);
-const caption = `On ${longDate(after.at)}, ${total} through the first page. ${body} and ${overhead}. [Chart data and method](docs/delivery-overhead/).`;
-const peerLine = `The [1KB Club recheck on ${longDate(latestDate)}](COMPARISON.md#latest-1kb-club-comparison) measured **${bytes(latestTls)}** of TLS overhead here, or **${bytes(latestPacket)}** including estimated TCP/IP and DNS through close.`;
+const page = readJSON(resolve(root, current.current.page.path));
+const summary = `The page is **${bytes(page.brotli)} with Brotli**. In the [${longDate(latestDate)} live recheck](COMPARISON.md#latest-1kb-club-comparison), the median was **${bytes(latestTls)} of TLS overhead** through the first response on three fresh connections. The estimated wire overhead through close, including DNS, was ${bytes(latestPacket)}. Both figures exclude the encoded page body.`;
+const percent = Math.round(100 * (stock - optimized) / stock);
+const fixtureCaption = `The patched nginx build saved **${bytes(stock - optimized)} (${percent}%)** in this [controlled test](docs/delivery-overhead/). It used the same test certificate chain in both runs; it is not a live-site measurement.`;
 function replaceSection(doc, name, text) {
   const start = `<!-- ${name}:start -->\n`;
   const end = `\n<!-- ${name}:end -->`;
@@ -134,7 +114,6 @@ function replaceSection(doc, name, text) {
   return prefix + start + text + end + parts[1];
 }
 
-const page = readJSON(resolve(root, current.current.page.path));
 const deployment = readJSON(resolve(root, current.current.deployment.path));
 const sizes = [
   `| Measurement | Scope | Verified live ${longDate(deployment.verifiedAt)} |`,
@@ -145,7 +124,7 @@ const sizes = [
   `| Raw HTML | Decoded page | ${bytes(page.html)} |`,
 ].join('\n');
 const readmePath = resolve(root, 'README.md');
-const withChart = replaceSection(readFileSync(readmePath, 'utf8'), 'delivery-chart', [images, caption, peerLine].join('\n\n'));
+const withChart = replaceSection(readFileSync(readmePath, 'utf8'), 'delivery-chart', [summary, images, fixtureCaption].join('\n\n'));
 publish(readmePath, replaceSection(withChart, 'page-sizes', sizes));
 
 const methodPath = resolve(dir, 'README.md');
