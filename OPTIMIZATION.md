@@ -1,12 +1,12 @@
 # Making a tiny website smaller
 
-I built the foundation of this website years ago, then let Astra/GPT-6.1 Sol. The tight loop of changing, measuring and verifying made it an ideal problem for AI to tackle.
+I built the original page years ago. Astra helped optimize it.
 
-The initial goal was fitting into [1KB Club](https://1kb.club/). Once it qualified, I wanted to see just how far Astra could take it. That expanded the work from HTML and CSS into headers, caching, nginx and TLS.
+The initial goal was fitting into [1KB Club](https://1kb.club/). Once it qualified, I wanted to see how much smaller it could get. That expanded the work from HTML and CSS into headers, caching, nginx and TLS.
 
 Every optimization had to preserve these minimum requirements:
 
-- All content, including the hidden comment, and every link destination.
+- The same content and link destinations.
 - The mobile and desktop layout, readable text, light/dark appearance and keyboard navigation.
 - Valid HTTPS, supported protocols and encodings, caching and session reuse.
 
@@ -22,7 +22,7 @@ There are three different sizes worth keeping separate:
 | Compressed response body | The Brotli, gzip or deflate bytes carrying that file |
 | Complete exchange | Requests, responses, DNS, connection setup, TLS and network framing |
 
-[1KB Club's submission test](https://1kb.club/submit/) uses the linked scanner's Network Bytes total. [DebugBear distinguishes compressed transfer size from uncompressed resource size](https://www.debugbear.com/blog/page-weight-website-speed). Its page-weight result is separate from the complete DNS/TLS exchange. The [README](README.md) shows the dated scanner result alongside exact raw and compressed sizes; a local response allowance is not a new scanner measurement.
+[1KB Club's submission test](https://1kb.club/submit/) uses the linked scanner's Network Bytes total. [DebugBear distinguishes compressed transfer size from uncompressed resource size](https://www.debugbear.com/blog/page-weight-website-speed). Its page-weight result is separate from the complete DNS/TLS exchange. The [README](README.md) keeps the dated scanner result separate from the raw and compressed sizes.
 
 A page can qualify for the club and still require several kilobytes to establish a secure connection. Getting the HTML smaller helps one part of that exchange. It doesn't shrink a certificate or a browser's request headers.
 
@@ -153,6 +153,9 @@ The [gallery comparison](COMPARISON.md) subtracts each site's response body. Tha
 
 The recorded optimization passes found smaller Brotli representations while preserving the content and layout of each baseline, with reproducible measurements and a working rollback. A new idea gets a separate test first. The number has to go down, and the website still has to work.
 
+<details>
+<summary>October 5: link and copy experiments</summary>
+
 The later October 5 link correction extends the 1KB Club anchor to “1 KB website” while preserving the sentence, layout and all destinations. The [new build](measurements/page-20261005-club-link.json) is 760 bytes HTML, 322 with Brotli, 477 with gzip and 465 with deflate. Fresh compilation uses the existing compressor recipes. Sixteen [browser checks](measurements/browser-20261005-club-link.json) verify the intentional anchor boundary and all nine keyboard activations; pixel equality to the shorter anchor is not claimed.
 
 The [corrected deployment](measurements/deployment-20261005-club-link.json) verifies those exact bodies and the extended link on the public website.
@@ -167,7 +170,9 @@ The [selected direct-link local build](measurements/page-20261005-direct-links-l
 
 A fixed 27px heading and a 30em maximum width initially passed normal screenshots but differed under a root-font override. Those candidates were rejected. The final [normal matrix](measurements/browser-20261005-direct-links-local.json) and [24px font-override matrix](measurements/browser-20261005-font-override-local.json) each pass 16 Chromium/WebKit comparisons with identical pixels, content, geometry, focused appearance and nine native Enter destinations. Each case has one document load, eight intercepted HTTP probes and one intercepted trusted mailto click; no mail client or external request is launched. [Compression evidence](measurements/compression-20261005-direct-links-local.json) records stock Brotli settings, a fresh pinned tuned Zopfli run and exact complete consumption with independent decoders. The user approved this candidate, and the [direct-link deployment](measurements/deployment-20261005-direct-links.json) verifies exact live bodies, all compatibility aliases and 16 [live browser comparisons](measurements/browser-20261005-direct-links-live.json). That deployment verification did not include a new DebugBear scan. The later real scanner check is recorded below; no global optimum is established.
 
-## Actual October 5 scanner check
+</details>
+
+## What the October 5 scanner measured
 
 A fresh public [DebugBear test](https://www.debugbear.com/test/website-speed/Gv3z2tDz/overview), submitted once in Brave, measured the deployed direct-link page at **472 B**, with one uncached HTTP/2 document request and no subresources. The [normalized result](measurements/debugbear-20261005.json) preserves the exact counters, run settings, source hash and report timestamps. Its HTML matches the approved 1,021-byte source; the explicit Brotli body is 391 B. [Independent live HTTP verification](measurements/http-20261005-debugbear-check.json) confirms all four deployed bodies over HTTP/1.1 and HTTP/2, with complete independent decoding.
 
@@ -183,7 +188,10 @@ This is a local review option, not a published improvement or a measured scanner
 
 A fresh [October 5 delivery-overhead check](measurements/overhead-20261005.json) uses the established gallery probe and subtracts the then-current 391-byte body from each of three cold exchanges. HTTP/2 plaintext overhead remains 105 B; the 63-byte header block and control frames match the September 22 gallery. TLS median changes 5,251 → 5,253 B, fully tracking variable CertificateVerify message lengths. Estimated TCP/IP + DNS median changes 6,995 → 6,945 B, with overlapping ranges and no repeatable saving established. The useful content and direct links did not add measured HTTP/2 framing. This dated verification preserves the original body-subtracted objective; it does not redefine content as separately compressed substrings or establish a new global ranking.
 
-## October 23 follow-up
+## October 23–28 experiment notes
+
+<details>
+<summary>Transport, fallback encodings and the fixed-source Brotli search</summary>
 
 A [finite casing search](measurements/body-case-20261023-local.json) tested 215 HTML/URL casing variants across 12 Brotli settings. All 2,580 streams decoded exactly, and Chromium preserved canonical DOM and destinations; none beat 389 B. No source change was adopted.
 
@@ -208,3 +216,5 @@ The bit-audit script is retained as provenance alongside its hash, not as a stan
 The fixed-source [reproduction recipe](tools/reproduce-brotli-391-20261028.py) applies the two guarded swaps to a temporary build of [Brotli 1.2.1](https://github.com/google/brotli/tree/db24a98aed38a16de78cc05ca15cdd8dc2a0d92d), whose [MIT license](tools/brotli-391-20261028-LICENSE) is retained. It needs Python 3.12+, a C compiler and the checksum-pinned source archive; it does not replace the normal build or act as a general encoder. Supply the archive using `--archive`, the exact page using `--input`, and a new directory using `--output-dir`. The supplied encoder settings include one postfix bit and 28 direct distance codes; the emitted header instead has zero postfix bits and one direct code, as the bit audit records. Two fresh Mac compilations reproduced the 392 B control and 391 B candidate; Linux reproduction also passed in CI.
 
 The [October 28 deployment](measurements/deployment-20261028-brotli-391-page-only.json) verified the 391 B Brotli body and unchanged 541 B gzip, 529 B deflate and 1,040 B HTML on the existing site. The merged commit's Linux CI also reproduced the fixed-source streams and passed native Chromium/WebKit decoding. These checks do not establish a new transport measurement.
+
+</details>

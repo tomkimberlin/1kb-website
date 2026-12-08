@@ -1,8 +1,6 @@
 # Hosting
 
-Configuration and scripts for nginx on an Unraid/Docker host, with Cloudflare providing DNS only. The [Dockerfile](Dockerfile) pins nginx/OpenSSL and the required modules. [Delivery settings](../TRANSPORT.md) covers patches and test limits; the [transport deployment record](../measurements/deployment-20261023-len.json) identifies the measured page, image and host scripts. The [DNS maintenance follow-up](../measurements/maintenance-20261025-dns-lock.json) verifies the later helper fix and unchanged page.
-
-For a typical browser request, nginx reads the precompressed page from the release assigned to its worker. The weighted encoding parser handles less common requests. In a paired loopback test, the 376-byte Brotli response used 14.38 µs of worker CPU per request, down from 18.75 µs. [Benchmark and replay](../measurements/worker-cpu-20261201-native.json).
+Configuration and scripts for nginx on an Unraid/Docker host, with Cloudflare providing DNS only. The [Dockerfile](Dockerfile) pins nginx, OpenSSL and the required modules. See [delivery settings](../TRANSPORT.md) for the protocol patches and what their tests cover.
 
 ## Prepare an installation
 
@@ -56,11 +54,18 @@ Set the runtime tag through `ONEKB_IMAGE` or `start.sh`, the optimizer tag in `c
 
 For image-only updates, create and inspect the candidate before stopping the current service. Under the certificate and optimizer locks, verify the exact original container settings, page/TLS release pointers, immutable file hashes and metadata, and complete cache inventory. Retain the previous image, container and startup/template files. Verify all four bodies, full certificate chains with normal trust, and compressed-certificate lengths before and after installing the intended image tag. A failure must restore and verify the original service while preserving independent input changes.
 
-A second December 2 deployment updates the origin to nginx 1.30.8 with its matching official Alpine njs module. See the [runtime verification](../measurements/deployment-20261202-nginx1308.json) for the rollback image and the before-and-after HTTP and certificate checks.
+<details>
+<summary>Past deployments and benchmarks</summary>
+
+A December 2 deployment updated the origin to nginx 1.30.8 with its matching official Alpine njs module. See the [runtime verification](../measurements/deployment-20261202-nginx1308.json) for the rollback image and the before-and-after HTTP and certificate checks.
 
 The December 2 image updates OpenSSL to 3.5.10 with the existing nginx 1.30.7 and TLS patches. The [verified image-only deployment](../measurements/deployment-20261202-openssl3510.json) records the retained rollback image, exact page responses over HTTP/1.1, HTTP/2, and HTTP/3, and matching certificate chains and encodings.
 
 The October 25 image from source `79fd19662243a6968bbf4e00ddfff1b336000d77` is `sha256:bd2a90f1661d741e5a2788ac19b6054116b5bca44103a8b6a8af6ab09ec127e3`. The [verified deployment](../measurements/deployment-20261025-adjacent.json) records the retained rollback container and current protocol checks. Its `libcrypto.so.3` differs from the earlier fixture library in 29 bytes within the build-date string and GNU build-id descriptor. Independent ELF comparison verified every other byte unchanged; raw library hashes differ. This recorded build-metadata difference is not a transport saving.
+
+Earlier records cover the [October 23 transport deployment](../measurements/deployment-20261023-len.json) and the [October 25 DNS helper fix](../measurements/maintenance-20261025-dns-lock.json). A December 1 [loopback benchmark](../measurements/worker-cpu-20261201-native.json) measured 18.75 → 14.38 µs of worker CPU per request for the 376 B Brotli response.
+
+</details>
 
 The activation comparison preserves raw Docker inspections. For a container prepared with `docker create --cidfile`, it validates the exact expected stdout/stderr attachment flags and owned CID-file path before comparing effective settings. It also accepts only the observed `null` versus `false` representation of the enabled OOM killer. All other configuration, security, mount and port fields remain subject to the full comparison. These specific creation fields are recorded as raw differences, not described as byte-identical settings.
 
