@@ -79,6 +79,8 @@ Native nginx ACME renews ECDSA certificates using Let's Encrypt's `tlsserver` pr
 
 Optional compression tests a bounded distance-code pool, retaining the baseline recipe and smaller exact saved output. It receives public PEM files only, without network or private keys, with a 45-second deadline and five-second stop grace. Failure permits renewal with normal compression. The runtime accepts cached encodings only after complete decompression and exact comparison. Refreshing unchanged certificates' compression requires running the helper, testing and reloading nginx.
 
+On December 11 the [optional cache update](../measurements/deployment-20261211-cache.json) installed the [saved public encoding](../compression/certificates/README.md#december-11-renewal) and its replay file under both locks. It left the [389 B release](../measurements/deployment-20261211-brotli.json) in place. The [page recheck](../measurements/deployment-20261211-page-recheck.json) retains the original activation log hash and release marker check. All seven active files, the running image and the public responses were checked again.
+
 For certificate bodies up to 8 KiB, the renewal helper tries two ways to smooth the Brotli symbol counts and one quality-10 encoding after its usual distance search. All three share the existing five-second search budget. Across five site chains, fresh cache entries were 0–4 bytes smaller. The three hand-optimized December entries still win when present. [Measurements](../measurements/certificate-renewal-brotli-20261201-local.json) · [Replay tool](../tools/measure-certificate-renewal.py).
 
 For zlib-only clients, renewal writes `<certificate-body-sha256>.zz` when one Zopfli iteration beats stock zlib. [December zlib measurements](../measurements/certificate-zlib-20261201-local.json).
@@ -94,5 +96,7 @@ The recorded five-minute Unraid schedules are `/boot/config/plugins/user.scripts
 ## Recovery
 
 Undo a page deployment using its paired `backups/nginx.conf-RELEASE_ID` and `backups/previous-RELEASE_ID`: both describe the state **before that deployment**. Under `state/certificates.lock`, restore configuration and the `site/current` symlink, then run `docker exec onekb-website nginx -t` and `docker exec onekb-website nginx -s reload`. Certificate releases are independent.
+
+For that December 11 cache update, use the backup and digests in the [cache receipt](../measurements/deployment-20261211-cache.json). Under the certificate and optimizer locks, check that the input and pair still match. Restore only those two files with their original metadata, test and reload nginx and check the exact public compressed message on fresh connections. Stop if a renewal or independent edit changed the inputs.
 
 For image rollback, recreate the container with `ONEKB_IMAGE=PREVIOUS_IMAGE` and compatible scripts, mounts and configuration. Retain rollback resources until live checks pass.

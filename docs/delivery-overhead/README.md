@@ -7,8 +7,14 @@ The top line of the [main README](../../README.md#delivery-overhead) comes from 
 ## Latest before and after
 
 <!-- paired-sample:start -->
-On December 11, 2026, median TLS overhead **held at 5,263 B**. The Brotli body went from 391 B to 389 B. Total TLS traffic through the first page went from 5,654 B to 5,652 B. Each median comes from three fresh connections. [Paired samples](../../measurements/club/20261211T224249Z.json).
+On December 11, 2026, median TLS overhead **went from 5,264 B to 5,228 B**. The Brotli body held at 389 B. Total TLS traffic through the first page went from 5,653 B to 5,617 B. Each median comes from three fresh connections. [Paired samples](../../measurements/club/20261211T232002Z.json).
 <!-- paired-sample:end -->
+
+## December 11 check of the smaller handshake
+
+The public chart probe counted 5,618, 5,617 and 5,617 B including the 389 B body. That gives **5,228 B** of median TLS overhead. The [browser packet counts](../../COMPARISON.md#a-smaller-handshake-for-the-same-page) include the page and continue through connection close. The [public cache receipt](../../measurements/deployment-20261211-cache.json) records the exact 35 B saving in the compressed certificate message.
+
+The two nginx tests use a fresh disposable chain and an empty certificate cache. The [preceding chart](https://github.com/tomkimberlin/1kb-website/blob/1b6a51ce451d0acd714ae114fde50c58ae70adcf/docs/delivery-overhead/verified.json) used a different test chain and measured 5,415 B for stock and 4,441 B for optimized nginx. The difference between those charts cannot measure the public cache change.
 
 ## December 11 check of the 389 B page
 
@@ -38,8 +44,8 @@ The [latest 1KB Club comparison](../../COMPARISON.md#latest-1kb-club-comparison)
 | December 11, 2026 | TLS overhead | Encoded body subtracted |
 | --- | ---: | ---: |
 | Stock nginx 1.30.4 | 5,415 B | 1,084 B |
-| Optimized nginx 1.30.8 | 4,441 B | 389 B |
-| Stock nginx with precompressed HTML, 1.30.4 | 5,430 B | 389 B |
+| Optimized nginx 1.30.8 | 4,431 B | 389 B |
+| Stock nginx with precompressed HTML, 1.30.4 | 5,431 B | 389 B |
 <!-- controlled:end -->
 
 The chart uses the first two rows. In the third, stock nginx serves the same Brotli file as the optimized server. Subtracting each entire body keeps compression savings out of the result. Headers and framing can still differ.
@@ -80,6 +86,8 @@ rm "$stage/source/key.pem"
 sh "$ref/run-fixtures.sh" "$stage" "reference-$(date +%s)"
 python3 "$ref/summarize.py" "$stage/results" > "$stage/fixture.json"
 ```
+
+The fixture probe timestamps samples to the second. Two stock runs at 23:21:32 UTC on December 11 had the same byte counts and identical records. The chart check rejected that batch. The runner now leaves a second between rounds. Rerun the whole fixture if two records in one arm have the same hash.
 
 Check all three results before importing. A source port still in use can fail before any request leaves the client. Keep the failed attempt separate and repeat all three rounds with free ports.
 

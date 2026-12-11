@@ -1,0 +1,372 @@
+{
+  "scope": "Public homepage before and after the December 11 lossless public certificate cache change. The before browser and desktop samples are the verified post-release observations for the same 389 B page. New three-round gallery controls were taken immediately before the cache update. HTTP/1.1, HTTP/2 and HTTP/3 GETs checked against the exact four published representations.",
+  "browserMethod": "Three fresh contexts in Brave (Chromium) and WebKit at 390 × 844. JavaScript off, service workers blocked. Each loads the HTTPS page over HTTP/2, navigates to a blank page and returns. All documents matched the HTML, with nine links and no subresources.",
+  "counters": "DevTools encodedDataLength for the document includes HTTP/2 framing. Navigation Timing transferSize on a fresh load adds 300 to the browser’s encodedBodySize. A warm browser can skip the network altogether.",
+  "desktopMethod": "Three independent desktop runs with representative Chromium headers and normal certificate verification. Each makes one fresh connection, then another with verified session reuse. Both connections make two uncached GETs.",
+  "tlsAccounting": "Sent plus received TLS bytes through response completion, excluding TCP/IP, DNS and teardown. The second request is an increment. The gallery uses its own frozen client and compressed certificates. Its wire estimate includes IP through close and DNS, minus the encoded body.",
+  "sameReadMethod": "One new HTTP/2 connection per Accept-Encoding. Check whether the response headers and data occur in one application read. No packet count inferred.",
+  "tools": [
+    {
+      "path": "tools/measure-transport.py",
+      "sha256": "4f1e9f97290ab2c62d63d349642c563745556ba5a59a0b60f9d27fcad9155e77"
+    },
+    {
+      "path": "tools/compare-gallery.py",
+      "sha256": "d12ef64b189665916b6cd59973bc25327d61893e183e1616ab2412a04f7ef1be"
+    },
+    {
+      "path": "tools/verify-http3.py",
+      "sha256": "07c4f5f1d1fe1ce3768c1b3599182b2ad2b24f5b61ba5a8235fcd3fd74ce03e9"
+    }
+  ],
+  "before": {
+    "page": {
+      "path": "measurements/page-20261211-brotli-local.json",
+      "sha256": "fa5d20d2063cb112f3fa7bfac2c97f0009b888a791d8865573b7f80a4f06ddac"
+    },
+    "body": 389,
+    "protocols": {
+      "http11": 4,
+      "http2": 4,
+      "http3": 4,
+      "http3CompletedAt": "2026-12-11T22:41:23.945Z",
+      "allHashesMatchPage": true
+    },
+    "browser": {
+      "brave": {
+        "version": "158.0.8127.92",
+        "firstAt": "2026-12-11T22:41:30.156Z",
+        "lastAt": "2026-12-11T22:41:36.186Z",
+        "newContextTransferSize": [
+          689,
+          689,
+          689
+        ],
+        "newContextEncodedBodySize": [
+          389,
+          389,
+          389
+        ],
+        "returnTransferSize": [
+          0,
+          0,
+          0
+        ],
+        "privateLogSha256": "c6c07c1e722b924507ae49b947b3d2d3d2f8205ad9172baef0f796382a37318b",
+        "newContextDevToolsEncodedDataLength": [
+          470,
+          470,
+          470
+        ],
+        "returnDevToolsEncodedDataLength": [
+          0,
+          0,
+          0
+        ],
+        "allReturnsFromDiskCache": true
+      },
+      "webkit": {
+        "version": "26.6",
+        "firstAt": "2026-12-11T22:41:38.041Z",
+        "lastAt": "2026-12-11T22:41:44.148Z",
+        "newContextTransferSize": [
+          698,
+          698,
+          698
+        ],
+        "newContextEncodedBodySize": [
+          398,
+          398,
+          398
+        ],
+        "returnTransferSize": [
+          0,
+          0,
+          0
+        ],
+        "privateLogSha256": "3375731100b700f94915bc273e10c7b19f6ee20862aadd71e2c9a7fe35f2ed41"
+      }
+    },
+    "desktopTls": {
+      "openssl": "OpenSSL 3.5.10 1 Dec 2026",
+      "medians": {
+        "fresh": 6327,
+        "resumed": 4113,
+        "secondOnFresh": 483,
+        "secondOnResumed": 483
+      },
+      "runs": [
+        {
+          "privateLogSha256": "0aad4ff9ae9aef164ef0377e447d9dc821b83a3d3b4ff9558c1c4af0066f1e9c",
+          "fresh": {
+            "at": "2026-12-11T22:41:25.126Z",
+            "sessionReused": false,
+            "certificateMessageBytes": 2220,
+            "sent": 2121,
+            "received": 4206,
+            "total": 6327,
+            "overhead": 5938,
+            "secondRequestIncrement": 483
+          },
+          "resumed": {
+            "at": "2026-12-11T22:41:25.255Z",
+            "sessionReused": true,
+            "certificateMessageBytes": 0,
+            "sent": 2200,
+            "received": 1913,
+            "total": 4113,
+            "overhead": 3724,
+            "secondRequestIncrement": 483
+          }
+        },
+        {
+          "privateLogSha256": "681b08834e7cf875457aff7861e538eb60c9fadf010f453985e3fd215c11ef7f",
+          "fresh": {
+            "at": "2026-12-11T22:41:26.458Z",
+            "sessionReused": false,
+            "certificateMessageBytes": 2220,
+            "sent": 2121,
+            "received": 4205,
+            "total": 6326,
+            "overhead": 5937,
+            "secondRequestIncrement": 483
+          },
+          "resumed": {
+            "at": "2026-12-11T22:41:26.587Z",
+            "sessionReused": true,
+            "certificateMessageBytes": 0,
+            "sent": 2200,
+            "received": 1913,
+            "total": 4113,
+            "overhead": 3724,
+            "secondRequestIncrement": 483
+          }
+        },
+        {
+          "privateLogSha256": "544a886f1a6f2fdc99c4630f3036df0dd7dde9d4cc46998d5f4e4e8c1b245977",
+          "fresh": {
+            "at": "2026-12-11T22:41:27.808Z",
+            "sessionReused": false,
+            "certificateMessageBytes": 2220,
+            "sent": 2121,
+            "received": 4207,
+            "total": 6328,
+            "overhead": 5939,
+            "secondRequestIncrement": 483
+          },
+          "resumed": {
+            "at": "2026-12-11T22:41:27.939Z",
+            "sessionReused": true,
+            "certificateMessageBytes": 0,
+            "sent": 2200,
+            "received": 1913,
+            "total": 4113,
+            "overhead": 3724,
+            "secondRequestIncrement": 483
+          }
+        }
+      ]
+    },
+    "galleryCompressedCertificateBytes": [
+      1509,
+      1509,
+      1509
+    ],
+    "galleryTls": [
+      5653,
+      5651,
+      5653
+    ],
+    "galleryTlsMinusBody": [
+      5264,
+      5262,
+      5264
+    ],
+    "estimatedWireMinusBody": [
+      6956,
+      6902,
+      6956
+    ],
+    "headersAndDataInSameTlsRead": {
+      "identity": false,
+      "identity;q=1": false,
+      "gzip, deflate, br, zstd": true,
+      "br;q=1": true
+    }
+  },
+  "after": {
+    "page": {
+      "path": "measurements/page-20261211-brotli-local.json",
+      "sha256": "fa5d20d2063cb112f3fa7bfac2c97f0009b888a791d8865573b7f80a4f06ddac"
+    },
+    "body": 389,
+    "protocols": {
+      "http11": 4,
+      "http2": 4,
+      "http3": 4,
+      "http3CompletedAt": "2026-12-11T23:21:47.872Z",
+      "allHashesMatchPage": true
+    },
+    "browser": {
+      "brave": {
+        "version": "158.0.8127.92",
+        "firstAt": "2026-12-11T23:21:54.104Z",
+        "lastAt": "2026-12-11T23:22:00.158Z",
+        "newContextTransferSize": [
+          689,
+          689,
+          689
+        ],
+        "newContextEncodedBodySize": [
+          389,
+          389,
+          389
+        ],
+        "returnTransferSize": [
+          0,
+          0,
+          0
+        ],
+        "privateLogSha256": "96129aff77f8c04f76455177cd05b079697023b294988d15343ae7bfa884693e",
+        "newContextDevToolsEncodedDataLength": [
+          470,
+          470,
+          470
+        ],
+        "returnDevToolsEncodedDataLength": [
+          0,
+          0,
+          0
+        ],
+        "allReturnsFromDiskCache": true
+      },
+      "webkit": {
+        "version": "26.6",
+        "firstAt": "2026-12-11T23:22:02.240Z",
+        "lastAt": "2026-12-11T23:22:08.358Z",
+        "newContextTransferSize": [
+          698,
+          698,
+          698
+        ],
+        "newContextEncodedBodySize": [
+          398,
+          398,
+          398
+        ],
+        "returnTransferSize": [
+          0,
+          0,
+          0
+        ],
+        "privateLogSha256": "57a1c3cd09cebf524dafea11ab199c0fe1915d2c32316391b794461a9117996c"
+      }
+    },
+    "desktopTls": {
+      "openssl": "OpenSSL 3.5.10 1 Dec 2026",
+      "medians": {
+        "fresh": 6327,
+        "resumed": 4113,
+        "secondOnFresh": 483,
+        "secondOnResumed": 483
+      },
+      "runs": [
+        {
+          "privateLogSha256": "d4f865c63d19bb0a7ab7cb35505e4c871e6143500be683244864508cae789796",
+          "fresh": {
+            "at": "2026-12-11T23:21:49.052Z",
+            "sessionReused": false,
+            "certificateMessageBytes": 2220,
+            "sent": 2121,
+            "received": 4206,
+            "total": 6327,
+            "overhead": 5938,
+            "secondRequestIncrement": 483
+          },
+          "resumed": {
+            "at": "2026-12-11T23:21:49.190Z",
+            "sessionReused": true,
+            "certificateMessageBytes": 0,
+            "sent": 2200,
+            "received": 1913,
+            "total": 4113,
+            "overhead": 3724,
+            "secondRequestIncrement": 483
+          }
+        },
+        {
+          "privateLogSha256": "4a738ae6cb757045c8e4304eab1af6be6ed891e4a3ea3b034d0906f4b49f9aab",
+          "fresh": {
+            "at": "2026-12-11T23:21:50.401Z",
+            "sessionReused": false,
+            "certificateMessageBytes": 2220,
+            "sent": 2121,
+            "received": 4205,
+            "total": 6326,
+            "overhead": 5937,
+            "secondRequestIncrement": 483
+          },
+          "resumed": {
+            "at": "2026-12-11T23:21:50.538Z",
+            "sessionReused": true,
+            "certificateMessageBytes": 0,
+            "sent": 2200,
+            "received": 1913,
+            "total": 4113,
+            "overhead": 3724,
+            "secondRequestIncrement": 483
+          }
+        },
+        {
+          "privateLogSha256": "cf270fbe4e252c2dd6f7748be952c6b2fe46b84648994d2b815ee372fcb33412",
+          "fresh": {
+            "at": "2026-12-11T23:21:51.769Z",
+            "sessionReused": false,
+            "certificateMessageBytes": 2220,
+            "sent": 2121,
+            "received": 4206,
+            "total": 6327,
+            "overhead": 5938,
+            "secondRequestIncrement": 483
+          },
+          "resumed": {
+            "at": "2026-12-11T23:21:51.905Z",
+            "sessionReused": true,
+            "certificateMessageBytes": 0,
+            "sent": 2200,
+            "received": 1913,
+            "total": 4113,
+            "overhead": 3724,
+            "secondRequestIncrement": 483
+          }
+        }
+      ]
+    },
+    "galleryCompressedCertificateBytes": [
+      1474,
+      1474,
+      1474
+    ],
+    "galleryTls": [
+      5617,
+      5617,
+      5618
+    ],
+    "galleryTlsMinusBody": [
+      5228,
+      5228,
+      5229
+    ],
+    "estimatedWireMinusBody": [
+      6972,
+      6920,
+      6921
+    ],
+    "headersAndDataInSameTlsRead": {
+      "identity": false,
+      "identity;q=1": false,
+      "gzip, deflate, br, zstd": true,
+      "br;q=1": true
+    }
+  }
+}

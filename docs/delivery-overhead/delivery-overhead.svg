@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="610" height="234" viewBox="0 0 610 234" role="img" aria-labelledby="title desc">
 <title id="title">Cold HTTP/2 TLS overhead</title>
-<desc id="desc">September 10, 2026 separate hosting test, one cold request: Cloudflare Worker 6,203 B. December 11, 2026 controlled test using the same certificate chain: stock nginx 5,415 B, optimized nginx 4,441 B. Counts TLS bytes through the first page, minus its encoded body.</desc>
+<desc id="desc">September 10, 2026 separate hosting test, one cold request: Cloudflare Worker 6,203 B. December 11, 2026 controlled test using the same certificate chain: stock nginx 5,415 B, optimized nginx 4,431 B. Counts TLS bytes through the first page, minus its encoded body.</desc>
 <g font-family="Arial, Helvetica, sans-serif" fill="#1f2328">
 <text x="8" y="26" font-size="23" font-weight="700">Cold HTTP/2 TLS overhead</text>
 <text x="8" y="56" font-size="17">Historical hosting test · September 10, 2026</text>
@@ -13,8 +13,8 @@
 <rect data-value="5415" x="177" y="165" width="286.578" height="13" fill="#687785"/>
 <text x="602" y="179" text-anchor="end" font-size="19">5,415 B</text>
 <text x="8" y="211" font-size="19">Optimized nginx</text>
-<rect data-value="4441" x="177" y="197" width="235.031" height="13" fill="#19746e"/>
-<text x="602" y="211" text-anchor="end" font-size="19">4,441 B</text>
+<rect data-value="4431" x="177" y="197" width="234.502" height="13" fill="#19746e"/>
+<text x="602" y="211" text-anchor="end" font-size="19">4,431 B</text>
 </g>
-<!-- PNG preview SHA-256: e9234672f3ff64c77da68d2aed751a2185a4e0dbe3103af733d2c7dcf340b9cb -->
+<!-- PNG preview SHA-256: 8013d03f81ee0129dfcde7f7c10c818df962f6cfdb08575971e30fbb672b1030 -->
 </svg>

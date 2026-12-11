@@ -82,6 +82,8 @@ printf 'wrong CA rejected without a result\n' > results/trust-negative.txt
 # Rotate ordering to avoid giving one arm a consistent first/last position.
 round=1
 for order in 'stock-identity optimized stock-brotli' 'optimized stock-brotli stock-identity' 'stock-brotli stock-identity optimized'; do
+ # The frozen probe timestamps results to the second. Equal byte counts can otherwise give two rounds the same hash.
+ if test "$round" -gt 1; then sleep 1; fi
  for arm in $order; do
   encoding=br
   if test "$arm" = stock-identity; then encoding=identity; fi

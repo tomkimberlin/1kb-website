@@ -153,6 +153,12 @@ Caching earns its space. The one-day cache policy lets returning visitors use a 
 
 ## The certificate was bigger than the page
 
+The last certificate in the chain took 682 bytes before compression. On December 11 I tried leaving it out. That worked beautifully until I tried [a client that needed it](measurements/certificate-20261211-local.json).
+
+So I kept all three. Together they took 2,216 bytes in TLS. The server already had them down to 1,497 with Brotli. Trying three more settings saved two bytes. I got further by changing which stretches of the certificates Brotli copied and how it grouped the bytes left over. The [winning file](compression/certificates/README.md#december-11-renewal) took **1,462 bytes**. It unpacks to the same 2,216 bytes, right down to the signatures.
+
+The most satisfying part was opening the page again and seeing exactly the same 470 bytes in DevTools. All 35 bytes came off [the handshake](COMPARISON.md#a-smaller-handshake-for-the-same-page). The next time the certificate changes, the server will have to start over.
+
 TLS certificates were one of the largest useful targets. The server uses ECDSA certificates, a compact Let's Encrypt profile and a shorter trusted chain. A still-shorter chain that failed trust validation was discarded.
 
 Certificate compression reduces the certificate message for clients that support it. This preserves the same certificate and verification process. In the gallery measurements, that compressed message was around 1.5 KB; several other sites sent uncompressed messages over 3 KB. That difference outweighed small advantages in their HTML-response headers.

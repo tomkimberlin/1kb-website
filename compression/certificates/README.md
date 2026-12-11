@@ -26,6 +26,6 @@ To replay a stream, decompress any saved encoding of the same certificate to obt
 
 ## December 11 renewal
 
-For the new 2,216 B Certificate body, the [offline comparison](../../measurements/certificate-20261211-local.json) reproduced the 1,497 B payload seen on the public site. The extra three encoder trials brought it down to 1,495 B. Reworking the literal contexts, matches and prefix tables brought it to **1,462 B**. The complete message would occupy 1,474 B. All three public certificates decode byte for byte. Dropping the last one broke the test with an ISRG Root X2 trust anchor.
+For the new 2,216 B Certificate body, the [offline comparison](../../measurements/certificate-20261211-local.json) reproduced the 1,497 B payload seen on the public site. The extra three encoder trials brought it down to 1,495 B. Reworking the literal contexts, matches and prefix tables brought it to **1,462 B**. Three fresh connections to the [public site](../../measurements/deployment-20261211-cache.json) each received the complete 1,474 B message, down from 1,509 B. All three public certificates decode byte for byte. Dropping the last one broke the test with an ISRG Root X2 trust anchor.
 
 The [saved plan](3c331afe67915f400ff96642ac459dbd2c7ba8446a51b76b4c06d442f7df9f16.json) replays with the same tool as above. The public body hash selects the entry. A renewal that changes even one byte gets a new hash.

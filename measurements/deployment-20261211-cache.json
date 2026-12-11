@@ -1,0 +1,85 @@
+{
+  "url": "https://tomkimberlin.com/",
+  "startedAt": "2026-12-11T23:18:16.479Z",
+  "verifiedAt": "2026-12-11T23:18:20.847Z",
+  "scope": "Replace two optional cache files for the existing public Certificate body. No certificate, key, DNS, protocol, permission, page, host script, server image or configuration change. Graceful nginx reload in the existing container.",
+  "cacheSourceCommit": "1050dbb85933cddf9ed1d54772505524f24679f9",
+  "pageCommit": "850869017411cc3d3517bf41e83f8f1361619a5a",
+  "pageRelease": "releases/20261211T223859Z-f79f51ddb67a-onekb-deploy.n9oltd",
+  "activeImageId": "sha256:db1e1350597206eed1ac1ed2d4ed620e6cd318127bd68ec8ef6b04b5a0555358",
+  "activeConfigurationSha256": "d68382da1a7684450fbf9e38fcdd975d49a74c303ad217bc59088dc7455dc1ef",
+  "pageProof": {
+    "originalActivation": {
+      "path": "measurements/deployment-20261211-brotli.json",
+      "sha256": "dc3e058029f1d4f2b3f515cd92f413295d07345d3b3bef4f51fd5c4cb0ad045f"
+    },
+    "sameReleaseRechecked": {
+      "path": "measurements/deployment-20261211-page-recheck.json",
+      "sha256": "df284e771968ceb6058c12907011fc4123b0ea5d7a3c929e31f414322e560c8c"
+    },
+    "scope": "The activation log and origin release marker are from the existing page deployment. Fresh checks compared all seven release files and the configuration before and after the cache change, rebuilt the page, verified the previous release, checked 24 public responses and four redirects and inspected the running server. No new page deployment."
+  },
+  "certificate": {
+    "method": "Public HTTPS GET with normal trust and hostname checks, fresh TLS 1.3 with HTTP/2. Verify a single Brotli CompressedCertificate message, exact encoded digest, length and 389 B encoded page hash. Length includes 12 B of framing. The three measurements per phase below are the separate gallery cross-checks.",
+    "decodedBytes": 2216,
+    "decodedSha256": "3c331afe67915f400ff96642ac459dbd2c7ba8446a51b76b4c06d442f7df9f16",
+    "sameDecodedBytes": true,
+    "losslessPayloadSavings": 35,
+    "samples": [
+      {
+        "phase": "before",
+        "encodedBytes": 1497,
+        "encodedSha256": "e34a97b33cccf21fc77ff846a3a18f42df19f59301e4c35e6836123cb61bcb7f",
+        "sidecarSha256": "b272966e569572f0ca2eed42eb31d392b0c17b2a80768ed1dcc6f34b17ddde9e",
+        "verifiedCompleteMessageBytes": [
+          1509,
+          1509,
+          1509
+        ]
+      },
+      {
+        "phase": "after",
+        "encodedBytes": 1462,
+        "encodedSha256": "4dda67fb1adb9600953026ef7fb353ff61d3cdc42ffc446aead6f9121fdae19e",
+        "sidecarSha256": "584d00d844f335e4aa297604c41584cb444f245f2a557af2e8d8b86c5fc520f2",
+        "verifiedCompleteMessageBytes": [
+          1474,
+          1474,
+          1474
+        ]
+      }
+    ],
+    "lab": {
+      "path": "measurements/certificate-20261211-local.json",
+      "sha256": "2677571bfc462392f04d4cb58dfa35244812bfb5aad1645de162c9c215801e4d"
+    }
+  },
+  "release": {
+    "unchangedPageAndConfiguration": true,
+    "sameRuntimeStartTime": true,
+    "configurationTested": true,
+    "bothAdvisoryLocks": true,
+    "ownerAndModePreserved": true,
+    "distinctConsecutiveNewPublicProbes": 2,
+    "independentReadback": true,
+    "readbackGateSha256": "e93f5e8dd6a72de7069dee9a96c7b97bc3641eeda2fd3368bb989ad4c5e8abcb",
+    "actionSha256": "ec0a72e33591931f167aebd5a3adc8b6779ec4986b836e2dbe3d739b771f6cc2",
+    "ci": {
+      "url": "https://github.com/tomkimberlin/1kb-website/actions/runs/48895393417",
+      "jobs": {
+        "browser": "success",
+        "runtime": "success",
+        "application": "success"
+      }
+    }
+  },
+  "rollback": {
+    "backup": "backups/certificate-data-20261211-231429-1050dbb859",
+    "verifiedOriginalPairOnDisk": true,
+    "undoSha256": "f319fd8b9da69ba577af1e9747137b1bd1f261a2fa9aa35276829e5646c24c93",
+    "action": "Under both locks, confirm the same running service, configuration, page and public input and that neither entry has an unknown digest. Verify the backup against the before hashes, restore its pair atomically per file with original metadata, test nginx and reload. Require two fresh verified responses with the original payload and recheck both files. Stop on independent drift.",
+    "isolatedCasesPassed": 31,
+    "testScope": "Offline shell fixtures with simulated service and lock calls. Includes failures before and after reload, missing files, symlinks, a stale worker, changed inputs, two forced process deaths with manual recovery, failed recovery checks and refusals to overwrite outside edits. No live rollback drill."
+  },
+  "limitation": "Only a full handshake negotiating the saved Brotli encoding of this exact public body gets the 35 B saving. Other algorithms, resumed sessions and a renewal with a different body do not use it. Total packet bytes have independent sources of variation."
+}
