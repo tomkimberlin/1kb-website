@@ -142,7 +142,7 @@ Three cold first-document exchanges per site count both directions and subtract 
 These October figures belong to the page and deployment measured then.
 <!-- comparison:measured:end -->
 
-The [README chart](docs/delivery-overhead/) shows the October 26 stock and optimized nginx tests. Both used the same test certificate chain.
+The [README chart](docs/delivery-overhead/) compares stock nginx with the deployed build using the same test certificate chain. The [October 26 pair](docs/delivery-overhead/default-reference-20261026.json) remains available for comparison.
 
 <!-- comparison:gallery:start -->
 ## Historical six-site sample — September 22, 2026
@@ -200,10 +200,9 @@ Copy the capture directories back to the checkout if needed. Save the dated perf
 
 ```sh
 node tools/club-comparison.mjs --import /tmp/onekb-after-RELEASE /tmp/onekb-before-RELEASE
-npm install --prefix /tmp/onekb-graph-render --no-save --package-lock=false sharp@0.35.5
-SHARP_MODULE=/tmp/onekb-graph-render/node_modules/sharp npm run render:chart
-npm run check:measurements
 ```
+
+Next, [rerun the controlled tests and refresh the card](docs/delivery-overhead/README.md#refresh-after-every-optimization). The renderer checks that both the public recheck and the fixture runs followed the verified deployment and peer capture.
 
 For a standalone recheck, omit the before directory and the chart retains the last measured before-and-after. The importer publishes byte counts and raw-report hashes. Captured HTML, addresses and packet records stay in the private directory. A peer needs three successful responses for a median. Failed attempts remain visible in the table. CI replays the saved measurements offline. The public sites are contacted only when collecting a new sample.
 

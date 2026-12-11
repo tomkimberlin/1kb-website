@@ -7,11 +7,11 @@ On December 11 I spent **15 Brotli bytes** to keep my email address on the scree
 ## Delivery overhead
 
 <!-- delivery-chart:start -->
-The page is **391 B with Brotli**. In the [December 11, 2026 live recheck](COMPARISON.md#latest-1kb-club-comparison), the median was **5,263 B of TLS overhead** through the first response on three fresh connections. The estimated wire overhead through close, including DNS, was 6,955 B. Both figures exclude the encoded page body.
+The page is **391 B with Brotli**. In the [December 11, 2026 live recheck](docs/delivery-overhead/verified.json), the median was **5,262 B of TLS overhead** through the first response on three fresh connections. The estimated wire overhead through close, including DNS, was 6,954 B. Both figures exclude the encoded page body.
 
-![Cold HTTP/2 TLS overhead. The September Cloudflare Worker hosting test measured 6,203 B. A separate October comparison measured 5,421 B for stock nginx and 4,432 B for optimized nginx.](docs/delivery-overhead/delivery-overhead.svg#gh-light-mode-only) ![Cold HTTP/2 TLS overhead. The September Cloudflare Worker hosting test measured 6,203 B. A separate October comparison measured 5,421 B for stock nginx and 4,432 B for optimized nginx.](docs/delivery-overhead/delivery-overhead-dark.svg#gh-dark-mode-only)
+![Cold HTTP/2 TLS overhead. The September Cloudflare Worker hosting test measured 6,203 B. A separate December 11, 2026 comparison measured 5,414 B for stock nginx and 4,423 B for optimized nginx.](docs/delivery-overhead/delivery-overhead.svg#gh-light-mode-only) ![Cold HTTP/2 TLS overhead. The September Cloudflare Worker hosting test measured 6,203 B. A separate December 11, 2026 comparison measured 5,414 B for stock nginx and 4,423 B for optimized nginx.](docs/delivery-overhead/delivery-overhead-dark.svg#gh-dark-mode-only)
 
-The patched nginx build saved **989 B (18%)** in this [controlled test](docs/delivery-overhead/). The Cloudflare bar comes from a separate September hosting test.
+The optimized server used **991 B (18%)** less TLS overhead in this [controlled test](docs/delivery-overhead/). The Cloudflare bar comes from a separate September hosting test.
 <!-- delivery-chart:end -->
 
 <details>

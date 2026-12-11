@@ -1,20 +1,20 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="610" height="234" viewBox="0 0 610 234" role="img" aria-labelledby="title desc">
 <title id="title">Cold HTTP/2 TLS overhead</title>
-<desc id="desc">September 10, 2026 separate hosting test, one cold request: Cloudflare Worker 6,203 B. October 26, 2026 controlled test using the same certificate chain: stock nginx 5,421 B, optimized nginx 4,432 B. Counts TLS bytes through the first page, minus its encoded body.</desc>
+<desc id="desc">September 10, 2026 separate hosting test, one cold request: Cloudflare Worker 6,203 B. December 11, 2026 controlled test using the same certificate chain: stock nginx 5,414 B, optimized nginx 4,423 B. Counts TLS bytes through the first page, minus its encoded body.</desc>
 <g font-family="Arial, Helvetica, sans-serif" fill="#e6edf3">
 <text x="8" y="26" font-size="23" font-weight="700">Cold HTTP/2 TLS overhead</text>
-<text x="8" y="56" font-size="17">Hosting test · September 10, 2026</text>
+<text x="8" y="56" font-size="17">Historical hosting test · September 10, 2026</text>
 <text x="8" y="90" font-size="19">Cloudflare Worker</text>
 <rect data-value="6203" x="177" y="76" width="328.282" height="13" fill="#f0a35d"/>
 <text x="602" y="90" text-anchor="end" font-size="19">6,203 B</text>
 <path d="M8 115H602" stroke="#30363d"/>
-<text x="8" y="145" font-size="17">Controlled test, same certificate chain · October 26, 2026</text>
+<text x="8" y="145" font-size="17">Controlled test, same certificate chain · December 11, 2026</text>
 <text x="8" y="179" font-size="19">Stock nginx</text>
-<rect data-value="5421" x="177" y="165" width="286.896" height="13" fill="#98a8b6"/>
-<text x="602" y="179" text-anchor="end" font-size="19">5,421 B</text>
+<rect data-value="5414" x="177" y="165" width="286.526" height="13" fill="#98a8b6"/>
+<text x="602" y="179" text-anchor="end" font-size="19">5,414 B</text>
 <text x="8" y="211" font-size="19">Optimized nginx</text>
-<rect data-value="4432" x="177" y="197" width="234.555" height="13" fill="#68c8ba"/>
-<text x="602" y="211" text-anchor="end" font-size="19">4,432 B</text>
+<rect data-value="4423" x="177" y="197" width="234.079" height="13" fill="#68c8ba"/>
+<text x="602" y="211" text-anchor="end" font-size="19">4,423 B</text>
 </g>
-<!-- PNG preview SHA-256: c456b33be58cd7f4abb3766bf769e4dbb275de2dd8bdde4f14eac1393ecb84fa -->
+<!-- PNG preview SHA-256: 26dd590449892bae0bf44efabdee07356f987aff7619dac63953c6115ad13285 -->
 </svg>

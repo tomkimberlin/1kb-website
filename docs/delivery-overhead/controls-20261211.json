@@ -1,0 +1,284 @@
+{
+  "scope": "December 11 follow-up. Controls share the new generated test chain and frozen client. No public rollback. All byte counters exclude DNS, IP and teardown unless specified.",
+  "chainSha256": "98cc8d9e5b689a43d81fbd952e79d022cf98138fd2e0f829a7c3787687ff0408",
+  "probeSha256": "4fe974ecaf58d723d7e0ac30ee736bcbc34bf27393a46f3a9ca83048fd66e7f9",
+  "fixtureRows": [
+    "UTC",
+    "sent",
+    "received",
+    "rawSha256"
+  ],
+  "priorPageOnCurrentServer": {
+    "optimizedImage": "sha256:db1e1350597206eed1ac1ed2d4ed620e6cd318127bd68ec8ef6b04b5a0555358",
+    "arms": {
+      "stock-identity": {
+        "body": 1038,
+        "sha256": "54c2cfd40cf8b9844f1ffb75ae6114b4d1b25211f1ca4b3224105d75ee74b900",
+        "configSha256": "1cd260b93cc452af8815ec1fce5ad60c7c172344a4dea87d57f1a6b23616a9c6",
+        "samples": [
+          [
+            "2026-12-11T21:14:50Z",
+            2173,
+            4278,
+            "6ce712633c48778962f2573382c48c86fcf9a6d0807c0b08d060c2f9e9851b5d"
+          ],
+          [
+            "2026-12-11T21:14:52Z",
+            2173,
+            4277,
+            "bb7470dfc8109cfe21f7cab2a09246b6f79f331ef9e0d879d07d20b98658750a"
+          ],
+          [
+            "2026-12-11T21:14:53Z",
+            2173,
+            4278,
+            "81071a7667c91456695a21e2ca08fac3b827382bc612eb4d51839225118b1c3c"
+          ]
+        ]
+      },
+      "optimized": {
+        "body": 376,
+        "sha256": "cca6554b6727bb058abd89fc4e6e815f556d7864f2cc2d11978cd9c5b26ef77c",
+        "configSha256": "7a1e9eaf0191e4c89b109efdbc16cae05aa24600db80b6ddb61e73cbd262967b",
+        "samples": [
+          [
+            "2026-12-11T21:14:51Z",
+            2157,
+            2643,
+            "f62a65499e1e88f2fa3990726e6bc88facb5b70f0c45b6930f705d5c8b7e8061"
+          ],
+          [
+            "2026-12-11T21:14:52Z",
+            2157,
+            2643,
+            "ae0aa28a152f7e9cf149712d6a194f0149379bb6a4af8e68634f76c966613cf6"
+          ],
+          [
+            "2026-12-11T21:14:54Z",
+            2157,
+            2643,
+            "8c4cfb662069fe602481b77cc3d89446b7a6601ae1d0db9242611b211ef02f25"
+          ]
+        ]
+      },
+      "stock-brotli": {
+        "body": 376,
+        "sha256": "cca6554b6727bb058abd89fc4e6e815f556d7864f2cc2d11978cd9c5b26ef77c",
+        "configSha256": "234c23becf0732f87d3942a7a73e4eba5dcaff1d83da0888ceffc95d04a096cb",
+        "samples": [
+          [
+            "2026-12-11T21:14:51Z",
+            2173,
+            3631,
+            "a96d996a450b7496fdfbcb3fe80f6e41e67934ec20550411f0d9ef64d88e4031"
+          ],
+          [
+            "2026-12-11T21:14:52Z",
+            2173,
+            3631,
+            "7856903380a0f0d0b323dd95bc01f41b7e44b7c00cb94788f1df361ed685452b"
+          ],
+          [
+            "2026-12-11T21:14:53Z",
+            2173,
+            3631,
+            "4dc74b433e84a645b5c02f7ff0bdd03a7c5c31fe27df51d041dfd97062a2b2a2"
+          ]
+        ]
+      }
+    }
+  },
+  "currentPageOnOctoberServer": {
+    "optimizedImage": "sha256:bd2a90f1661d741e5a2788ac19b6054116b5bca44103a8b6a8af6ab09ec127e3",
+    "arms": {
+      "stock-identity": {
+        "body": 1084,
+        "sha256": "f79f51ddb67a1460909cc29541c3f8d4ac9c43305928a6b504ea6b94ea989251",
+        "configSha256": "1cd260b93cc452af8815ec1fce5ad60c7c172344a4dea87d57f1a6b23616a9c6",
+        "samples": [
+          [
+            "2026-12-11T21:14:57Z",
+            2173,
+            4324,
+            "b978c30af29ad4fedb91456da179ed74a358f07954eda0191ad61fa864517d7d"
+          ],
+          [
+            "2026-12-11T21:14:59Z",
+            2173,
+            4309,
+            "2e6c25653645489f617e08de8b44d7e009f714a597ffece9d8828b55bbb59f52"
+          ],
+          [
+            "2026-12-11T21:15:00Z",
+            2173,
+            4324,
+            "f7e5fa7261990b94ce9bc014c65f9cf7dfc87d36f0ccaac2875cf3f9fe4a115e"
+          ]
+        ]
+      },
+      "optimized": {
+        "body": 391,
+        "sha256": "f8bf10939f086a6b5be106ba0f434e2181cc66df95819b34e1da26e532fd851e",
+        "configSha256": "aeb04fb5a4c42ba04e6e43f91929ebcbea1ef2a100e11ba80d4a39e766775633",
+        "samples": [
+          [
+            "2026-12-11T21:14:57Z",
+            2157,
+            2657,
+            "eeba350326f7a036459f9efce7e854e8b83ea07fb1e2079156cebddff58f89b0"
+          ],
+          [
+            "2026-12-11T21:14:58Z",
+            2157,
+            2658,
+            "b0a0d2a4f02effa76bce12dd709c532b64e46c17ff446c22a041a11e3515b405"
+          ],
+          [
+            "2026-12-11T21:15:00Z",
+            2157,
+            2657,
+            "54612610b9c627f09cd339e552572514ad90ed3621bce1a86d41560ce7dd88f4"
+          ]
+        ]
+      },
+      "stock-brotli": {
+        "body": 391,
+        "sha256": "f8bf10939f086a6b5be106ba0f434e2181cc66df95819b34e1da26e532fd851e",
+        "configSha256": "234c23becf0732f87d3942a7a73e4eba5dcaff1d83da0888ceffc95d04a096cb",
+        "samples": [
+          [
+            "2026-12-11T21:14:58Z",
+            2173,
+            3647,
+            "7814fd3787c8bcdb17eae9f4c5555426e639c185470445581c8441bf4cb80bd2"
+          ],
+          [
+            "2026-12-11T21:14:59Z",
+            2173,
+            3646,
+            "4379c450cca80d3fd6c92ff5889bc6ff0c16d8bd4592372e83bfb80df6c74a9a"
+          ],
+          [
+            "2026-12-11T21:14:59Z",
+            2173,
+            3645,
+            "afe30a1f084abed5f19ead3ee0a8ffb78e175b2a6483411655bd3146220be52f"
+          ]
+        ]
+      }
+    }
+  },
+  "live": {
+    "url": "https://tomkimberlin.com/",
+    "start": "2026-12-11T21:12:36Z",
+    "end": "2026-12-11T21:13:07Z",
+    "allFourEncodingsMatched": [
+      "HTTP/1.1",
+      "HTTP/2",
+      "HTTP/3"
+    ],
+    "htmlSha256": "f79f51ddb67a1460909cc29541c3f8d4ac9c43305928a6b504ea6b94ea989251",
+    "brotliSha256": "f8bf10939f086a6b5be106ba0f434e2181cc66df95819b34e1da26e532fd851e",
+    "browser": {
+      "name": "Brave Origin",
+      "chromium": "158.0.8127.92",
+      "viewport": [
+        390,
+        844
+      ],
+      "javascript": false,
+      "rawSha256": "f452b5691ffdb380d303cecbbb4f5514a6b5d7f05c77cd11debe61a759246476",
+      "method": "Each fresh context loaded the page, navigated to about:blank, then returned to the page. Each row shows fresh and disk-cache [DevTools bytes, Navigation Timing transferSize]. No subresources.",
+      "pairs": [
+        [
+          [
+            472,
+            691
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        [
+          [
+            472,
+            691
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        [
+          [
+            472,
+            691
+          ],
+          [
+            0,
+            0
+          ]
+        ]
+      ]
+    },
+    "desktop": {
+      "toolSha256": "4f1e9f97290ab2c62d63d349642c563745556ba5a59a0b60f9d27fcad9155e77",
+      "openssl": "OpenSSL 3.5.10 1 Dec 2026",
+      "requestProfile": "representative_chromium_headers",
+      "columns": [
+        "sentThroughResponse",
+        "receivedThroughResponse",
+        "secondGetAdditionalSent",
+        "secondGetAdditionalReceived"
+      ],
+      "runs": [
+        {
+          "rawSha256": "df5784ccc5ae07ae6a454641506a216d20eb4ed2081032f64c228b05c85eee43",
+          "fresh": [
+            2121,
+            4207,
+            48,
+            437
+          ],
+          "resumed": [
+            2200,
+            1915,
+            48,
+            437
+          ]
+        },
+        {
+          "rawSha256": "ab9b9ce511dda0471ce1efb7154337cbe351bf6bf46aeab1f6fead744a15622a",
+          "fresh": [
+            2121,
+            4208,
+            48,
+            460
+          ],
+          "resumed": [
+            2200,
+            1915,
+            48,
+            437
+          ]
+        },
+        {
+          "rawSha256": "8f700889823f0ab2d832a05d10464ba3cb16b0e120f623046246bec21d019415",
+          "fresh": [
+            2121,
+            4207,
+            48,
+            437
+          ],
+          "resumed": [
+            2200,
+            1915,
+            48,
+            437
+          ]
+        }
+      ]
+    }
+  }
+}

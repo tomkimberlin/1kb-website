@@ -2,9 +2,23 @@
 
 The graph counts **TLS bytes sent and received on a cold connection through the first complete HTTP/2 page response, minus the entire encoded body**. TCP/IP, DNS and connection-close traffic are excluded.
 
+The top line of the [main README](../../README.md#delivery-overhead) comes from the public site. The two nginx bars answer a different question. What happens if both servers get the same certificate and the same page? The [latest nine local exchanges and three public visits](verified.json) include the byte counts and hashes behind the chart.
+
+## Latest before and after
+
 <!-- paired-sample:start -->
 On December 11, 2026, median TLS overhead **held at 5,263 B**. The Brotli body went from 376 B to 391 B. Total TLS traffic through the first page went from 5,639 B to 5,654 B. Each median comes from three fresh connections. [Paired samples](../../measurements/club/20261211T205240Z.json).
 <!-- paired-sample:end -->
+
+## December 11 cross-check
+
+A second public run after the [December deployment](../../measurements/deployment-20261211-reflow.json) put overhead at **5,262 B** (5,263 / 5,262 / 5,262). Adding the 391 B body gives 5,653 B. The estimate including TCP/IP through close and DNS was 6,954 B above the body. A one-byte swing is within the variation between connections.
+
+I also put the old page back on an isolated copy of the current server. The old and new pages measured 4,424 and 4,423 B above their bodies. The TLS signature message was one byte shorter in the new runs. Adding the bodies back in gives 4,800 and 4,814 B. The extra room for large text cost bytes, just as the [browser tests](../../OPTIMIZATION.md#the-most-expensive-word-on-the-page) suggested.
+
+Brave loaded the public page in three fresh 390 × 844 contexts with JavaScript off. All three logged **472 B** in DevTools, **691 B** in Navigation Timing and **0 B** on return from a blank page in the same context. Each had one document and no subresources. The October DebugBear scan remains a separate result. All four bodies matched over HTTP/1.1, HTTP/2 and HTTP/3.
+
+The [desktop probe](../../tools/measure-transport.py) used OpenSSL 3.5.10, without certificate compression. Across three runs, the median including the body was 6,328 B fresh, 4,115 B resumed and 485 B for another uncached GET on the same connection. The chart client uses OpenSSL 3.5.8 with certificate compression. [Control runs and browser counters](controls-20261211.json) · [Earlier public runs](../../COMPARISON.md#what-a-visit-cost-on-december-11-2026).
 
 ## Earlier live measurements
 
@@ -14,12 +28,17 @@ The [latest 1KB Club comparison](../../COMPARISON.md#latest-1kb-club-comparison)
 
 ## Controlled tests
 
-| Test | TLS overhead | Scope |
-| --- | ---: | --- |
-| Stock nginx | 5,421 B | Stock nginx 1.30.4; median of 5,420 / 5,421 / 5,421 B |
-| Optimized nginx | 4,432 B | Patched nginx 1.30.4; three samples of 4,432 B |
+<!-- controlled:start -->
+| December 11, 2026 | TLS overhead | Encoded body subtracted |
+| --- | ---: | ---: |
+| Stock nginx 1.30.4 | 5,414 B | 1,084 B |
+| Optimized nginx 1.30.8 | 4,423 B | 391 B |
+| Stock nginx with precompressed HTML, 1.30.4 | 5,428 B | 391 B |
+<!-- controlled:end -->
 
-The two nginx bars come from matched tests using the same generated ECDSA P-256 certificate chain and test CA. Three cold connections to the production site on October 26 measured a median of 5,252 B of TLS overhead with a different certificate. [October live capture](fresh-measurement.json) and [December measurements](../../COMPARISON.md#cold-http2-measurements-on-december-1-2026).
+The chart uses the first two rows. In the third, stock nginx serves the same Brotli file as the optimized server. Subtracting each entire body keeps compression savings out of the result. Headers and framing can still differ.
+
+The [October 26 pair](default-reference-20261026.json) measured 5,421 and 4,432 B with nginx 1.30.4 on both sides. Its [public run](fresh-measurement.json) measured 5,252 B. On December 11 I kept the stock reference and compared it with the deployed nginx 1.30.8 image. As a cross-check, repeating the October 1.30.4 pair with the December page and the new test chain gave **5,413 and 4,423 B**. The test chain changed between October and December, so differences across those dates cannot be credited to the page or server alone.
 
 The September 10 [Cloudflare route test](https://github.com/tomkimberlin/1kb-website/blob/d27361142429199c89e300630cbf9eb561eda9fe/TRANSPORT.md) was a separate experiment: **6,203 B** over a temporary Worker route versus **5,377 B** direct, with the same 271 B Brotli body. One cold connection per route. Those are not stock nginx measurements or a general provider ranking.
 
@@ -29,41 +48,42 @@ The stock reference is the existing **official nginx 1.30.4 Alpine image**, mani
 
 This is one defined stock-server reference, **not a default for every self-hosted website**. nginx's documented defaults leave [gzip](https://nginx.org/en/docs/http/ngx_http_gzip_module.html#gzip) and [certificate compression](https://nginx.org/en/docs/http/ngx_http_ssl_module.html#ssl_certificate_compression) off; HTTPS and [HTTP/2](https://nginx.org/en/docs/http/ngx_http_v2_module.html#http2) need configuration.
 
-The optimized arm uses the recorded production image and applicable HTTP/2/TLS/handler settings, with that same test chain. It uses runtime certificate compression; the offline certificate-cache optimization is excluded. The exact configurations, public test certificates and probe are in [default-reference/](default-reference/). The [measurement record](default-reference-20261026.json) gives image IDs, software versions, source hashes, all nine samples and safety checks.
-
-Stock serves the complete **1,039 B identity body**; optimized serves **396 B Brotli**. Each whole body is subtracted. A secondary stock control serving the same 396 B Brotli file measured **5,436 B** median (5,436–5,437 B). Thus body bytes are not credited as overhead savings, though representation and headers can affect framing. Stock negotiated AES-256-GCM and optimized AES-128-GCM; both used TLS 1.3, HTTP/2 and X25519MLKEM768.
-
-The primary pair differs by **989 B in this fixture**. Certificate choice, client, server version and configuration affect the result; it is not a universal saving or a speed claim.
+The optimized arm uses the deployed image with its HTTP/2 settings and page handler, including the static file path. Both servers get the same disposable ECDSA P-256 chain. The optimized server compresses that chain at runtime with an empty certificate cache. Production keys and caches stay out of the experiment. The [frozen probe](default-reference/probe.py) is byte-identical to October’s. The [fixture builder](default-reference/prepare-fixture.py) generates the current configurations. The checked-in PEM and configuration files in that folder belong to October.
 
 ## Why the old baseline was replaced
 
 The old **5,377 B** point already had custom OpenSSL with certificate compression, a compact certificate profile/chain, one small stateful ticket, stripped response headers and precompressed page bodies. Calling it “unoptimized” overstated the baseline. It remains in [history-data.json](history-data.json), with its original source references, rather than being rewritten as a stock measurement.
 
-## Method and reproduction
+## Refresh after every optimization
 
-Three rounds rotated stock identity, optimized Brotli and the stock Brotli control. Each request used a fresh TLS context, the same frozen Python/OpenSSL client, ordered request headers, SNI and page source. Only owned loopback container namespaces were reachable: no host port was published, no production mount was used, all capabilities were dropped, and filesystems were read-only. A wrong-CA check failed before publishing a result. Production identity and configuration matched before/after, and all fixture containers were removed.
+After verifying the deployment, update the [paired public samples](../../COMPARISON.md#reproduce-a-new-sample) and the current deployment reference. Keep the historical Cloudflare sample. Repeat the following before publishing the README, including for a runtime-only change.
 
-The probe retains the earlier MemoryBIO byte accounting and records its cutoff at the completed response, before subsequent drain/close traffic. A read can include co-arriving control bytes; the ranges preserve that limitation. No packet-capture total is substituted for TLS bytes.
-
-On a Linux Docker host with the recorded stock, optimized and client images already available, use Python with `cryptography` to prepare a fresh test chain and run the bounded fixture:
+1. Build the verified page. Check the image IDs in [run-fixtures.sh](default-reference/run-fixtures.sh) against the frozen stock and client images and the deployed server image. Update the optimized image pin if the runtime changed.
+2. On the Linux measurement host with those images already present, use a private temporary directory, Python with `cryptography` and the matching checkout. Run the public probe only against the homepage. Keep the private results outside Git.
 
 ```sh
+set -eu
 npm run build
 stage=$(mktemp -d /tmp/onekb-default-reference-XXXXXX)
-python3 docs/delivery-overhead/default-reference/prepare-fixture.py --repo "$PWD" --out "$stage/source"
+ref=docs/delivery-overhead/default-reference
+sh tools/collect-gallery.sh "$stage/live" --own
+python3 "$ref/prepare-fixture.py" --repo "$PWD" --out "$stage/source"
 tar -C "$stage/source" -cf "$stage/input.tar" .
 rm "$stage/source/key.pem"
-sh docs/delivery-overhead/default-reference/run-fixtures.sh "$stage" "reference-$(date +%s)"
-python3 docs/delivery-overhead/default-reference/summarize.py "$stage/results"
+sh "$ref/run-fixtures.sh" "$stage" "reference-$(date +%s)"
+python3 "$ref/summarize.py" "$stage/results" > "$stage/fixture.json"
 ```
 
-The harness pulls no images and changes no host service. Image IDs are retained local artifacts, not public tags; rebuilding from the recorded sources creates a new identity that must be reported. New keys, signatures and timestamps can change byte counts, so a rerun is a new sample, not a promised byte-identical replay. The first attempt's auxiliary route failed; none of its partial samples enter the published medians.
-
-Render the graph with Node.js and Sharp 0.35.5:
+3. On the rendering machine, point `stage` at the directory containing `fixture.json` and `live/`. Use Node.js and Sharp 0.35.5. Check the public browser cache with three fresh contexts and three returns. Run `python3 tools/measure-transport.py --out NEW_FILE` three times for fresh, resumed and connection-reuse counters. Record them separately from the chart.
 
 ```sh
-npm install --prefix /tmp/onekb-graph-render --no-save --package-lock=false sharp@0.35.5
-SHARP_MODULE=/tmp/onekb-graph-render/node_modules/sharp node docs/delivery-overhead/render.mjs
+npm install --prefix "$stage/render" --no-save --package-lock=false sharp@0.35.5
+SHARP_MODULE="$stage/render/node_modules/sharp" npm run render:chart -- --refresh "$stage/fixture.json" "$stage/live"
+npm run check:measurements
 ```
 
-The renderer shows the September Cloudflare Worker result separately from the October nginx pair. All three bars use a common scale starting at zero. It uses the latest live recheck for the README summary and keeps the paired live measurements as text above. It generates light and dark SVGs for GitHub and a [PNG copy](delivery-overhead.png).
+4. Inspect both themes and the [PNG](delivery-overhead.png). Commit the generated README sections, images and compact `verified.json` together. Verify the GitHub README after merging. Remove the private staging directory once the receipts are safe.
+
+The existing offline check binds the chart to the verified deployment, latest evidence, server image and body hashes. It recomputes medians from three fresh connections per arm, checks sample dates and compares both SVGs and the README with the generated output. Running the renderer alone cannot refresh old measurements.
+
+The three isolated rounds rotate stock identity, optimized Brotli and stock Brotli. Each request gets a fresh TLS context and the same headers and SNI. A wrong test CA must fail. The servers have read-only filesystems, no external network and no published ports. The client joins only the target’s loopback namespace. The probe counts MemoryBIO bytes at the completed response, before drain or close. A read can include co-arriving control bytes. Generated certificates, signatures and timestamps vary between runs.

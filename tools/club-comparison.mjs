@@ -64,7 +64,7 @@ function publishedEvidenceHash() {
   return hash(JSON.stringify(files));
 }
 
-function importRounds(dir) {
+export function importRounds(dir) {
   const field = name => readFileSync(join(dir, name + '.txt'), 'utf8').trim();
   assert.equal(field('runtime-before'), field('runtime-after'), 'Runtime changed during the sample');
   assert.equal(field('probe-sha256'), hash(readFileSync(join(root, 'tools/compare-gallery.py'))));
@@ -81,7 +81,7 @@ function importRounds(dir) {
   };
 }
 
-function validateRounds(sample, expectedUrls) {
+export function validateRounds(sample, expectedUrls) {
   let previous = isoTime(sample.startedAt);
   assert.match(sample.probeSha256, digest);
   assert.match(sample.serverImage, /^sha256:[0-9a-f]{64}$/);
