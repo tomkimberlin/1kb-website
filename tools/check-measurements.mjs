@@ -32,12 +32,26 @@ for(const [encoding,file] of Object.entries(encodings))
 const html=readFileSync('index.html','utf8');
 const nativeProtocolActivations=[...html.matchAll(/<a\s+href=(?:"mailto:[^"]*"|'mailto:[^']*'|mailto:[^\s>]+)/gi)].length;
 const reflow=browser.publishedMeasurement==='measurements/page-20261201-alias-local.json';
-if(reflow) {
+const repacked=browser.publishedMeasurement==='measurements/page-20261211-reflow-local.json';
+if(reflow||repacked) {
   for(const ref of [browser.encodingPlan,browser.localAudit]) {
     assert.match(ref?.path??'',/^measurements\/[\w.-]+\.json$/,'Missing reflow evidence');
     assert.equal(hash(ref.path),ref.sha256,'Stale reflow evidence');
   }
   const study=read(browser.localAudit.path),plan=read(browser.encodingPlan.path);
+  if(repacked) {
+    const previous=read(browser.publishedMeasurement);
+    assert.equal(hash(browser.publishedMeasurement),study.baseline.sha256,'Wrong prior page');
+    for(const key of ['html','gzip','deflate'])
+      assert.equal(browser[key+'Sha256'],previous[key+'Sha256'],'Repacking changed '+key);
+    assert.equal(study.cache.tool.sha256,hash('tools/measure-page-cache.mjs'),'Stale cache comparison');
+    for(const [side,record] of [['before',previous],['after',browser]]) {
+      const row=study.brotli[side];
+      assert.equal(row.sha256,record.brotliSha256);
+      assert.equal(row.bits+row.padding,8*record.brotli);
+      assert.equal(row.prefixTables.reduce((sum,n)=>sum+n,0)+row.otherBits,row.bits);
+    }
+  }
   assert.equal(plan.htmlSha256,browser.htmlSha256);
   assert.deepEqual(plan.outputSha256,{br:browser.brotliSha256,gz:browser.gzipSha256,deflate:browser.deflateSha256});
   assert.equal(study.reflow.tool.sha256,hash('tools/measure-reflow.mjs'));
@@ -117,7 +131,7 @@ if(Object.hasOwn(browser,'fontOverrideEvidence')) {
   const references=browser.fontOverrideEvidence;
   assert.ok(references&&typeof references==='object'&&!Array.isArray(references),'Missing enlarged-font references');
   assert.deepEqual(Object.keys(references).sort(),['body','root'],'Enlarged-font references must cover root and body');
-  const insertion=html.indexOf(reflow?'<main>':'<!--');
+  const insertion=html.indexOf(reflow||repacked?'<main>':'<!--');
   assert.ok(insertion>=0,'Enlarged-font fixture requires a style insertion point');
   for(const [name,selector] of [['root','html'],['body','body']]) {
     const ref=references[name],label='Enlarged-font '+name;

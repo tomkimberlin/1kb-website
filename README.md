@@ -18,12 +18,12 @@ The optimized server used **991 B (18%)** less TLS overhead in this [controlled 
 <summary>Page sizes and 1KB Club scanner result</summary>
 
 <!-- page-sizes:start -->
-| Measurement | Scope | Verified live December 11, 2026 |
-| --- | --- | ---: |
-| Brotli response body | Encoded page body | 391 B |
-| Gzip response body | Encoded page body | 565 B |
-| Deflate response body | Encoded page body | 553 B |
-| Raw HTML | Decoded page | 1,084 B |
+| Measurement | Scope | Verified live December 11, 2026 | [Local candidate](measurements/page-20261211-brotli-local.json) |
+| --- | --- | ---: | ---: |
+| Brotli response body | Encoded page body | 391 B | 389 B |
+| Gzip response body | Encoded page body | 565 B | 565 B |
+| Deflate response body | Encoded page body | 553 B | 553 B |
+| Raw HTML | Decoded page | 1,084 B | 1,084 B |
 <!-- page-sizes:end -->
 
 On December 11, 2026, [Chromium measured 472 B](COMPARISON.md#what-a-visit-cost-on-december-11-2026) for the received document in a fresh context and 0 B on a cached return. The 1 KB budget applies to the transfer. The decoded source is 1,084 B.

@@ -1,0 +1,391 @@
+{
+  "measuredAt": "2026-12-11T22:19:13.804Z",
+  "scope": "Offline page comparison and loopback HTTP tests. No production traffic.",
+  "originalCommit": "65914961b4fc63716af5e8d17fce03c8404dcf02",
+  "baseline": {
+    "path": "measurements/page-20261211-reflow-local.json",
+    "sha256": "bbda42d3a444bfabe4f04642f096b79598e704846cc28e591ff913236d47c111"
+  },
+  "brotli": {
+    "before": {
+      "streamBytes": 391,
+      "sha256": "f8bf10939f086a6b5be106ba0f434e2181cc66df95819b34e1da26e532fd851e",
+      "bits": 3125,
+      "padding": 3,
+      "prefixTables": [
+        144,
+        149,
+        56
+      ],
+      "commands": 116,
+      "otherBits": 2776
+    },
+    "after": {
+      "streamBytes": 389,
+      "sha256": "f8e748f89552b4787f7c1102fe65d350d5ed595310af100ea4a1aa70c937c754",
+      "bits": 3111,
+      "padding": 1,
+      "prefixTables": [
+        144,
+        135,
+        52
+      ],
+      "commands": 117,
+      "otherBits": 2780
+    },
+    "method": "One final block. Count serialized prefix tables for literals, commands and distances in order. Other bits include block fields, symbols and extra bits. Zero padding finishes the last byte.",
+    "search": "Ranked 90,320 unique HTML serializations by estimated Brotli and DEFLATE costs. Refined 203 short-listed parses. A second pass screened 12,064 CSS and markup variants including repeats from the first pass. Of 1,699 fully priced finalists, four reached 389 B. All four still used 565 B gzip. No global minimum claimed.",
+    "profiles": {
+      "pages": 15,
+      "brotliSettingsPerPage": 3128,
+      "gzipSettingsPerPage": 2835,
+      "stockBestOnUnchangedPage": {
+        "brotli": 415,
+        "gzip": 580
+      },
+      "bestAcrossStockGrid": {
+        "brotli": 412,
+        "gzip": 573
+      }
+    },
+    "alternatives": [
+      {
+        "change": "Omit a trailing slash on a host-only link",
+        "html": 1083,
+        "brotli": 390,
+        "gzip": 564,
+        "deflate": 552
+      },
+      {
+        "change": "Remove four attribute quotes",
+        "html": 1080,
+        "brotli": 392,
+        "gzip": 562,
+        "deflate": 550
+      },
+      {
+        "change": "Favor gzip in the source search",
+        "html": 1080,
+        "brotli": 395,
+        "gzip": 559,
+        "deflate": 547
+      }
+    ],
+    "decode": {
+      "library": "Brotli 1.2.1",
+      "method": "36 counterbalanced batches per stream, each checking 2,500 decodes of the same HTML. Thread CPU time includes the Python call and byte comparison.",
+      "medianNanoseconds": [
+        2674.45,
+        2683.77
+      ]
+    }
+  },
+  "reflow": {
+    "tool": {
+      "path": "tools/measure-reflow.mjs",
+      "sha256": "e0e921aa0a9ad5feca4aaeba49a2683f61fd3c9592be47da6aeefa1ce7c2d081"
+    },
+    "before": {
+      "htmlSha256": "f79f51ddb67a1460909cc29541c3f8d4ac9c43305928a6b504ea6b94ea989251",
+      "cases": 64,
+      "allNineLinksAtRequestedSize": true,
+      "failures": 0,
+      "overflowCases": []
+    },
+    "after": {
+      "htmlSha256": "f79f51ddb67a1460909cc29541c3f8d4ac9c43305928a6b504ea6b94ea989251",
+      "cases": 64,
+      "allNineLinksAtRequestedSize": true,
+      "failures": 0,
+      "overflowCases": []
+    }
+  },
+  "keyboard": {
+    "method": "Brave and WebKit, JavaScript disabled. A sans-serif user override with extra text spacing and focus outlines. Each build used five viewports per engine including a 320 px viewport at double size. Forward and reverse Tab navigation covered all nine links.",
+    "contexts": 20,
+    "forcedColorContexts": 8,
+    "focusMoves": 340,
+    "identicalScreenshotPairs": 10
+  },
+  "cache": {
+    "tool": {
+      "path": "tools/measure-page-cache.mjs",
+      "sha256": "10c8ed2c629fd12d284c8d8f9982b1db65bf4bd1fd0f0ba6a30af59c28c046e4"
+    },
+    "browser": "Brave, Chromium 158.0.8127.92",
+    "method": "Loopback HTTP/1.1. Two warmups followed by 24 alternating pairs per profile. Each context loads the page, visits a blank page and returns. CDP emulates request delay in ms and throughput in bytes per second (-1 means unlimited). These are local HTTP/1.1 response sizes, separate from the public HTTP/2 result.",
+    "counters": {
+      "freshDevTools": [
+        615,
+        613
+      ],
+      "freshNavigationTiming": [
+        691,
+        689
+      ],
+      "returnDevTools": [
+        0,
+        0
+      ],
+      "returnNavigationTiming": [
+        0,
+        0
+      ]
+    },
+    "timings": "Milliseconds. Each array gives the control median, candidate median, median paired difference and the endpoints of a 95% bootstrap interval for that difference. 4,000 resamples with seed 12112026. First byte, response end and first contentful paint are relative to navigation start.",
+    "profiles": [
+      {
+        "latency": 0,
+        "cache": false,
+        "rate": -1,
+        "pairs": 24,
+        "firstByte": [
+          1.75,
+          1.9,
+          0.05,
+          -0.3,
+          0.4
+        ],
+        "done": [
+          1.9,
+          2.0,
+          0.1,
+          -0.3,
+          0.3
+        ],
+        "fcp": [
+          24.0,
+          24.0,
+          0.0,
+          -4.0,
+          4.0
+        ]
+      },
+      {
+        "latency": 0,
+        "cache": true,
+        "rate": -1,
+        "pairs": 24,
+        "firstByte": [
+          2.3,
+          1.9,
+          -0.2,
+          -1.8,
+          0.3
+        ],
+        "done": [
+          2.35,
+          1.95,
+          -0.25,
+          -1.9,
+          0.2
+        ],
+        "fcp": [
+          20.0,
+          16.0,
+          0.0,
+          -4.0,
+          4.0
+        ]
+      },
+      {
+        "latency": 40,
+        "cache": false,
+        "rate": 1250000,
+        "pairs": 24,
+        "firstByte": [
+          41.4,
+          41.6,
+          0.05,
+          -0.2,
+          0.4
+        ],
+        "done": [
+          46.05,
+          46.15,
+          0.7,
+          -0.8,
+          1.4
+        ],
+        "fcp": [
+          72.0,
+          68.0,
+          0.0,
+          -8.0,
+          0.0
+        ]
+      },
+      {
+        "latency": 40,
+        "cache": true,
+        "rate": 1250000,
+        "pairs": 24,
+        "firstByte": [
+          1.75,
+          1.45,
+          0.0,
+          -0.4,
+          0.2
+        ],
+        "done": [
+          1.75,
+          1.55,
+          0.0,
+          -0.5,
+          0.35
+        ],
+        "fcp": [
+          20.0,
+          20.0,
+          0.0,
+          -4.0,
+          4.0
+        ]
+      },
+      {
+        "latency": 125,
+        "cache": false,
+        "rate": 62500,
+        "pairs": 24,
+        "firstByte": [
+          126.6,
+          126.4,
+          -0.1,
+          -0.4,
+          0.1
+        ],
+        "done": [
+          143.55,
+          143.8,
+          0.05,
+          -0.7,
+          1.1
+        ],
+        "fcp": [
+          168.0,
+          168.0,
+          0.0,
+          -4.0,
+          4.0
+        ]
+      },
+      {
+        "latency": 125,
+        "cache": true,
+        "rate": 62500,
+        "pairs": 24,
+        "firstByte": [
+          1.9,
+          2.0,
+          -0.25,
+          -0.8,
+          0.9
+        ],
+        "done": [
+          2.05,
+          2.15,
+          -0.25,
+          -0.8,
+          0.9
+        ],
+        "fcp": [
+          20.0,
+          20.0,
+          0.0,
+          -4.0,
+          4.0
+        ]
+      }
+    ]
+  },
+  "nginx": {
+    "method": "Isolated copies of the release server and frozen client. One disposable chain shared by all arms, TLS 1.3 and loopback only. Two HTTP versions, GET and HEAD for 22 Accept-Encoding lists including exclusions. TLS totals include both directions through the first HTTP/2 response with representative browser headers. Second GET counts the additional TLS bytes on each connection. No TCP, DNS or teardown.",
+    "arms": "Baseline and candidate use the ordinary static fast path and preloaded handler. Handler sends everything through njs. Expanded adds four weighted lists to the static map. All paths passed, including 406 when no coding was acceptable.",
+    "results": {
+      "baseline": {
+        "checks": 88,
+        "cold": [
+          4800,
+          4799,
+          4799
+        ],
+        "resumed": [
+          4126,
+          4126,
+          4126
+        ],
+        "secondGet": [
+          485,
+          485,
+          485,
+          485,
+          485,
+          485
+        ]
+      },
+      "candidate": {
+        "checks": 88,
+        "cold": [
+          4797,
+          4797,
+          4798
+        ],
+        "resumed": [
+          4124,
+          4124,
+          4124
+        ],
+        "secondGet": [
+          483,
+          483,
+          483,
+          483,
+          483,
+          483
+        ]
+      },
+      "handler": {
+        "checks": 88,
+        "cold": [
+          4797,
+          4798,
+          4797
+        ],
+        "resumed": [
+          4124,
+          4124,
+          4124
+        ],
+        "secondGet": [
+          483,
+          483,
+          483,
+          483,
+          506,
+          483
+        ]
+      },
+      "expanded": {
+        "checks": 88,
+        "cold": [
+          4797,
+          4796,
+          4797
+        ],
+        "resumed": [
+          4124,
+          4124,
+          4124
+        ],
+        "secondGet": [
+          483,
+          483,
+          483,
+          483,
+          483,
+          483
+        ]
+      }
+    }
+  }
+}

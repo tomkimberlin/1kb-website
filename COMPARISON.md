@@ -6,6 +6,12 @@
 On 2026-12-11, the [live responses](measurements/deployment-20261211-reflow.json) matched the [local build](measurements/page-20261211-reflow-local.json) byte for byte. The bodies measured **1,084 B HTML, 391 B Brotli, 565 B gzip and 553 B deflate**. The transfer measurements below also account for delivery overhead.
 <!-- comparison:current:end -->
 
+<!-- comparison:candidate:start -->
+## Local page build awaiting verification
+
+The [local build](measurements/page-20261211-brotli-local.json) measures **1,084 B HTML, 389 B Brotli, 565 B gzip and 553 B deflate**. Live verification and transfer measurements are pending.
+<!-- comparison:candidate:end -->
+
 <!-- club:latest:start -->
 ## Latest 1KB Club comparison
 

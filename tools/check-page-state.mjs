@@ -21,6 +21,7 @@ const commit=x=>typeof x==='string'&&/^[0-9a-f]{40}$/.test(x);
 const legacyDeployment={path:'measurements/maintenance-20261025-intune-name.json',sha256:'7ce8a78a736e87e8c0dfcb7a58f6e11ca0f825ab266f5be6a04805bade2bcb0d'};
 const legacyPage={path:'measurements/page-20261025-intune-name-local.json',sha256:'1d02f588491896b4edfc116519889adb96b1da237fb9ba05e26d4cb83525d135'};
 const beforeReflow={path:'measurements/page-20261201-alias-local.json',sha256:'66c5a6c2dfd57de88d4c1c6b61c3463ea3aee4fedf95b31568d37782fdc0b622'};
+const beforeBrotli={path:'measurements/page-20261211-reflow-local.json',sha256:'bbda42d3a444bfabe4f04642f096b79598e704846cc28e591ff913236d47c111'};
 const reviewedTools={
  'server/deploy.sh':'5b5260ff6904c73d19f5d498dd2b944a419c8c19d2266034fa9f66d38e20747c',
  'build.mjs':'d893c2873ee422fc86ed4a6a4f31d335a587df1dfea6e64bd8ed0abbe94beb99',
@@ -145,7 +146,7 @@ function validateBrowser(page,{root,record,immutableSource,source,sourceCommit,l
  const baselinePath=realpathSync(resolve(root,page.publishedMeasurement));
  need(baselinePath.startsWith(realpathSync(resolve(root,'measurements'))+sep),'Page browser baseline escapes measurements');
  const reflow=!legacy&&page.publishedMeasurement===beforeReflow.path;
- const priorRef=reflow?beforeReflow:legacyPage;
+ const priorRef=reflow?beforeReflow:page.publishedMeasurement===beforeBrotli.path?beforeBrotli:legacyPage;
  const baseline=JSON.parse(readFileSync(baselinePath,'utf8')),prior=record(priorRef);
  need(baseline.htmlSha256===v.browserBaselineSha256&&baseline.htmlSha256===prior.htmlSha256&&baseline.html===prior.html
   &&(legacy||page.publishedMeasurement===priorRef.path&&page.publishedMeasurement!==latestPageRef.path),'Page browser baseline is not the prior verified page');
@@ -157,7 +158,7 @@ function validateBrowser(page,{root,record,immutableSource,source,sourceCommit,l
   &&eq(report.cases,v.browserComparisons),'Page browser report differs');
  if(Object.hasOwn(page,'fontOverrideEvidence')) {
   need(keys(page.fontOverrideEvidence,['root','body']),'Missing font override evidence');
-  const html=source.toString('utf8'),insertion=html.indexOf(reflow?'<main>':'<!--');need(insertion>=0,'Font override insertion point missing');
+  const html=source.toString('utf8'),insertion=html.indexOf(reflow||priorRef===beforeBrotli?'<main>':'<!--');need(insertion>=0,'Font override insertion point missing');
   for(const [name,selector] of [['root','html'],['body','body']]) {
    const ref=page.fontOverrideEvidence[name];need(ref?.comparisons===16,'Font override comparison count differs');
    const report=record({path:ref.path,sha256:ref.sha256});
