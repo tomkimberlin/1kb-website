@@ -104,7 +104,7 @@ for (const [file, svg] of [['delivery-overhead.svg', light], ['delivery-overhead
 }
 
 const [[, worker], [, stock], [, optimized]] = bars;
-const alt = `Cold HTTP/2 TLS overhead. September hosting test: Cloudflare Worker ${bytes(worker)}. Separate October controlled test: stock nginx ${bytes(stock)}, optimized nginx ${bytes(optimized)}.`;
+const alt = `Cold HTTP/2 TLS overhead. The September Cloudflare Worker hosting test measured ${bytes(worker)}. A separate October comparison measured ${bytes(stock)} for stock nginx and ${bytes(optimized)} for optimized nginx.`;
 const images = ['light', 'dark'].map(theme => {
   const file = theme === 'light' ? 'delivery-overhead.svg' : 'delivery-overhead-dark.svg';
   return `![${alt}](docs/delivery-overhead/${file}#gh-${theme}-mode-only)`;
@@ -113,7 +113,7 @@ const beforeTls = before.tls, afterTls = after.tls;
 const page = readJSON(resolve(root, current.current.page.path));
 const summary = `The page is **${bytes(page.brotli)} with Brotli**. In the [${longDate(latestDate)} live recheck](COMPARISON.md#latest-1kb-club-comparison), the median was **${bytes(latestTls)} of TLS overhead** through the first response on three fresh connections. The estimated wire overhead through close, including DNS, was ${bytes(latestPacket)}. Both figures exclude the encoded page body.`;
 const percent = Math.round(100 * (stock - optimized) / stock);
-const fixtureCaption = `The patched nginx build saved **${bytes(stock - optimized)} (${percent}%)** in this [controlled test](docs/delivery-overhead/). Cloudflare is from the earlier hosting test, not the nginx baseline.`;
+const fixtureCaption = `The patched nginx build saved **${bytes(stock - optimized)} (${percent}%)** in this [controlled test](docs/delivery-overhead/). The Cloudflare bar comes from a separate September hosting test.`;
 function replaceSection(doc, name, text) {
   const start = `<!-- ${name}:start -->\n`;
   const end = `\n<!-- ${name}:end -->`;
@@ -124,18 +124,24 @@ function replaceSection(doc, name, text) {
 }
 
 const deployment = readJSON(resolve(root, current.current.deployment.path));
+// Keep the last verified sizes visible while a new local build awaits rollout.
+const candidate = current.candidate && readJSON(resolve(root, current.candidate.page.path));
+const row = (label, key, scope = 'Encoded page body') =>
+  `| ${label} | ${scope} | ${bytes(page[key])} |` + (candidate ? ` ${bytes(candidate[key])} |` : '');
 const sizes = [
-  `| Measurement | Scope | Verified live ${longDate(deployment.verifiedAt)} |`,
-  '| --- | --- | ---: |',
-  `| Brotli response body | Encoded page body | ${bytes(page.brotli)} |`,
-  `| Gzip response body | Encoded page body | ${bytes(page.gzip)} |`,
-  `| Deflate response body | Encoded page body | ${bytes(page.deflate)} |`,
-  `| Raw HTML | Decoded page | ${bytes(page.html)} |`,
+  `| Measurement | Scope | Verified live ${longDate(deployment.verifiedAt)} |` +
+    (candidate ? ` [Local candidate](${current.candidate.page.path}) |` : ''),
+  '| --- | --- | ---: |' + (candidate ? ' ---: |' : ''),
+  row('Brotli response body', 'brotli'),
+  row('Gzip response body', 'gzip'),
+  row('Deflate response body', 'deflate'),
+  row('Raw HTML', 'html', 'Decoded page'),
 ].join('\n');
 const readmePath = resolve(root, 'README.md');
 const withChart = replaceSection(readFileSync(readmePath, 'utf8'), 'delivery-chart', [summary, images, fixtureCaption].join('\n\n'));
 publish(readmePath, replaceSection(withChart, 'page-sizes', sizes));
 
 const methodPath = resolve(dir, 'README.md');
-const method = `On ${longDate(after.at)}, median TLS overhead went from **${bytes(beforeTls)} to ${bytes(afterTls)}**. The Brotli body went from ${bytes(before.body)} to ${bytes(after.body)}, bringing the total TLS transfer from ${bytes(beforeTls + before.body)} to ${bytes(afterTls + after.body)}. Each median comes from three fresh connections. [Paired samples](../../${pair.path}).`;
+const movement = (a, b) => a === b ? `held at ${bytes(a)}` : `went from ${bytes(a)} to ${bytes(b)}`;
+const method = `On ${longDate(after.at)}, median TLS overhead **${movement(beforeTls, afterTls)}**. The Brotli body ${movement(before.body, after.body)}. Total TLS traffic through the first page ${movement(beforeTls + before.body, afterTls + after.body)}. Each median comes from three fresh connections. [Paired samples](../../${pair.path}).`;
 publish(methodPath, replaceSection(readFileSync(methodPath, 'utf8'), 'paired-sample', method));

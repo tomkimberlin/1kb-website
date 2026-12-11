@@ -49,7 +49,7 @@ def frame(direction='received',ihl=5,payload=0,peer=PEER,local=LOCAL,
 
 
 class FilterTests(unittest.TestCase):
-    def setUp(self):self.program=probe.kernel_capture_filter(PEER,PORT)
+    def setUp(self):self.program=probe.kernel_capture_filter(PEER,PORT,LOCAL)
 
     def test_both_directions_all_legal_ihl_options_and_payload_sizes(self):
         for direction in ['sent','received']:
@@ -94,19 +94,32 @@ class FilterTests(unittest.TestCase):
             self.assertGreater(interpret(self.program,data),0)
             with self.assertRaises(ValueError):probe.tcp_packet(data,PEER,PORT,LOCAL)
 
-    def test_python_exact_local_filter_is_still_required_and_unchanged(self):
+    def test_other_hosts_never_reach_python_even_when_ports_match(self):
         for direction in ['sent','received']:
-            data=frame(direction,local='192.0.2.88')
-            self.assertGreater(interpret(self.program,data),0)
-            self.assertIsNone(probe.tcp_packet(data,PEER,PORT,LOCAL))
-        # If both IPs equal the peer, either valid direction still satisfies OR.
-        self.assertGreater(interpret(self.program,frame('sent',local=PEER)),0)
-        self.assertGreater(interpret(self.program,frame('received',local=PEER)),0)
+            for ihl in range(5,16):
+                data=frame(direction,ihl,local='192.0.2.88')
+                self.assertEqual(interpret(self.program,data),0)
+                self.assertIsNone(probe.tcp_packet(data,PEER,PORT,LOCAL))
+            same=probe.kernel_capture_filter(PEER,PORT,PEER)
+            self.assertGreater(interpret(same,frame(direction,local=PEER)),0)
+        with self.assertRaises(ValueError):probe.kernel_capture_filter(PEER,PORT,'0.0.0.0')
+
+    def test_route_selection_sends_no_datagram_and_rejects_a_wildcard(self):
+        with patch.object(probe.socket,'socket') as factory:
+            route=factory.return_value.__enter__.return_value
+            route.getsockname.return_value=(LOCAL,123)
+            self.assertEqual(probe.local_ipv4(PEER),LOCAL)
+            factory.assert_called_once_with(socket.AF_INET,socket.SOCK_DGRAM)
+            route.connect.assert_called_once_with((PEER,443))
+            route.getsockname.return_value=('0.0.0.0',123)
+            with self.assertRaises(ValueError):probe.local_ipv4(PEER)
+            route.send.assert_not_called()
+            route.sendto.assert_not_called()
 
     def test_fixed_port_validation(self):
         for port in [0,-1,65536,True,'47300']:
-            with self.assertRaises(ValueError):probe.kernel_capture_filter(PEER,port)
-        for port in [1,443,65535]:self.assertTrue(probe.kernel_capture_filter(PEER,port))
+            with self.assertRaises(ValueError):probe.kernel_capture_filter(PEER,port,LOCAL)
+        for port in [1,443,65535]:self.assertTrue(probe.kernel_capture_filter(PEER,port,LOCAL))
 
     def test_attach_uses_reviewed_linux_sock_fprog_layout_and_reports_failure(self):
         calls=[]
@@ -143,7 +156,7 @@ class StartupTests(unittest.TestCase):
         def factory(*args):
             self.events.append(('socket',args));return sockets.pop(0)
         def attach(raw,program):
-            self.assertIn(('tcp-bind',('0.0.0.0',46240)),self.events)
+            self.assertIn(('tcp-bind',(LOCAL,46240)),self.events)
             self.assertFalse(any(event[0]=='raw-bind' for event in self.events))
             self.events.append(('attach',len(program)))
             if fail_attach:raise OSError('fixture attach failure')
@@ -152,6 +165,7 @@ class StartupTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory,patch.object(probe.socket,'AF_PACKET',17,create=True),\
              patch.object(probe.socket,'socket',side_effect=factory),\
              patch.object(probe.socket,'gethostbyname',return_value='192.0.2.1'),\
+             patch.object(probe,'local_ipv4',return_value=LOCAL),\
              patch.object(probe,'dns',return_value=[]),patch.object(probe,'attach_capture_filter',side_effect=attach),\
              patch.object(probe.ssl,'create_default_context',return_value=fixtures.FakeContext(tls)),\
              patch.object(probe.threading,'Thread',side_effect=thread),\

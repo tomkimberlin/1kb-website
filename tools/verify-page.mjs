@@ -14,11 +14,14 @@ const {values} = parseArgs({options: {
   'playwright-module': {type: 'string', default: 'playwright'},
   // A single existing matrix case keeps adversarial regression fixtures focused.
   case: {type: 'string'},
+  // Compare the original page directly with the intentional accessibility update.
+  'add-reflow': {type: 'boolean', default: false},
 }});
 assert(values.baseline, 'Usage: node tools/verify-page.mjs --baseline ORIGINAL.html [--candidate index.html]');
 const matrix=['chromium','webkit'].flatMap(engine=>[320,402,768,1440].flatMap(width=>['light','dark'].map(theme=>({engine,width,theme,name:`${engine}-${width}-${theme}`}))));
 assert(!values.case || matrix.some(entry=>entry.name===values.case),'Unknown browser matrix case: '+values.case);
 const selected=values.case ? matrix.filter(entry=>entry.name===values.case) : matrix;
+const upgrade=values['add-reflow'];
 const sources=Object.fromEntries(['baseline','candidate'].map(name=>[name,readFileSync(values[name])]));
 const sha256=bytes=>createHash('sha256').update(bytes).digest('hex');
 const output=resolve(values.out);
@@ -119,7 +122,14 @@ async function snapshot(page) {
    text:clean(document.body.innerText),comments,
    viewport:[...document.querySelectorAll('meta[name=viewport]')].map(element=>element.content),
    icons:[...document.querySelectorAll('link')].map(element=>({rel:element.rel,href:element.getAttribute('href')})),
-   overflow:document.documentElement.scrollWidth>innerWidth,
+   // On mobile Chromium, innerWidth can grow with an overflowing document.
+   overflow:document.documentElement.scrollWidth>document.documentElement.clientWidth,
+   main:[...document.querySelectorAll('main')].map(element=>({
+    inBody:element.parentElement===document.body,
+    children:[...element.children].map(node=>node.tagName),
+    containsAllText:element.innerText===document.body.innerText,
+   })),
+   overflowWrap:getComputedStyle(document.documentElement).overflowWrap,
    nodes:[...document.querySelectorAll('html,body,h1,p,a')].map(element=>{
     const css=getComputedStyle(element);
     return {tag:element.tagName,rect:rect(element.getBoundingClientRect()),fragments:[...element.getClientRects()].map(rect),style:Object.fromEntries(properties.map(key=>[key,css[key]]))};
@@ -199,8 +209,21 @@ try {
       const png=await page.screenshot({fullPage:true});
       writeFileSync(join(output,`${name}-${version}.png`),png);
       if(version==='candidate') {
-       assert.deepEqual(state.accessibilityAttributes,results.baseline.state.accessibilityAttributes,name+' accessibility attributes changed');
-       assert.deepEqual(state,results.baseline.state,name+' content or layout changed');
+       const before=results.baseline.state;
+       // Require exactly the three intended changes. The default comparison
+       // still rejects any change to language, landmarks or wrapping.
+       const expected=upgrade ? {...before,
+        accessibilityAttributes:[{path:'HTML:1',attributes:{lang:'en'}}],
+        main:[{inBody:true,children:['H1','P','P','P','P','P'],containsAllText:true}],
+        overflowWrap:'anywhere'} : before;
+       if(upgrade) {
+        assert.deepEqual(before.accessibilityAttributes,[],name+' unexpected baseline semantics');
+        assert.deepEqual(before.main,[],name+' baseline already has main');
+        assert.equal(before.overflowWrap,'normal',name+' baseline wrapping changed');
+       }
+       assert.deepEqual(state.accessibilityAttributes,expected.accessibilityAttributes,name+' accessibility attributes changed');
+       assert.deepEqual(state.main,expected.main,name+' main landmark changed');
+       assert.deepEqual(state,expected,name+' content or layout changed');
        assert(png.equals(results.baseline.png),name+' pixels changed');
       }
       // Observe trusted native mailto activation without opening a mail client.
@@ -234,6 +257,13 @@ try {
        if(version==='candidate') {
         const {png:before,...beforeState}=results.baseline.focus[index];
         const {png:after,...afterState}=focused;
+        if(upgrade) {
+         const locale=afterState.style['-webkit-locale'];
+         assert.equal(beforeState.style['-webkit-locale'],'auto');
+         assert.ok(locale==='en'||locale==='"en"',name+' unexpected focused language');
+         assert.equal(beforeState.style['overflow-wrap'],'normal');
+         beforeState.style={...beforeState.style,'-webkit-locale':locale,'overflow-wrap':'anywhere'};
+        }
         assert.deepEqual(afterState,beforeState,name+' focused appearance changed at link '+(index+1));
         assert(after.equals(before),name+' focused pixels changed at link '+(index+1));
        }
@@ -258,13 +288,15 @@ try {
     }
     assert.deepEqual(results.candidate.activations,results.baseline.activations,name+' activated destinations changed');
     cases.push({engine,browserVersion:browser.version(),width,theme,mobile:width<=402,identicalPixels:true,
-     identicalContentAndGeometry:true,identicalAccessibilityAttributes:true,keyboardLinks:9,focusKey,identicalFocusedPixels:9,keyboardEnterDestinations:9,
+     identicalContentAndGeometry:true,identicalAccessibilityAttributes:!upgrade,
+     ...(upgrade?{addedLanguage:'en',addedMainLandmark:true,overflowWrap:'anywhere'}:{}),
+     keyboardLinks:9,focusKey,identicalFocusedPixels:9,keyboardEnterDestinations:9,
      pageLoadRequests:1,keyboardProbeRequests:results.candidate.httpProbes,nativeProtocolActivations:results.candidate.protocolActivations,unexpectedRequests:0,externalRequestsBlocked:true});
     console.log(name+': identical pixels, content, geometry, focused appearance and Enter destinations; one page-load request');
    }
   } finally {await browser.close();}
  }
- const report={measuredAt:new Date().toISOString(),verifierSha256,handlerSha256,scope:'Local browser equivalence; all unexpected requests are blocked. HTTP Enter probes receive intercepted local 204 responses after verifying each destination; native mailto activation is intercepted synchronously and checked as a trusted keyboard click without launching a mail client. No public deployment or network-weight measurement.',
+ const report={measuredAt:new Date().toISOString(),verifierSha256,handlerSha256,scope:(upgrade?'Added English, a main landmark and emergency wrapping. All other semantic attributes matched. ':'')+'Local browser comparison; all unexpected requests are blocked. HTTP Enter probes receive intercepted local 204 responses after verifying each destination; native mailto activation is intercepted synchronously and checked as a trusted keyboard click without launching a mail client. No public deployment or network-weight measurement.',
   baseline:{htmlBytes:sources.baseline.length,htmlSha256:sha256(sources.baseline)},
   candidate:{htmlBytes:sources.candidate.length,htmlSha256:sha256(sources.candidate)},cases};
  writeFileSync(join(output,'report.json'),JSON.stringify(report,null,2)+'\n');

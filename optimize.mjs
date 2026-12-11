@@ -51,9 +51,11 @@ for(const name of ['candidate.html','search.json','shortlist.json']) {
  protectedPaths.push(path);
 }
 
-// This optimizer targets the site's existing five declarations and inline heading.
+// This optimizer targets the site's existing declarations and inline heading.
 // Fail clearly when the page changes instead of silently discarding new content.
-const css = source.match(/<html style=(?:"([^"]*)"|'([^']*)')>/)?.slice(1).find(Boolean);
+const rootTag=source.match(/<html style=(?:"([^"]*)"|'([^']*)')( lang="en")?>/);
+const css=rootTag?.[1]??rootTag?.[2];
+const reflow=Boolean(rootTag?.[3]);
 const heading = source.match(/<h1 style=(?:"font-size:([^"]+)"|'font-size:([^']+)'|font-size:([^ >]+))>([\s\S]*?)<\/h1>/);
 if(!css || !heading) throw Error('Expected the page root style and inline h1 font size');
 if(heading[4].includes('<')) throw Error('Unsupported markup inside the heading');
@@ -68,10 +70,18 @@ const cssOptions = [
  ['margin:auto','margin:0 auto'],
  ['color-scheme:light dark']
 ];
+if(reflow) cssOptions.push(['word-wrap:anywhere','overflow-wrap:anywhere']);
 const declarations = css.split(';').filter(Boolean);
 if(declarations.length !== cssOptions.length || cssOptions.some(values=>!declarations.some(value=>values.includes(value))))
  throw Error('The root CSS changed; review the equivalent declaration choices before searching');
-const head = source.slice(0, heading.index);
+const prefix=source.slice(0,heading.index);
+const suffix=source.slice(heading.index+heading[0].length);
+// The source-only comment can sit just inside main. Keep all metadata before it.
+const main=/<main>(?=(?:<!--[\s\S]*?-->)?\s*$)/;
+if(reflow && (!main.test(prefix) || !suffix.endsWith('</main>')))
+ throw Error('Expected one main landmark around the heading and paragraphs');
+const head=reflow ? prefix.replace(main,'') : prefix;
+const tail=reflow ? suffix.slice(0,-'</main>'.length) : suffix;
 const title = head.match(/<title>[\s\S]*?<\/title>/)?.[0];
 const comments = head.match(/<!--[\s\S]*?-->/g) || [];
 const metas = head.match(/<meta[^>]*>/g) || [];
@@ -92,11 +102,10 @@ if(!title || comments.length !== 1 || metas.length !== 1 || icons.length !== 1 |
  Object.keys(meta).length !== 2 || meta.content !== 'width=device-width' || meta.name !== 'viewport' ||
  Object.keys(icon).length !== 2 || icon.rel !== 'icon' || icon.href !== 'data:,')
  throw Error('The page metadata changed; review the serializer before searching');
-const remainingHead=head.replace(/<!doctype html>/i,'').replace(/<html style=(?:"[^"]*"|'[^']*')>/,'')
+const remainingHead=head.replace(/<!doctype html>/i,'').replace(rootTag[0],'')
  .replace(title,'').replace(metas[0],'').replace(icons[0],'').replace(comments[0],'')
  .replace(/<\/?head>|<body>/g,'').trim();
 if(remainingHead) throw Error('Unrecognized head content; update the serializer before searching');
-const tail = source.slice(heading.index+heading[0].length);
 // Keep quoted hrefs intact while finding paragraph boundaries: a URL may contain
 // literal > or <p> text inside its attribute value.
 const anchorPattern=/<a href=(?:"([^"]*)"|'([^']*)'|([^\s>]+))>/g;
@@ -138,7 +147,6 @@ const quotes = ['', "'", '"'];
 const attributeQuotes=tag=>[...tag.matchAll(/\s+([\w-]+)=(?:"([^"]*)"|'([^']*)'|([^\s>]+))/g)]
  .map(([,name,a,b])=>({name,quote:a !== undefined ? '"' : b !== undefined ? "'" : ''}));
 const metaAttributes=attributeQuotes(metas[0]), iconAttributes=attributeQuotes(icons[0]);
-const rootTag=source.match(/<html style=(?:"[^"]*"|'[^']*')>/);
 const headParts=[title,metas[0],icons[0],comments[0]];
 const headOrder=[0,1,2,3].sort((a,b)=>head.indexOf(headParts[a])-head.indexOf(headParts[b]));
 const headWs=headOrder.map((part,i)=>head.slice(i ? head.indexOf(headParts[headOrder[i-1]])+headParts[headOrder[i-1]].length : rootTag.index+rootTag[0].length,head.indexOf(headParts[part])).replace('<head>',''));
@@ -183,11 +191,14 @@ function render(state) {
  const parts=[title,
   tag('meta',[['content','width=device-width'],['name','viewport']],state.metaOrder,state.metaQuotes),
   tag('link',[['rel','icon'],['href','data:,']],state.iconOrder,state.iconQuotes),comments[0]];
- let html=state.doctype+state.doctypeWs+'<html style='+quoted(style,state.rootQuote)+'>';
+ const inside=reflow && prefix.endsWith('<main>'+comments[0]) && state.headOrder.at(-1)===3;
+ if(inside) parts[3]='';
+ let html=state.doctype+state.doctypeWs+'<html style='+quoted(style,state.rootQuote)+(rootTag[3]||'')+'>';
  if(state.headTag) html+='<head>';
  html+=state.headOrder.map((value,i)=>state.headWs[i]+parts[value]).join('');
  if(state.headTag) html+='</head>';
  if(state.bodyTag) html+='<body>';
+ if(reflow) html+='<main>'+(inside?comments[0]:'');
  html+=state.beforeHeading+'<h1 style='+quoted('font-size:'+state.heading,state.headingQuote)+'>'+heading[4]+'</h1>';
  let anchor=0;
  html+=paragraphs.map((p,i)=>{
@@ -206,12 +217,12 @@ function render(state) {
   });
   return state.boundaryWs[i]+p+(state.pClose[i]?'</p>':'');
  }).join('')+state.boundaryWs[5];
- return html;
+ return html+(reflow?'</main>':'');
 }
 function mutate(input,count) {
  const state=structuredClone(input);
  for(let i=0;i<count;i++) switch(Math.floor(random()*18)) {
- case 0: {const k=Math.floor(random()*5);state.css[k]=pick(cssOptions[k]);break;}
+ case 0: {const k=Math.floor(random()*cssOptions.length);state.css[k]=pick(cssOptions[k]);break;}
  case 1: state.order=shuffle(state.order);break;
  case 2: state.semicolon=!state.semicolon;break;
  case 3: state.heading=pick(headingSizes);break;

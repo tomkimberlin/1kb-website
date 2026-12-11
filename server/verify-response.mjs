@@ -3,6 +3,30 @@ import {execFileSync} from 'node:child_process';
 import {mkdtempSync,readFileSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
+import {setTimeout as pause} from 'node:timers/promises';
+import {parseArgs} from 'node:util';
+
+// Keep the full compatibility suite for isolated servers. The public mode
+// only visits the named homepages and leaves a second between requests.
+export function verificationMode() {
+ const {values}=parseArgs({options:{'public-pages':{type:'boolean'}}});
+ const publicPages=Boolean(values['public-pages']);
+ let first=true;
+ async function fetchResponse(args,options) {
+  if(publicPages) {
+   assert(!options?.follow && !args.includes('--connect-to') && !args.includes('--resolve'),
+    'Public verification requires direct requests without overrides');
+   assert(['https://tomkimberlin.com/','http://tomkimberlin.com/','https://www.tomkimberlin.com/',
+    'http://tom.kimberlin.net/','https://tom.kimberlin.net/'].includes(args.at(-1)),
+    'Unexpected public page');
+   if(args.includes('-X')) assert.equal(args[args.indexOf('-X')+1],'GET');
+   if(!first) await pause(1000);
+   first=false;
+  }
+  return curlResponse(args,options);
+ }
+ return {publicPages,fetchResponse};
+}
 
 // Curl writes each informational/redirect response to the header file and only
 // the final body to stdout. Keep binary body bytes out of header parsing.

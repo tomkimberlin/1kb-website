@@ -31,6 +31,24 @@ for(const [encoding,file] of Object.entries(encodings))
   assert.equal(preloaded[encoding],readFileSync('public/'+file).toString('base64'),'Stale or malformed preloaded '+encoding);
 const html=readFileSync('index.html','utf8');
 const nativeProtocolActivations=[...html.matchAll(/<a\s+href=(?:"mailto:[^"]*"|'mailto:[^']*'|mailto:[^\s>]+)/gi)].length;
+const reflow=browser.publishedMeasurement==='measurements/page-20261201-alias-local.json';
+if(reflow) {
+  for(const ref of [browser.encodingPlan,browser.localAudit]) {
+    assert.match(ref?.path??'',/^measurements\/[\w.-]+\.json$/,'Missing reflow evidence');
+    assert.equal(hash(ref.path),ref.sha256,'Stale reflow evidence');
+  }
+  const study=read(browser.localAudit.path),plan=read(browser.encodingPlan.path);
+  assert.equal(plan.htmlSha256,browser.htmlSha256);
+  assert.deepEqual(plan.outputSha256,{br:browser.brotliSha256,gz:browser.gzipSha256,deflate:browser.deflateSha256});
+  assert.equal(study.reflow.tool.sha256,hash('tools/measure-reflow.mjs'));
+  assert.equal(study.reflow.before.htmlSha256,read(browser.publishedMeasurement).htmlSha256);
+  assert.equal(study.reflow.after.htmlSha256,browser.htmlSha256);
+  assert.equal(study.reflow.after.cases,64);
+  assert.equal(study.reflow.after.failures,0);
+  assert.equal(study.reflow.after.allNineLinksAtRequestedSize,true);
+  assert.deepEqual(study.reflow.after.overflowCases,[]);
+  assert.ok(browser.fontOverrideEvidence&&browser.nativeEncodingEvidence,'Missing reflow browser reports');
+}
 function checkBrowserMatrix(comparisons,label) {
   const matrix=['chromium','webkit'].flatMap(engine=>[320,402,768,1440].flatMap(width=>['light','dark'].map(theme=>`${engine}-${width}-${theme}`)));
   assert.ok(Array.isArray(comparisons),label+' matrix is missing');
@@ -38,7 +56,8 @@ function checkBrowserMatrix(comparisons,label) {
   for(const entry of comparisons) {
     const name=`${entry.engine}-${entry.width}-${entry.theme}`;
     assert.ok(Number.isInteger(entry.width),label+' case '+name+': width must be numeric');
-    const expected={mobile:entry.width<=402,identicalPixels:true,identicalContentAndGeometry:true,identicalAccessibilityAttributes:true,
+    const expected={mobile:entry.width<=402,identicalPixels:true,identicalContentAndGeometry:true,identicalAccessibilityAttributes:!reflow,
+      ...(reflow?{addedLanguage:'en',addedMainLandmark:true,overflowWrap:'anywhere'}:{}),
       keyboardLinks:9,identicalFocusedPixels:9,keyboardEnterDestinations:9,pageLoadRequests:1,
       keyboardProbeRequests:9-nativeProtocolActivations,unexpectedRequests:0,externalRequestsBlocked:true};
     assert.equal(entry.nativeProtocolActivations??0,nativeProtocolActivations,label+' case '+name+': nativeProtocolActivations');
@@ -98,8 +117,8 @@ if(Object.hasOwn(browser,'fontOverrideEvidence')) {
   const references=browser.fontOverrideEvidence;
   assert.ok(references&&typeof references==='object'&&!Array.isArray(references),'Missing enlarged-font references');
   assert.deepEqual(Object.keys(references).sort(),['body','root'],'Enlarged-font references must cover root and body');
-  const comment=html.indexOf('<!--');
-  assert.ok(comment>=0,'Enlarged-font fixture requires the source comment insertion point');
+  const insertion=html.indexOf(reflow?'<main>':'<!--');
+  assert.ok(insertion>=0,'Enlarged-font fixture requires a style insertion point');
   for(const [name,selector] of [['root','html'],['body','body']]) {
     const ref=references[name],label='Enlarged-font '+name;
     assert.match(ref?.path??'',/^measurements\/[A-Za-z0-9][A-Za-z0-9._-]*\.json$/,label+': invalid evidence path');
@@ -111,7 +130,7 @@ if(Object.hasOwn(browser,'fontOverrideEvidence')) {
     assert.equal(report.handlerSha256,hash('server/site.js'),label+': stale handler');
     // These are test-only derivatives of the current decoded HTML. The dated
     // report's original baseline is historical, not the current normal baseline.
-    const derivative=Buffer.from(html.slice(0,comment)+`<style>${selector}{font-size:24px!important}</style>`+html.slice(comment));
+    const derivative=Buffer.from(html.slice(0,insertion)+`<style>${selector}{font-size:24px!important}</style>`+html.slice(insertion));
     assert.equal(report.candidate?.htmlBytes,derivative.length,label+': stale candidate size');
     assert.equal(report.candidate?.htmlSha256,createHash('sha256').update(derivative).digest('hex'),label+': stale candidate source');
     assert.ok(Number.isSafeInteger(report.baseline?.htmlBytes)&&report.baseline.htmlBytes>0,label+': invalid historical baseline size');

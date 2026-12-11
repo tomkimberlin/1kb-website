@@ -10,7 +10,7 @@ Every optimization had to preserve these minimum requirements:
 - The mobile and desktop layout, readable text, light/dark appearance and keyboard navigation.
 - Valid HTTPS, supported protocols and encodings, caching and session reuse.
 
-A candidate only counted as an improvement after its smaller size and preserved behavior were verified.
+For a smaller file to win, it had to survive those checks. Occasionally the checks made a good case for a bigger file.
 
 ## First, decide what “small” means
 
@@ -57,6 +57,16 @@ Those are deliberate constraints on the optimization. Removing the viewport decl
 
 The empty `data:,` favicon is another small expense with a purpose: it avoids a separate favicon request. Everything needed to display the page arrives in one document.
 
+## The most expensive word on the page
+
+I got the website under a kilobyte and still managed to make it too big for a phone.
+
+The culprit was my email address. At the usual 18px it fits. Double the text on a 320px screen and the page grew to 417px wide. Add some extra space between letters and words and it reached 516px. To read the last few letters of my address, you had to scroll sideways.
+
+I tried giving the browser one place to split the address with `<wbr>`. That still left two failing cases. With `word-wrap:anywhere`, the browser picks a break only when it needs one. The page stayed inside the screen in [all 64 checks](measurements/audit-20261211-local.json), up from 52. I also declared the language and wrapped the heading and paragraphs in `<main>` so a screen reader can find them as a group.
+
+The bill on December 11 was **15 bytes**. Brotli went from 376 to 391. The regular version and the 24px versions still matched the old screenshots, right down to the focus outline on each of the nine links. [Browser comparisons](measurements/page-20261211-reflow-local.json) · [What crossed the network](COMPARISON.md#what-a-visit-cost-on-december-11-2026).
+
 ## Let the compressor settle arguments
 
 HTML permits some closing tags and attribute quotes to be omitted. Those are straightforward savings. After that, the results get less intuitive.
@@ -65,9 +75,17 @@ Brotli takes advantage of repeated strings, a built-in dictionary and the distri
 
 The build compares thousands of Brotli settings and checks that every compressed file decodes exactly to the source. Broader searches try different serializations of the same page. An alternate encoder and longer gzip searches provide another check on the result. “Maximum quality” is a search setting, not a guarantee that every other configuration produces a larger file.
 
-On the December page, 4,514 settings produced the same stream as an earlier setting. Skipping those calls reduced the median local build from 0.86 to 0.39 seconds. [Benchmark and reproduction](measurements/build-grid-20261201-local.json).
+On the December 1 page, 4,514 settings produced the same stream as an earlier setting. Skipping those calls reduced the median local build from 0.86 to 0.39 seconds. [Benchmark and reproduction](measurements/build-grid-20261201-local.json).
 
-Eventually the stock encoder stopped at 320 bytes. Two changes to its internal search found a 318-byte encoding of exactly the same HTML: a shorter window for estimating nearby literal frequencies, and a slightly higher estimated cost for those literals. That nudged the encoder toward different matches. The output is still ordinary Brotli, readable by an unmodified decoder; neither the browser nor the server needs a custom compression library.
+On December 11, the new HTML took 415 bytes with the best stock Brotli setting I tried. The [saved encoding plan](measurements/encoding-plan-20261211-reflow.json) gets those same characters into 391. Gzip takes 565 and deflate 553. To rebuild the three streams from that plan, use a new output directory.
+
+```sh
+python3 tools/reproduce-page-parse.py OUTPUT --input index.html --plan measurements/encoding-plan-20261211-reflow.json
+```
+
+There was an easier win in the build. Asking the encoder the same question twice still takes time. On the two Brotli versions I checked, 1.2.0 and 1.2.1, the search can skip duplicate work. With the new page and Brotli 1.2.0 that took 938 calls instead of 1,474 for the same 5,988 settings. [Twelve alternating pairs](measurements/audit-20261211-local.json) took a median 438 ms before and 311 ms after. The build report and every output byte matched. An unfamiliar Brotli version gets the full search.
+
+Back in September, the stock encoder stopped at 320 bytes. Two changes to its internal search found a 318-byte encoding of exactly the same HTML: a shorter window for estimating nearby literal frequencies, and a slightly higher estimated cost for those literals. That nudged the encoder toward different matches. The output is still ordinary Brotli, readable by an unmodified decoder; neither the browser nor the server needs a custom compression library.
 
 The Huffman stage saved another byte. Preserving shorter runs of zero counts and adjusting the bias used to smooth nearby counts made the code trees cheaper to describe. That version reached 317 bytes, with the HTML unchanged.
 
@@ -83,17 +101,17 @@ A serialization that wins with Brotli can lose with gzip. This search prioritize
 
 All of that work happens before deployment. nginx serves precompressed bytes; visitors don't wait for a compression search. At equal quality weights, Brotli is preferred, with gzip, deflate and plain HTML available according to the request's encoding preferences. Deflate reuses the optimized gzip compression stream with a smaller wrapper.
 
-The server had another avoidable cost: njs ran the module's four file reads on every request, including redirects. The build now also packs the representations into one JSON file, which nginx preloads when loading its configuration. The handler decodes only the selected representation and still returns it synchronously, preserving the response buffering. Existing workers keep their snapshot through a release switch; new workers receive the new snapshot on reload. The [local runtime comparison](measurements/runtime-20260926-local.json) checks the exact bytes, headers and reload behavior alongside a loopback benchmark. Its throughput figures are local measurements, not public-server capacity or browser load times.
+The server had another avoidable cost: njs ran the module's four file reads on every request, including redirects. The build now also packs the representations into one JSON file, which nginx preloads when loading its configuration. Since December 1, nginx serves common requests straight from the precompressed files. The handler still decodes just the selected entry for more complicated encoding choices. Existing workers keep their snapshot through a release switch; new workers receive the new snapshot on reload. The [local runtime comparison](measurements/runtime-20260926-local.json) checks the exact bytes, headers and reload behavior alongside a loopback benchmark. Its throughput figures are local measurements, not public-server capacity or browser load times.
 
 The [build report](build-report.json) records the selected settings or precompressed source. `node optimize.mjs` writes a candidate and a shortlist under `optimization/` for comparison. Its seed, attempt count, input and output paths can be specified, and its default search caps each candidate's Node-gzip size at the source's Node-gzip size. That is an early filter; the final comparison still uses the optimized gzip files and real browsers. The serializer rejects unfamiliar page structure rather than silently dropping it.
 
-`python3 optimize-gzip.py`, with `zopfli==0.4.3` installed, generates the optional gzip candidate. Its `--tuned` mode changes one Huffman histogram threshold in that encoder and reproduces the 468-byte result. `python3 optimize-brotli.py` reproduced the earlier tuned Brotli result; after the link edit, the normal build selects a smaller stock-encoder result. Both tuned encoders compile checksum-verified source archives and need Python 3.12+ and a C compiler; the Brotli validator also needs Node. `--archive` supplies an already downloaded archive.
+`python3 optimize-gzip.py`, with `zopfli==0.4.3` installed, generates the optional gzip candidate. Its `--tuned` mode changed one Huffman histogram threshold to reach 468 bytes on the September page. `python3 optimize-brotli.py` reproduced the earlier tuned Brotli result. The December 11 streams use the saved plan above. Both tuned encoders compile checksum-verified source archives and need Python 3.12+ and a C compiler; the Brotli validator also needs Node. `--archive` supplies an already downloaded archive.
 
-Both optimizers accept `--input` and `--output` for experiments. They validate the complete compressed stream, retain an existing smaller encoding of the same input and publish replacements atomically. Input and output cannot refer to the same file. The normal build uses either saved candidate only if it is smaller and decodes to the current HTML. An old compressed file cannot override an edit to the page.
+Both optimizers accept `--input` and `--output` for experiments. They validate the complete compressed stream, retain an existing smaller encoding of the same input and publish replacements atomically. Input and output cannot refer to the same file. Both saved streams must decode to the current HTML. The saved Brotli stream has to beat the stock size. Gzip keeps the saved member on a tie so its header stays identical across platforms. An old compressed file cannot override an edit to the page.
 
 ## October 22: smaller bodies and reliable activation
 
-An equivalent serialization of the current direct-link serif page reduces Brotli from 397 to 389 bytes, gzip from 546 to 536 and deflate from 534 to 524. Raw HTML grows from 1,017 to 1,021 bytes. Stock Brotli wins this pass; the historical custom encoder adds no saving. A 127-candidate comparison used 5,988 encoder settings per candidate, with longer serialization and gzip searches. These are bounded searches, not proof of a global minimum. [Build and browser evidence](measurements/page-20261022-local.json).
+An equivalent serialization of the October 22 direct-link serif page reduced Brotli from 397 to 389 bytes, gzip from 546 to 536 and deflate from 534 to 524. Raw HTML grew from 1,017 to 1,021 bytes. Stock Brotli won that pass. The custom encoder saved nothing extra. A 127-candidate comparison used 5,988 encoder settings per candidate, with longer serialization and gzip searches. These are bounded searches, not proof of a global minimum. [Build and browser evidence](measurements/page-20261022-local.json).
 
 All 48 Chromium/WebKit comparisons preserve pixels, content, geometry, keyboard focus and all nine destinations, including separate 24px root/body font overrides. Search candidates must retain 18px padding, a 540px maximum width and a heading relative to its parent font. Relative widths and fixed heading sizes could look equivalent at default settings but fail enlarged-font behavior; the optimizer now excludes them.
 
@@ -121,7 +139,7 @@ The nginx patch also uses the compact entries available in HTTP/2's HPACK and HT
 
 Connection setup has similar opportunities. Keeping HTTP/2's default 16,384-byte inbound frame limit lets the server omit a six-byte setting. The limit is enforced: a frame one byte too large is rejected, while larger requests split across valid frames still work. Protocol defaults save bytes only when the implementation actually follows them.
 
-There was also a saving between HTTP/2 and TLS. The page is already compressed and held in memory, but nginx was flushing its response headers before sending the body. Sending both together lets their separate HTTP/2 frames share one TLS record. The measured initial TLS 1.3 response loses one 22-byte record wrapper without changing the page or its HTTP headers. This adds no timer or waiting period: the patch applies only to fully buffered GET responses of at most 1,024 bytes, and headers still leave when flow control blocks the body. Larger or streaming responses keep their existing behavior.
+Sending the HTTP/2 headers and body together can save a 22-byte TLS record wrapper. The first patch covered buffered GET responses up to 1,024 bytes. The [December 1 test](measurements/http2-memory-records-20261201-local.json) extended that to larger in-memory returns when the encoded header block and body fit into 1,131 bytes. The static file path still sends the headers promptly when it has to wait for a larger file. [How the December 11 page behaved](TRANSPORT.md#main-website).
 
 Caching earns its space. The one-day cache policy lets returning visitors use a fresh local copy. Removing that header would give up an explicit freshness period to save a few bytes on the first response.
 

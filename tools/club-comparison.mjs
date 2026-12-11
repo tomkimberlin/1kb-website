@@ -17,8 +17,14 @@ const isoTime = str => {
   return stamp;
 };
 
+// Retain the observed failure class without publishing raw client diagnostics.
+export function failureLabel(error) {
+  if (/CERTIFICATE_VERIFY_FAILED/.test(error)) return 'Certificate check failed';
+  return /timed? ?out|timeout/i.test(error) ? 'Timeout' : 'Probe failed';
+}
+
 function compact(row) {
-  if (row.error) return { url: row.url, error: /timed? ?out|timeout/i.test(row.error) ? 'Timeout' : 'Probe failed' };
+  if (row.error) return { url: row.url, error: failureLabel(row.error) };
   assert.equal(row.certificate_verified, true);
   assert.deepEqual(row.response_headers.filter(([name]) => name === ':status'), [[':status', '200']]);
   assert.equal(row.packet_capture_handshake.completeSynObserved, true);
@@ -32,12 +38,27 @@ function compact(row) {
     tlsSent: sent, tlsReceived: received, ipv4, dns };
 }
 
+// Ignore only the staged page link in the two generated local sections.
+// A citation elsewhere, or promotion to verified, still requires a fresh sample.
+export function publishedNames(doc, markdown, candidate) {
+  const section = { 'README.md': 'page-sizes', 'COMPARISON.md': 'comparison:candidate' }[doc];
+  const start = section ? markdown.indexOf('<!-- ' + section + ':start -->') : -1;
+  const end = section ? markdown.indexOf('<!-- ' + section + ':end -->') : -1;
+  const names = [];
+  for (const match of markdown.matchAll(/\]\((?:\.\.\/)?measurements\/([\w.-]+\.json)\)/g)) {
+    if (start !== -1 && start < match.index && match.index < end && 'measurements/' + match[1] === candidate) continue;
+    names.push(match[1]);
+  }
+  return names;
+}
+
 // New evidence cited for a shipped result (including CPU-only changes) needs a fresh peer sample.
 function publishedEvidenceHash() {
   const names = new Set();
+  const candidate = read(join(root, 'measurements/comparison-current.json')).candidate?.page.path;
   for (const doc of ['README.md', 'COMPARISON.md', 'OPTIMIZATION.md', 'TRANSPORT.md', 'server/README.md']) {
     const markdown = readFileSync(join(root, doc), 'utf8');
-    for (const match of markdown.matchAll(/\]\((?:\.\.\/)?measurements\/([\w.-]+\.json)\)/g)) names.add(match[1]);
+    for (const name of publishedNames(doc, markdown, candidate)) names.add(name);
   }
   const files = [...names].sort().map(name => [name, hash(readFileSync(join(root, 'measurements', name)))]);
   return hash(JSON.stringify(files));
@@ -76,7 +97,7 @@ function validateRounds(sample, expectedUrls) {
     assert.deepEqual(round.sites.map(row => row.url), expectedUrls, 'Missing or unexpected sites in capture round');
     for (const row of round.sites) {
       if (row.error) {
-        assert.ok(row.url !== urls[0] && ['Timeout', 'Probe failed'].includes(row.error));
+        assert.ok(row.url !== urls[0] && ['Timeout', 'Certificate check failed', 'Probe failed'].includes(row.error));
         continue;
       }
       for (const n of [row.tlsSent, row.tlsReceived, row.ipv4, row.dns, row.body])
@@ -153,7 +174,7 @@ function table(sample) {
     const label = i === 0 ? 'This website' : url.slice(8).replace(/\/$/, '');
     lines.push(`| [${label}](${url}) | ${cells.join(' | ')} |`);
   }
-  lines.push('', `[Samples and client image](measurements/club/${galleryFilename(sample)}). The October and September tables below retain their original measurements.`);
+  lines.push('', `[Samples and client image](measurements/club/${galleryFilename(sample)}). Earlier tables below retain their original measurements.`);
   return lines.join('\n');
 }
 

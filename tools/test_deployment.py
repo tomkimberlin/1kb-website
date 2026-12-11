@@ -33,7 +33,11 @@ if name=='node':
  sys.exit(0)
 if name=='flock':sys.exit(int(os.environ.get('MOCK_LOCK_EXIT','0')))
 if name=='date':print('20260926T000000Z');sys.exit(0)
-if name=='sha256sum':print(hashlib.sha256(sys.stdin.buffer.read()).hexdigest()+'  -');sys.exit(0)
+if name=='sha256sum':
+ if args:
+  for path in args:print(hashlib.sha256(Path(path).read_bytes()).hexdigest()+'  '+path)
+ else:print(hashlib.sha256(sys.stdin.buffer.read()).hexdigest()+'  -')
+ sys.exit(0)
 if name=='mv':
  paths=[x for x in args if not x.startswith('-')];src,dst=map(Path,paths)
  if dst.name=='nginx.conf' and src.name.startswith('nginx.conf.next') and os.environ.get('MOCK_ACTIVATION_FAIL')=='1':sys.exit(1)
@@ -68,6 +72,9 @@ if name=='scp':
  dest=Path(args[-1].split(':',1)[1]);dest.mkdir(parents=True,exist_ok=True) if args[-1].endswith('/') else None
  for source in args[:-1]:
   source=Path(source);target=dest/source.name if dest.is_dir() else dest;shutil.copyfile(source,target)
+ if os.environ.get('MOCK_MISSING_FILE'): (dest/os.environ['MOCK_MISSING_FILE']).unlink()
+ if os.environ.get('MOCK_CHANGED_FILE'):
+  changed=dest/os.environ['MOCK_CHANGED_FILE'];changed.write_bytes(changed.read_bytes()+b'\n')
  if any(Path(x).name=='nginx.conf' for x in args[:-1]):
   event('config-upload',destination=str(dest))
   (base/(label+'-uploaded')).touch()
@@ -204,6 +211,20 @@ class DeploymentTests(unittest.TestCase):
  def run_script(self,name,extra=None,label='A',body=None):
   script=self.script(name,label,body);env=dict(self.env,MOCK_LABEL=label,**(extra or {}));return subprocess.run(['sh',str(script),*(['fixture-host'] if name=='deploy.sh' else [])],env=env,capture_output=True,text=True,timeout=12)
  def events(self):return [json.loads(x) for x in self.log.read_text().splitlines()]
+ def test_upload_must_match_the_client_before_activation(self):
+  for name in ['index.html','index.html.br','index.html.gz','index.html.deflate','representations.json','site.js','nginx.conf']:
+   with self.subTest(name=name):
+    result=self.run_script('deploy.sh',{'MOCK_CHANGED_FILE':name})
+    self.assertNotEqual(result.returncode,0)
+    self.assertIn('Uploaded files differ from the local build',result.stderr)
+    self.assertEqual(os.readlink(self.base/'site/current'),'releases/old')
+    self.assertEqual((self.base/'nginx/nginx.conf').read_text(),'OLD-CONFIG')
+    self.assertFalse(any(x['kind']=='docker' for x in self.events()))
+ def test_missing_upload_file_stops_before_nginx(self):
+  result=self.run_script('deploy.sh',{'MOCK_MISSING_FILE':'site.js'})
+  self.assertNotEqual(result.returncode,0)
+  self.assertEqual(os.readlink(self.base/'site/current'),'releases/old')
+  self.assertFalse(any(x['kind']=='docker' for x in self.events()))
  def test_parallel_deploys_keep_their_own_configuration(self):
   processes=[]
   for label in ['A','B']:

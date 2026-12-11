@@ -22,7 +22,7 @@ for(const path of outputPaths) {
 }
 const data=readFileSync('index.html');
 // 1KB Club uses its linked scanner's Network Bytes total, not raw HTML.
-// Reserve 128 bytes for response headers/framing; the measured HTTP/2 cost is 81.
+// Reserve 128 bytes for response overhead. Check actual browser transfers separately.
 // Confirm the published page with the club's linked DebugBear scanner as well.
 const limit=1024, overheadAllowance=128;
 new TextDecoder('utf-8',{fatal:true}).decode(data);
@@ -53,6 +53,11 @@ for(let quality=0;quality<=11;quality++) for(let mode=0;mode<=2;mode++) for(let 
  // Generic mode covers font's fixed postfix=1, direct=12. Below quality
  // four, distance and context controls are ignored; the first grid covers it.
  if(knownEncoder && (mode!==0 || quality<4))continue;
+ // In this ASCII-only build the byte-prefix histogram has just one bucket.
+ // Below 1 MiB, qualities 4–9 therefore never split the literal contexts.
+ if(sameSizeHint && quality<10 && context)continue;
+ // The generic and font modes above already tried these defaults at window 16.
+ if(knownEncoder && !context && ((!postfix && !direct) || (postfix===1 && direct===12)))continue;
  const params={[c.BROTLI_PARAM_QUALITY]:quality,[c.BROTLI_PARAM_MODE]:mode,[c.BROTLI_PARAM_LGWIN]:16,[c.BROTLI_PARAM_DISABLE_LITERAL_CONTEXT_MODELING]:context,[c.BROTLI_PARAM_NPOSTFIX]:postfix,[c.BROTLI_PARAM_NDIRECT]:direct};
  const compressed=brotliCompressSync(data,{params});
  if(compressed.length<best.data.length)best={data:compressed,params};
@@ -61,6 +66,10 @@ const advanced=best.params;
 for(let window=10;window<=24;window++) for(const block of [0,16,17,18,19,20,21,22,23,24]) for(const hint of [0,data.length]) {
  attempts++;
  if(sameSizeHint && hint!==0)continue;
+ // All supported block sizes fit this input in one block. The first grid
+ // already covered all windows for its winner, and the second used 16.
+ if(knownEncoder && data.length<16384 &&
+    (block!==0 || !Object.hasOwn(advanced,c.BROTLI_PARAM_NPOSTFIX) || window===16))continue;
  const params={...advanced,[c.BROTLI_PARAM_LGWIN]:window,[c.BROTLI_PARAM_LGBLOCK]:block,[c.BROTLI_PARAM_SIZE_HINT]:hint};
  const compressed=brotliCompressSync(data,{params});
  if(compressed.length<best.data.length)best={data:compressed,params};

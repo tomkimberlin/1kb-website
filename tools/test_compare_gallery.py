@@ -167,6 +167,7 @@ class GalleryTests(unittest.TestCase):
              patch.object(gallery.socket, 'gethostbyname', return_value='192.0.2.1'), \
              patch.object(gallery.socket, 'socket', side_effect=[self.raw, self.tcp]), \
              patch.object(gallery, 'dns', return_value=[]), \
+             patch.object(gallery, 'local_ipv4', return_value='192.0.2.2'), \
              patch.object(gallery, 'attach_capture_filter'), \
              patch.object(gallery.threading, 'Thread', side_effect=make_thread), \
              patch.object(gallery.ssl, 'create_default_context', return_value=context, side_effect=context_error), \
@@ -458,7 +459,7 @@ class CaptureIntegrityTests(unittest.TestCase):
             statistics = gallery.read_packet_statistics(raw)
         read.assert_called_once_with(263, 6, 8)
         self.assertEqual((statistics['kernelPackets'], statistics['kernelDrops']), (23, 4))
-        self.assertIn('peer/port-prefiltered', statistics['counterScope'].lower())
+        self.assertIn('both addresses and ports', statistics['counterScope'].lower())
 
     def test_unavailable_or_malformed_statistics_are_explicit_failure(self):
         raw = FakeSocket()

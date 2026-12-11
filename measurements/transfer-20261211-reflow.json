@@ -1,0 +1,394 @@
+{
+  "scope": "December 11, 2026. GET / at https://tomkimberlin.com/ with normal certificate validation. Sizes in bytes. Independent checks of four exact representations used HTTP/1.1, HTTP/2 and HTTP/3, in the order identity, br, gzip, deflate in the timestamp arrays. Cache-Control max-age=86400 and Vary accept-encoding on each.",
+  "browserMethod": "Playwright 1.63.0, JavaScript disabled, service workers blocked, no request interception. Each of three fresh contexts per engine navigated to the homepage, about:blank and the homepage again. Exact decoded source and nine links on every navigation. Zero scripts, extra resources and horizontal overflow at 390 CSS pixels.",
+  "counters": "Navigation Timing transferSize is browser accounting. Both clients added 300 bytes to the encodedBodySize they reported for network loads. WebKit included nine more bytes than the raw Brotli body. Chromium DevTools Network.loadingFinished.encodedDataLength is a separate received document counter. Neither counts the full TLS connection or reproduces a third-party scan.",
+  "desktopMethod": "Three invocations per version of python3 tools/measure-transport.py --out FILE. Verified TLS 1.3 over IPv4 and HTTP/2 with the representative Chromium header profile. Every run had a fresh handshake with a 2,220-byte Certificate message, a separate resumed session with no Certificate, and a second uncached GET on each connection.",
+  "tlsAccounting": "Sum of TLS bytes sent and received through completion of response 1 including its body. aboveBody subtracts the encoded body once. Increment for request 2 is the difference through the second complete response. Excludes DNS, IP, TCP and close. Each gallery handshake instead used a compressed Certificate message with the frozen OpenSSL 3.5.8 client.",
+  "sameReadMethod": "Separate first GET on a new TLS 1.3 connection per Accept-Encoding with minimal HTTP/2 fields. One SSL read of up to 65,536 bytes was passed to the HTTP/2 decoder at a time. True if both ResponseReceived and DataReceived appeared in the same read. This observation does not count network packets.",
+  "tools": [
+    {
+      "path": "tools/measure-transport.py",
+      "sha256": "4f1e9f97290ab2c62d63d349642c563745556ba5a59a0b60f9d27fcad9155e77"
+    },
+    {
+      "path": "tools/verify-http3.py",
+      "sha256": "07c4f5f1d1fe1ce3768c1b3599182b2ad2b24f5b61ba5a8235fcd3fd74ce03e9"
+    },
+    {
+      "path": "tools/compare-gallery.py",
+      "sha256": "d12ef64b189665916b6cd59973bc25327d61893e183e1616ab2412a04f7ef1be"
+    }
+  ],
+  "before": {
+    "page": {
+      "path": "measurements/page-20261201-alias-local.json",
+      "sha256": "66c5a6c2dfd57de88d4c1c6b61c3463ea3aee4fedf95b31568d37782fdc0b622"
+    },
+    "body": {
+      "html": 1038,
+      "brotli": 376,
+      "gzip": 534,
+      "deflate": 522
+    },
+    "fourGetResponsesMatchedAt": {
+      "http1.1": [
+        "2026-12-11T20:02:48Z",
+        "2026-12-11T20:02:45Z",
+        "2026-12-11T20:02:46Z",
+        "2026-12-11T20:02:47Z"
+      ],
+      "http2": [
+        "2026-12-11T20:02:52Z",
+        "2026-12-11T20:02:49Z",
+        "2026-12-11T20:02:50Z",
+        "2026-12-11T20:02:51Z"
+      ],
+      "http3": [
+        "2026-12-11T20:47:21.574Z",
+        "2026-12-11T20:47:18.369Z",
+        "2026-12-11T20:47:19.458Z",
+        "2026-12-11T20:47:20.521Z"
+      ]
+    },
+    "browser": {
+      "chromium": {
+        "version": "153.0.8010.12",
+        "firstAt": "2026-12-11T20:09:25.628Z",
+        "lastAt": "2026-12-11T20:09:31.506Z",
+        "newContextTransferSize": [
+          676,
+          676,
+          676
+        ],
+        "newContextEncodedBodySize": [
+          376,
+          376,
+          376
+        ],
+        "returnTransferSize": [
+          0,
+          0,
+          0
+        ],
+        "newContextDevToolsEncodedDataLength": [
+          457,
+          457,
+          457
+        ],
+        "returnDevToolsEncodedDataLength": [
+          0,
+          0,
+          0
+        ],
+        "allReturnsFromDiskCache": true
+      },
+      "webkit": {
+        "version": "26.6",
+        "firstAt": "2026-12-11T20:09:33.029Z",
+        "lastAt": "2026-12-11T20:09:39.094Z",
+        "newContextTransferSize": [
+          685,
+          685,
+          685
+        ],
+        "newContextEncodedBodySize": [
+          385,
+          385,
+          385
+        ],
+        "returnTransferSize": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "browserRawSha256": "043c03248ded3636a6718389b1d6ade2fbe7cf3e5bf682ae0b1c4501678c14b0",
+    "desktopTls": {
+      "openssl": "OpenSSL 3.5.10 1 Dec 2026",
+      "medians": {
+        "fresh": 6313,
+        "resumed": 4100,
+        "secondOnFresh": 470,
+        "secondOnResumed": 470
+      },
+      "runs": [
+        {
+          "at": "2026-12-11T20:02:53.488Z",
+          "rawSha256": "539af81e6dae567e8fabb60b531111aae909cae4a02bafd11401bf2586a71dc4",
+          "fresh": {
+            "sent": 2121,
+            "received": 4191,
+            "total": 6312,
+            "aboveBody": 5936,
+            "secondRequestIncrement": 470,
+            "responseHeaderBlockBytes": [
+              63,
+              6
+            ]
+          },
+          "resumed": {
+            "sent": 2200,
+            "received": 1900,
+            "total": 4100,
+            "aboveBody": 3724,
+            "secondRequestIncrement": 470,
+            "responseHeaderBlockBytes": [
+              63,
+              6
+            ]
+          }
+        },
+        {
+          "at": "2026-12-11T20:02:55.851Z",
+          "rawSha256": "0a9754168ea9c7de5eb140a5fbe4854ba9e6c4305a1dcc76c6cac6e02d771da6",
+          "fresh": {
+            "sent": 2121,
+            "received": 4194,
+            "total": 6315,
+            "aboveBody": 5939,
+            "secondRequestIncrement": 470,
+            "responseHeaderBlockBytes": [
+              63,
+              6
+            ]
+          },
+          "resumed": {
+            "sent": 2200,
+            "received": 1900,
+            "total": 4100,
+            "aboveBody": 3724,
+            "secondRequestIncrement": 493,
+            "responseHeaderBlockBytes": [
+              63,
+              29
+            ]
+          }
+        },
+        {
+          "at": "2026-12-11T20:02:58.204Z",
+          "rawSha256": "fbad6ed406a61f0b0f41cc60395ab379a3d82d69fca7fe00c43e279846ba023a",
+          "fresh": {
+            "sent": 2121,
+            "received": 4192,
+            "total": 6313,
+            "aboveBody": 5937,
+            "secondRequestIncrement": 470,
+            "responseHeaderBlockBytes": [
+              63,
+              6
+            ]
+          },
+          "resumed": {
+            "sent": 2200,
+            "received": 1900,
+            "total": 4100,
+            "aboveBody": 3724,
+            "secondRequestIncrement": 470,
+            "responseHeaderBlockBytes": [
+              63,
+              6
+            ]
+          }
+        }
+      ]
+    },
+    "galleryCompressedCertificateBytes": [
+      1509,
+      1509,
+      1509
+    ],
+    "headersAndDataInSameTlsRead": {
+      "identity": false,
+      "identity;q=1": true,
+      "gzip, deflate, br, zstd": true,
+      "br;q=1": true
+    }
+  },
+  "after": {
+    "page": {
+      "path": "measurements/page-20261211-reflow-local.json",
+      "sha256": "bbda42d3a444bfabe4f04642f096b79598e704846cc28e591ff913236d47c111"
+    },
+    "body": {
+      "html": 1084,
+      "brotli": 391,
+      "gzip": 565,
+      "deflate": 553
+    },
+    "fourGetResponsesMatchedAt": {
+      "http1.1": [
+        "2026-12-11T20:52:46Z",
+        "2026-12-11T20:52:43Z",
+        "2026-12-11T20:52:44Z",
+        "2026-12-11T20:52:45Z"
+      ],
+      "http2": [
+        "2026-12-11T20:52:51Z",
+        "2026-12-11T20:52:48Z",
+        "2026-12-11T20:52:49Z",
+        "2026-12-11T20:52:50Z"
+      ],
+      "http3": [
+        "2026-12-11T20:52:55.683Z",
+        "2026-12-11T20:52:52.517Z",
+        "2026-12-11T20:52:53.573Z",
+        "2026-12-11T20:52:54.628Z"
+      ]
+    },
+    "browser": {
+      "chromium": {
+        "version": "153.0.8010.12",
+        "firstAt": "2026-12-11T20:53:02.193Z",
+        "lastAt": "2026-12-11T20:53:08.079Z",
+        "newContextTransferSize": [
+          691,
+          691,
+          691
+        ],
+        "newContextEncodedBodySize": [
+          391,
+          391,
+          391
+        ],
+        "returnTransferSize": [
+          0,
+          0,
+          0
+        ],
+        "newContextDevToolsEncodedDataLength": [
+          472,
+          472,
+          472
+        ],
+        "returnDevToolsEncodedDataLength": [
+          0,
+          0,
+          0
+        ],
+        "allReturnsFromDiskCache": true
+      },
+      "webkit": {
+        "version": "26.6",
+        "firstAt": "2026-12-11T20:53:09.720Z",
+        "lastAt": "2026-12-11T20:53:15.792Z",
+        "newContextTransferSize": [
+          700,
+          700,
+          700
+        ],
+        "newContextEncodedBodySize": [
+          400,
+          400,
+          400
+        ],
+        "returnTransferSize": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "browserRawSha256": "6483fdfb7f4b0e312373fab8be3d677eb73390b0391c11aa3ce512b9272b30e5",
+    "desktopTls": {
+      "openssl": "OpenSSL 3.5.10 1 Dec 2026",
+      "medians": {
+        "fresh": 6329,
+        "resumed": 4115,
+        "secondOnFresh": 485,
+        "secondOnResumed": 485
+      },
+      "runs": [
+        {
+          "at": "2026-12-11T20:53:18.524Z",
+          "rawSha256": "9321d4531d194d6e0e2983103db070190576d8012940e76905319f0f16c8d461",
+          "fresh": {
+            "sent": 2121,
+            "received": 4208,
+            "total": 6329,
+            "aboveBody": 5938,
+            "secondRequestIncrement": 485,
+            "responseHeaderBlockBytes": [
+              63,
+              6
+            ]
+          },
+          "resumed": {
+            "sent": 2200,
+            "received": 1915,
+            "total": 4115,
+            "aboveBody": 3724,
+            "secondRequestIncrement": 485,
+            "responseHeaderBlockBytes": [
+              63,
+              6
+            ]
+          }
+        },
+        {
+          "at": "2026-12-11T20:53:20.864Z",
+          "rawSha256": "10e24ed4a7105a0b39cc6a050d06fd30d96b5980623714e07c16a742d0f8a440",
+          "fresh": {
+            "sent": 2121,
+            "received": 4209,
+            "total": 6330,
+            "aboveBody": 5939,
+            "secondRequestIncrement": 485,
+            "responseHeaderBlockBytes": [
+              63,
+              6
+            ]
+          },
+          "resumed": {
+            "sent": 2200,
+            "received": 1915,
+            "total": 4115,
+            "aboveBody": 3724,
+            "secondRequestIncrement": 508,
+            "responseHeaderBlockBytes": [
+              63,
+              29
+            ]
+          }
+        },
+        {
+          "at": "2026-12-11T20:53:23.204Z",
+          "rawSha256": "061742b16493cf85f48d41303019e7d14afe245aef6fb0fe0f012891c5d545cc",
+          "fresh": {
+            "sent": 2121,
+            "received": 4208,
+            "total": 6329,
+            "aboveBody": 5938,
+            "secondRequestIncrement": 485,
+            "responseHeaderBlockBytes": [
+              63,
+              6
+            ]
+          },
+          "resumed": {
+            "sent": 2200,
+            "received": 1915,
+            "total": 4115,
+            "aboveBody": 3724,
+            "secondRequestIncrement": 485,
+            "responseHeaderBlockBytes": [
+              63,
+              6
+            ]
+          }
+        }
+      ]
+    },
+    "galleryCompressedCertificateBytes": [
+      1509,
+      1509,
+      1509
+    ],
+    "headersAndDataInSameTlsRead": {
+      "identity": false,
+      "identity;q=1": false,
+      "gzip, deflate, br, zstd": true,
+      "br;q=1": true
+    }
+  }
+}

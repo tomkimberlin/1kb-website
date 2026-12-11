@@ -31,11 +31,13 @@ Commit and push finished website changes, then run from the repository root with
 ```sh
 npm run deploy -- YOUR_SSH_HOST
 npm run build
-npm run verify:live
-npm run verify:alias
+npm run verify:live -- --public-pages
+npm run verify:alias -- --public-pages
 ```
 
-Deployment builds a private snapshot into an immutable release: four bodies, `representations.json`, `site.js` and `nginx.conf`. Under the certificate lock it validates nginx, activates and reloads, then requires the exact release marker over the existing private TLS listener and checks all four bodies and encodings through each active serving path. If a check fails, it restores and verifies the previous worker generation. Legacy configurations without a readiness marker report that generation cannot be verified. The private ACME vhost must have a valid trusted certificate for readiness to pass. Server images and host scripts need separate activation.
+The deployment builds a private snapshot containing four bodies, `representations.json`, `site.js` and `nginx.conf`. It uploads those seven files to a new release directory. Under the certificate lock, it compares their SHA-256 manifest with the local snapshot before testing nginx. After activation and reload it requires the exact release marker over the existing private TLS listener and checks all four bodies and encodings through each active serving path. If a check fails, it restores and verifies the previous worker generation. Legacy configurations without a readiness marker report that generation cannot be verified. The private ACME vhost must have a valid trusted certificate for readiness to pass. Server images and host scripts need separate activation.
+
+The [December 11 rollout](../measurements/deployment-20261211-reflow.json) used the existing image. An [offline check](../measurements/audit-20261211-local.json) appended one byte to each upload in turn. The new check stopped all seven attempts before activation. The former fixture accepted all seven because the simulated server and its reference files came from the same upload.
 
 Deployment leaves local `public/` unchanged; the subsequent build refreshes it for [public verification](../TRANSPORT.md#verification). Keep the checkout consistent with the deployed snapshot. A fresh query such as `?v=RELEASE_ID` bypasses the one-day browser cache. Offline deployment regressions: `python3 tools/test_deployment.py`.
 
@@ -59,7 +61,7 @@ For image-only updates, create and inspect the candidate before stopping the cur
 
 A December 2 deployment updated the origin to nginx 1.30.8 with its matching official Alpine njs module. See the [runtime verification](../measurements/deployment-20261202-nginx1308.json) for the rollback image and the before-and-after HTTP and certificate checks.
 
-The December 2 image updates OpenSSL to 3.5.10 with the existing nginx 1.30.7 and TLS patches. The [verified image-only deployment](../measurements/deployment-20261202-openssl3510.json) records the retained rollback image, exact page responses over HTTP/1.1, HTTP/2, and HTTP/3, and matching certificate chains and encodings.
+An earlier image on December 2 updated OpenSSL to 3.5.10 with nginx 1.30.7 and TLS patches. The [verified image-only deployment](../measurements/deployment-20261202-openssl3510.json) records the retained rollback image, exact page responses over HTTP/1.1, HTTP/2, and HTTP/3, and matching certificate chains and encodings.
 
 The October 25 image from source `79fd19662243a6968bbf4e00ddfff1b336000d77` is `sha256:bd2a90f1661d741e5a2788ac19b6054116b5bca44103a8b6a8af6ab09ec127e3`. The [verified deployment](../measurements/deployment-20261025-adjacent.json) records the retained rollback container and current protocol checks. Its `libcrypto.so.3` differs from the earlier fixture library in 29 bytes within the build-date string and GNU build-id descriptor. Independent ELF comparison verified every other byte unchanged; raw library hashes differ. This recorded build-metadata difference is not a transport saving.
 

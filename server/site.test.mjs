@@ -287,8 +287,18 @@ process.on('exit',()=>writeFileSync('calls',String(calls)));
   const reference=runBuild('exhaustive',5988);
   assert.equal(reference.report.brotliSource,'node:zlib');
   assert.equal(reference.report.attempts,5988);
-  const calls=['1.2.0','1.2.1'].includes(process.versions.brotli)?1474:5988;
+  const known=['1.2.0','1.2.1'].includes(process.versions.brotli);
+  const expectedCalls=report=>known?(Object.hasOwn(report.brotliParams,zlibConstants.BROTLI_PARAM_NPOSTFIX)?938:924):5988;
+  const calls=expectedCalls(reference.report);
   assert.deepEqual(runBuild('normal',calls),reference);
+  // An ASCII page can also win in the default grid, with no second window
+  // sweep remaining. Exercise that path as well as the saved-stream tie.
+  const input=join(directory,'index.html');
+  const original=readFileSync(input);
+  writeFileSync(input,'<!doctype html><title>Example</title>');
+  const small=runBuild('exhaustive',5988);
+  assert.deepEqual(runBuild('normal',expectedCalls(small.report)),small);
+  writeFileSync(input,original);
   const tied=fixture('brotli-391/tied.br');
   mkdirSync(join(directory,'compression'));
   // A future encoder can produce a different stock length on this fixture.

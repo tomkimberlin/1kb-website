@@ -10,6 +10,25 @@ import {fileURLToPath} from 'node:url';
 import {brotliCompressSync,brotliDecompressSync,gzipSync,gunzipSync,inflateSync,constants as zlibConstants} from 'node:zlib';
 import {checkComparison,checkColdSnapshot,renderSplitPage,renderMeasuredHistory,renderSplitCandidate} from './check-comparison.mjs';
 import {actualAdjacentBinding} from './check-adjacent-streams.mjs';
+import {failureLabel,publishedNames} from './club-comparison.mjs';
+
+test('gallery failures describe the client result without exposing raw errors',()=>{
+ assert.equal(failureLabel('[SSL: CERTIFICATE_VERIFY_FAILED] details'),'Certificate check failed');
+ assert.equal(failureLabel('read timed out'),'Timeout');
+ assert.equal(failureLabel('unknown error with private context'),'Probe failed');
+});
+
+test('the gallery excludes only the staged page citation until the page ships',()=>{
+ const candidate='measurements/page-staged.json';
+ for(const [doc,marker] of [['README.md','page-sizes'],['COMPARISON.md','comparison:candidate']]) {
+  const link='[Local candidate]('+candidate+')';
+  const block='<!-- '+marker+':start -->\n'+link+' [CPU](measurements/cpu.json)\n<!-- '+marker+':end -->';
+  assert.deepEqual(publishedNames(doc,block,candidate),['cpu.json']);
+  assert.deepEqual(publishedNames(doc,block),['page-staged.json','cpu.json']);
+  assert.deepEqual(publishedNames(doc,block+'\n'+link,candidate),['cpu.json','page-staged.json']);
+  assert.deepEqual(publishedNames('OPTIMIZATION.md',block,candidate),['page-staged.json','cpu.json']);
+ }
+});
 
 const repo=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 const read=p=>JSON.parse(readFileSync(p));
