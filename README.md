@@ -2,33 +2,35 @@
 
 [tomkimberlin.com](https://tomkimberlin.com/) is my personal site. One HTML file, no scripts, no font downloads and no extra requests to display it.
 
-On December 11 I spent **15 Brotli bytes** to keep my email address on the screen at double text size, declare English and add a main landmark. The page used to overflow in 12 of 64 layout checks. It now fits in all 64. [Why the page grew](OPTIMIZATION.md#the-most-expensive-word-on-the-page) · [Browser and build results](measurements/audit-20261211-local.json).
+On December 11 I spent [15 Brotli bytes](OPTIMIZATION.md#the-most-expensive-word-on-the-page) to keep my email address on the screen at double text size, declare English and add a main landmark. I got [two bytes back](OPTIMIZATION.md#i-kept-the-slash) without changing a character. The page fits in all 64 layout checks, up from 52.
+
+Nine cold browser visits through the HTTP/2 measurement relay used a median **7,001 B in 21 IPv4 packets** at an estimated 1,500 B MTU. That includes the request, the response and the connection closing. The separate DNS test adds 508 B on a miss. [Count the packets in both directions](COMPARISON.md#counting-a-cold-browser-visit).
 
 ## Delivery overhead
 
 <!-- delivery-chart:start -->
-The page is **391 B with Brotli**. In the [December 11, 2026 live recheck](docs/delivery-overhead/verified.json), the median was **5,262 B of TLS overhead** through the first response on three fresh connections. The estimated wire overhead through close, including DNS, was 6,954 B. Both figures exclude the encoded page body.
+The page is **389 B with Brotli**. In the [December 11, 2026 live recheck](docs/delivery-overhead/verified.json), the median was **5,262 B of TLS overhead** through the first response on three fresh connections. The estimated wire overhead through close, including DNS, was 6,954 B. Both figures exclude the encoded page body.
 
-![Cold HTTP/2 TLS overhead. The September Cloudflare Worker hosting test measured 6,203 B. A separate December 11, 2026 comparison measured 5,414 B for stock nginx and 4,423 B for optimized nginx.](docs/delivery-overhead/delivery-overhead.svg#gh-light-mode-only) ![Cold HTTP/2 TLS overhead. The September Cloudflare Worker hosting test measured 6,203 B. A separate December 11, 2026 comparison measured 5,414 B for stock nginx and 4,423 B for optimized nginx.](docs/delivery-overhead/delivery-overhead-dark.svg#gh-dark-mode-only)
+![Cold HTTP/2 TLS overhead. The September Cloudflare Worker hosting test measured 6,203 B. A separate December 11, 2026 comparison measured 5,415 B for stock nginx and 4,441 B for optimized nginx.](docs/delivery-overhead/delivery-overhead.svg#gh-light-mode-only) ![Cold HTTP/2 TLS overhead. The September Cloudflare Worker hosting test measured 6,203 B. A separate December 11, 2026 comparison measured 5,415 B for stock nginx and 4,441 B for optimized nginx.](docs/delivery-overhead/delivery-overhead-dark.svg#gh-dark-mode-only)
 
-The optimized server used **991 B (18%)** less TLS overhead in this [controlled test](docs/delivery-overhead/). The Cloudflare bar comes from a separate September hosting test.
+The optimized server used **974 B (18%)** less TLS overhead in this [controlled test](docs/delivery-overhead/). The Cloudflare bar comes from a separate September hosting test.
 <!-- delivery-chart:end -->
 
 <details>
 <summary>Page sizes and 1KB Club scanner result</summary>
 
 <!-- page-sizes:start -->
-| Measurement | Scope | Verified live December 11, 2026 | [Local candidate](measurements/page-20261211-brotli-local.json) |
-| --- | --- | ---: | ---: |
-| Brotli response body | Encoded page body | 391 B | 389 B |
-| Gzip response body | Encoded page body | 565 B | 565 B |
-| Deflate response body | Encoded page body | 553 B | 553 B |
-| Raw HTML | Decoded page | 1,084 B | 1,084 B |
+| Measurement | Scope | Verified live December 11, 2026 |
+| --- | --- | ---: |
+| Brotli response body | Encoded page body | 389 B |
+| Gzip response body | Encoded page body | 565 B |
+| Deflate response body | Encoded page body | 553 B |
+| Raw HTML | Decoded page | 1,084 B |
 <!-- page-sizes:end -->
 
-On December 11, 2026, [Chromium measured 472 B](COMPARISON.md#what-a-visit-cost-on-december-11-2026) for the received document in a fresh context and 0 B on a cached return. The 1 KB budget applies to the transfer. The decoded source is 1,084 B.
+On December 11, 2026, [Brave measured 470 B](COMPARISON.md#delay-loss-and-a-second-visit) for the received HTTP/2 document in DevTools and 0 B on a cached return. The 1 KB budget applies to the transfer. The decoded source is 1,084 B.
 
-[1KB Club’s scanner](https://1kb.club/submit/) measured **472 B** on October 5, 2026. The identical number is a coincidence. That [DebugBear result](https://www.debugbear.com/test/website-speed/Gv3z2tDz/overview) belongs to the October page. [Saved scan](measurements/debugbear-20261005.json).
+[1KB Club’s scanner](https://1kb.club/submit/) measured **472 B** on October 5, 2026. That [DebugBear result](https://www.debugbear.com/test/website-speed/Gv3z2tDz/overview) belongs to the October page. [Saved scan](measurements/debugbear-20261005.json).
 
 </details>
 
@@ -43,7 +45,7 @@ npm run check
 npm run check:measurements
 ```
 
-`index.html` is the source. The build writes HTML, Brotli, gzip, deflate and nginx’s preload snapshot to `public/` and records their sizes in [build-report.json](build-report.json). [Local browser checks](measurements/page-20261211-reflow-local.json) and [live verification](measurements/deployment-20261211-reflow.json).
+`index.html` is the source. The build writes HTML, Brotli, gzip, deflate and nginx’s preload snapshot to `public/` and records their sizes in [build-report.json](build-report.json). [Local browser checks](measurements/page-20261211-brotli-local.json) and [live verification](measurements/deployment-20261211-brotli.json).
 
 Skipping duplicate Brotli settings cut the median local build time from 438 ms to 311 ms over 12 alternating pairs. The deployment now checks all seven uploaded files against the local snapshot before activation. [Build and upload tests](measurements/audit-20261211-local.json).
 

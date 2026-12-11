@@ -7,10 +7,16 @@ The top line of the [main README](../../README.md#delivery-overhead) comes from 
 ## Latest before and after
 
 <!-- paired-sample:start -->
-On December 11, 2026, median TLS overhead **held at 5,263 B**. The Brotli body went from 376 B to 391 B. Total TLS traffic through the first page went from 5,639 B to 5,654 B. Each median comes from three fresh connections. [Paired samples](../../measurements/club/20261211T205240Z.json).
+On December 11, 2026, median TLS overhead **held at 5,263 B**. The Brotli body went from 391 B to 389 B. Total TLS traffic through the first page went from 5,654 B to 5,652 B. Each median comes from three fresh connections. [Paired samples](../../measurements/club/20261211T224249Z.json).
 <!-- paired-sample:end -->
 
-## December 11 cross-check
+## December 11 check of the 389 B page
+
+The three separate chart runs each measured 5,651 B in both directions through the first response, including the 389 B page. That leaves 5,262 B above the body. The [browser packet counts](../../COMPARISON.md#counting-a-cold-browser-visit) go further, through connection close. A fresh Brave document measured 470 B in DevTools, 689 B in Navigation Timing and 0 B on return. [All four encodings, TLS and cache checks](../../measurements/transfer-20261211-brotli.json).
+
+Both nginx images used the same newly generated test chain for this comparison. The [earlier chart on December 11](https://github.com/tomkimberlin/1kb-website/blob/65914961b4fc63716af5e8d17fce03c8404dcf02/docs/delivery-overhead/verified.json) used a different disposable chain and measured 5,414 B for stock and 4,423 B for optimized nginx. Compare the two servers within each run. The live handshake used the public chain in both runs.
+
+## Earlier December 11 check of the 391 B page
 
 A second public run after the [December deployment](../../measurements/deployment-20261211-reflow.json) put overhead at **5,262 B** (5,263 / 5,262 / 5,262). Adding the 391 B body gives 5,653 B. The estimate including TCP/IP through close and DNS was 6,954 B above the body. A one-byte swing is within the variation between connections.
 
@@ -31,9 +37,9 @@ The [latest 1KB Club comparison](../../COMPARISON.md#latest-1kb-club-comparison)
 <!-- controlled:start -->
 | December 11, 2026 | TLS overhead | Encoded body subtracted |
 | --- | ---: | ---: |
-| Stock nginx 1.30.4 | 5,414 B | 1,084 B |
-| Optimized nginx 1.30.8 | 4,423 B | 391 B |
-| Stock nginx with precompressed HTML, 1.30.4 | 5,428 B | 391 B |
+| Stock nginx 1.30.4 | 5,415 B | 1,084 B |
+| Optimized nginx 1.30.8 | 4,441 B | 389 B |
+| Stock nginx with precompressed HTML, 1.30.4 | 5,430 B | 389 B |
 <!-- controlled:end -->
 
 The chart uses the first two rows. In the third, stock nginx serves the same Brotli file as the optimized server. Subtracting each entire body keeps compression savings out of the result. Headers and framing can still differ.
@@ -66,13 +72,16 @@ set -eu
 npm run build
 stage=$(mktemp -d /tmp/onekb-default-reference-XXXXXX)
 ref=docs/delivery-overhead/default-reference
-sh tools/collect-gallery.sh "$stage/live" --own
+# Use a separate source port range if the six-site probe has just run.
+GALLERY_PORT=47530 sh tools/collect-gallery.sh "$stage/live" --own
 python3 "$ref/prepare-fixture.py" --repo "$PWD" --out "$stage/source"
 tar -C "$stage/source" -cf "$stage/input.tar" .
 rm "$stage/source/key.pem"
 sh "$ref/run-fixtures.sh" "$stage" "reference-$(date +%s)"
 python3 "$ref/summarize.py" "$stage/results" > "$stage/fixture.json"
 ```
+
+Check all three results before importing. A source port still in use can fail before any request leaves the client. Keep the failed attempt separate and repeat all three rounds with free ports.
 
 3. On the rendering machine, point `stage` at the directory containing `fixture.json` and `live/`. Use Node.js and Sharp 0.35.5. Check the public browser cache with three fresh contexts and three returns. Run `python3 tools/measure-transport.py --out NEW_FILE` three times for fresh, resumed and connection-reuse counters. Record them separately from the chart.
 

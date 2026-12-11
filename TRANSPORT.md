@@ -2,7 +2,7 @@
 
 The page size in [build-report.json](build-report.json) covers the response body. Total traffic also includes request and response headers, TLS, DNS and network framing. Connection reuse, browser caching and client behavior affect that total.
 
-See the [latest verified page and connection measurements](COMPARISON.md). The [October 23 deployment](measurements/deployment-20261023-len.json) and [its connection measurements](measurements/overhead-20261023-len.json) describe the 389 B Brotli version served at the time.
+The [December 11 packet counts](COMPARISON.md#counting-a-cold-browser-visit) include the encoded body in both protocols and separate browser socket counters from IPv4 estimates. The [ledger](measurements/wire-20261211-brotli.json) includes ACKs, probes and connection close. The [October 23 deployment](measurements/deployment-20261023-len.json) and [its connection measurements](measurements/overhead-20261023-len.json) describe the 389 B Brotli version served at the time.
 
 ## Main website
 

@@ -67,6 +67,14 @@ I tried giving the browser one place to split the address with `<wbr>`. That sti
 
 The bill on December 11 was **15 bytes**. Brotli went from 376 to 391. The regular version and the 24px versions still matched the old screenshots, right down to the focus outline on each of the nine links. [Browser comparisons](measurements/page-20261211-reflow-local.json) · [What crossed the network](COMPARISON.md#what-a-visit-cost-on-december-11-2026).
 
+## I kept the slash
+
+I took the last slash off a link. The HTML got a byte shorter. So did the gzip file. The Brotli file came out **one byte bigger** than the best version with the slash.
+
+I ended up keeping the entire page, right down to the last space. I gave Brotli one more instruction instead. That cost four bits in the stream, but the tables that tell the browser how to read it got 18 bits shorter. Two fewer bits of padding made it an even 16. [391 bytes became 389](measurements/audit-20261211-brotli-local.json).
+
+Then I counted the packets. The browser spent 1,734 bytes saying hello in [one of the runs](COMPARISON.md#one-http2-visit-down-to-the-acks). The whole visit took 7,001 bytes before DNS. I can find my two bytes in there. I can't tell you the page painted any faster.
+
 ## Let the compressor settle arguments
 
 HTML permits some closing tags and attribute quotes to be omitted. Those are straightforward savings. After that, the results get less intuitive.
@@ -77,10 +85,10 @@ The build compares thousands of Brotli settings and checks that every compressed
 
 On the December 1 page, 4,514 settings produced the same stream as an earlier setting. Skipping those calls reduced the median local build from 0.86 to 0.39 seconds. [Benchmark and reproduction](measurements/build-grid-20261201-local.json).
 
-On December 11, the new HTML took 415 bytes with the best stock Brotli setting I tried. The [saved encoding plan](measurements/encoding-plan-20261211-reflow.json) gets those same characters into 391. Gzip takes 565 and deflate 553. To rebuild the three streams from that plan, use a new output directory.
+On December 11, the new HTML took 415 bytes with the best stock Brotli setting I tried. The [first encoding](measurements/encoding-plan-20261211-reflow.json) got it down to 391. The [second](measurements/encoding-plan-20261211-brotli.json) fits in 389. Gzip stayed at 565 and deflate at 553. To reproduce all three, use a new output directory.
 
 ```sh
-python3 tools/reproduce-page-parse.py OUTPUT --input index.html --plan measurements/encoding-plan-20261211-reflow.json
+python3 tools/reproduce-page-parse.py OUTPUT --input index.html --plan measurements/encoding-plan-20261211-brotli.json
 ```
 
 There was an easier win in the build. Asking the encoder the same question twice still takes time. On the two Brotli versions I checked, 1.2.0 and 1.2.1, the search can skip duplicate work. With the new page and Brotli 1.2.0 that took 938 calls instead of 1,474 for the same 5,988 settings. [Twelve alternating pairs](measurements/audit-20261211-local.json) took a median 438 ms before and 311 ms after. The build report and every output byte matched. An unfamiliar Brotli version gets the full search.

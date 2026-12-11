@@ -1,0 +1,161 @@
+{
+  "url": "https://tomkimberlin.com/",
+  "date": "2026-12-11",
+  "comparison": {
+    "path": "measurements/transfer-20261211-brotli.json",
+    "sha256": "bd6f266ece4bf277c115d536d00587b4f1542906a24a45dcdc5db474ca6dc949"
+  },
+  "method": {
+    "run": "Nine fresh isolated Brave Origin 158.0.8127.92 processes per arm per release. Rotate arm order. Mobile 390 × 844, JavaScript off, ordinary certificate checks, no cache, one GET, no redirects, no scripts or subresources. Check decoded source, length, language, main landmark, viewport and all nine links. Normal h2, or force h3 only on this origin. AES-128-GCM with X25519MLKEM768. No changes to server protocol, trust, certificate or DNS.",
+    "end": "Close client 750 ms after document Network.loadingFinished. Include closure. The TCP observer waits a further 1 s after write shutdown and requires both FINs. Direct NetLog ends at browser shutdown, so later peer traffic is unobservable.",
+    "direct": "Default-level browser NetLog, origin HTTP/2 session socket. Sum raw socket events from SSL_CONNECT start through close. Handshake ends at SSL_CONNECT completion. Sum plaintext SSL socket counters separately. Remainder includes one ticket and record overhead. A document is a subset of HTTP, HTTP is a subset of TLS.",
+    "hop": "Same browser through a single-origin CONNECT relay without TLS termination. Measure only public IPv4 TCP leg of the Linux probe, first SYN through end. Local CONNECT and instrumentation links excluded. Bind kernel filter for both addresses and ports before SYN. Zero kernel drops. Both TLS streams hashed and size-matched end to end. Preserve sequence overlaps. Relay can change timing and packetization. No direct Mac packet capture.",
+    "h3": "Count direct NetLog UDP events from the first datagram through close. One IPv4 datagram per event assumed, plus 28 B UDP/IPv4. Merge CRYPTO byte ranges per direction and encryption level and STREAM ranges per direction and stream. Distinguish stream zero from the other streams. Sum logged padding. Residual includes framing, control and authentication. No reported loss or retransmission sends. No observation of underlying IP fragmentation or late server packets.",
+    "network": "All totals are bidirectional and exclude link-layer frames, DNS unless added separately, and upstream resolver work. Estimate 1500 MTU by splitting observed TCP payload into at most 1448 B and adding 52 B per extra segment. Does not infer physical packet boundaries or undo possible ACK coalescing.",
+    "dns": "Independent gallery IPv4 resolver profile on both sides of release. A, AAAA and HTTPS each requested once per round, three rounds. Count UDP message lengths plus 28 B each way. A resolver hit sending no packets adds zero. These are separate scenarios, not an assertion about browser DNS or recursive traffic.",
+    "artifact": "Private observation hash concatenates the sanitized per-run records in direct, hop, h3 order by increasing trial. The numeric ledgers omit addresses, keys, payloads and user data."
+  },
+  "dns": {
+    "messageColumns": "query type, sent DNS B, received DNS B",
+    "messages": [
+      [1,34,50],
+      [28,34,94],
+      [65,34,94]
+    ],
+    "ipv4": [3,3,186,322],
+    "ipv4Columns": "client packets, server packets, client B, server B"
+  },
+  "columns": {
+    "direct": "trial, close delay ms, DevTools B, handshake sent/received B, ticket and wrappers sent/received B, h2 sent/received B, TLS sent/received B",
+    "hop": "direct columns, observed client packets, server packets, client B, server B, 1500 MTU estimate client packets, server packets, client B, server B, packet ledger in observation order",
+    "hopLedger": "Signed observed IP length. + client, - server. S setup, H handshake, B both handshake and application phase, D post-handshake data, A standalone ACK, R repeated data, F close. All data-bearing TCP/IP headers are 52 B. Never add TLS to IP totals.",
+    "h3": "trial, close delay ms, DevTools B, estimated IPv4 client packets, server packets, client B, server B, CRYPTO sent/received B including ticket, STREAM sent/received B, stream zero sent/received B, padding sent/received B, remaining UDP payload sent/received B, client and server IPv4 ledgers",
+    "h3Ledger": "Each item is one datagram including 28 B UDP/IP. H CRYPTO, S STREAM, M both, A ACK only or ACK with padding, P ping, L 1472 B UDP ping with padding, C other control, F close. A packet with application data may also acknowledge bytes."
+  },
+  "before": {
+    "page": {
+      "path": "measurements/page-20261211-reflow-local.json",
+      "sha256": "bbda42d3a444bfabe4f04642f096b79598e704846cc28e591ff913236d47c111"
+    },
+    "direct": [
+      [2,751,472,1894,2887,66,115,534,496,2494,3498],
+      [3,752,472,1862,2887,66,115,534,496,2462,3498],
+      [4,752,472,1798,2886,66,115,534,496,2398,3497],
+      [5,751,472,1798,2886,66,115,534,496,2398,3497],
+      [6,751,472,1862,2886,66,137,534,496,2462,3519],
+      [7,752,472,1894,2885,66,115,534,496,2494,3496],
+      [8,751,472,1798,2886,66,137,534,496,2398,3519],
+      [9,752,472,1830,2886,66,115,534,496,2430,3497],
+      [10,753,472,1830,2886,66,137,534,496,2430,3519]
+    ],
+    "hop": [
+      [2,753,472,1798,2887,66,93,534,496,2398,3476,11,8,2978,3900,12,8,3030,3900,"S+60 S-60 S+52 H+1786 A-52 H-1500 A+52 H-1491 A+52 H+116 D+621 D-123 D-570 A+52 D+83 A-52 F+52 F-52 F+52"],
+      [3,752,472,1798,2885,66,93,534,496,2398,3474,12,9,3042,5387,13,9,3094,5387,"S+60 S-60 S+52 H+1786 A-52 H-1500 A+52 H-1489 A+52 B+685 R-1489 A+64 D-123 A+52 D-570 A+52 D+83 A-52 F+52 F-52 F+52"],
+      [4,753,472,1830,2885,66,93,534,496,2430,3474,9,7,2906,3846,10,8,2958,3898,"S+60 S-60 S+52 H+1818 A-52 H-2937 A+52 B+685 D-123 D-570 A+52 D+83 A-52 F+52 F-52 F+52"],
+      [5,753,472,1798,2886,66,115,534,496,2398,3497,11,9,2978,3973,12,9,3030,3973,"S+60 S-60 S+52 H+1786 A-52 H-1500 A+52 H-1490 A+52 H+116 D+621 D-123 D-89 A+52 D-555 D+83 A-52 F+52 F-52 F+52"],
+      [6,753,472,1894,2887,66,115,534,496,2494,3498,11,9,3074,3974,12,9,3126,3974,"S+60 S-60 S+52 H+1882 A-52 H-1500 A+52 H-1491 A+52 H+116 D+621 D-123 D-89 A+52 D-555 D+83 A-52 F+52 F-52 F+52"],
+      [7,751,472,1862,2885,66,93,534,496,2462,3474,10,9,2990,3950,11,9,3042,3950,"S+60 S-60 S+52 H+1850 A-52 A-52 H-1500 A+52 H-1489 A+52 B+685 D-123 D-570 A+52 D+83 A-52 F+52 F-52 F+52"],
+      [8,752,472,1894,2885,66,93,534,496,2494,3474,10,7,3022,3846,11,8,3074,3898,"S+60 S-60 S+52 H+1882 A-52 H-2937 A+52 B+208 D+529 D-123 D-570 A+52 D+83 A-52 F+52 F-52 F+52"],
+      [9,752,472,1862,2887,66,115,534,496,2462,3498,11,9,3042,3974,12,9,3094,3974,"S+60 S-60 S+52 H+1850 A-52 H-1500 A+52 H-1491 A+52 B+208 D+529 D-123 D-98 A+52 D-546 D+83 A-52 F+52 F-52 F+52"],
+      [10,753,472,1894,2887,66,93,534,496,2494,3476,11,8,3074,3900,12,8,3126,3900,"S+60 S-60 S+52 H+1882 A-52 H-1500 A+52 H-1491 A+52 H+116 D+621 D-123 D-570 A+52 D+83 A-52 F+52 F-52 F+52"]
+    ],
+    "h3": [
+      [2,752,439,14,15,5168,5865,1799,2961,480,449,428,439,1850,1465,647,570,"H1278 H1278 A1278 A79 P77 H113 S108 S512 A71 A71 A71 A71 A71 F90","A79 H1228 H1228 H761 A80 M154 S492 C49 P49 P49 P49 P49 P49 P49 L1500"],
+      [3,752,439,13,11,5098,5669,1759,2961,479,449,428,439,1892,1457,604,494,"H1278 H1278 A1278 A79 P77 H113 S107 S512 A71 A71 A72 A72 F90","A79 H1228 H1228 H761 A80 M154 S492 C49 P49 P49 L1500"],
+      [4,752,439,14,15,5170,5864,1737,2960,482,449,428,439,1912,1465,647,570,"H1278 H1278 A1278 A79 P77 H113 S110 S512 A71 A71 A71 A71 A71 F90","A79 H1228 H1228 H760 A80 M154 S492 C49 P49 P49 P49 P49 P49 P49 L1500"],
+      [5,752,439,14,13,5174,5768,1792,2962,484,449,428,439,1857,1461,649,532,"H1278 H1278 A1278 A79 P77 H113 S112 S512 A71 A71 A71 A72 A72 F90","A79 H1228 H1228 H762 A80 M154 S492 C49 P49 P49 P49 P49 L1500"],
+      [6,752,439,14,15,5173,5864,1729,2960,485,449,428,439,1920,1465,647,570,"H1278 H1278 A1278 A79 P77 H113 S113 S512 A71 A71 A71 A71 A71 F90","A79 H1228 H1228 H760 A80 M154 S492 C49 P49 P49 P49 P49 P49 P49 L1500"],
+      [7,752,439,14,14,5172,7267,1769,2961,483,449,428,439,1880,2914,648,551,"H1278 H1278 A1278 A79 P77 H113 S111 S512 A71 A71 A72 A71 A71 F90","A79 H1228 H1228 H761 A80 M154 S492 C49 P49 P49 L1500 P49 P49 L1500"],
+      [8,751,439,14,15,5174,5864,1798,2960,486,449,428,439,1851,1465,647,570,"H1278 H1278 A1278 A79 P77 H113 S114 S512 A71 A71 A71 A71 A71 F90","A79 H1228 H1228 H760 A80 M154 S492 C49 P49 P49 P49 P49 P49 P49 L1500"],
+      [9,752,439,12,9,5032,5571,1794,2961,484,449,428,439,1855,1453,563,456,"H1278 H1278 A1278 A79 P77 H113 S112 S512 A71 A72 A72 F90","A79 H1228 H1228 H761 A80 M154 S492 C49 L1500"],
+      [10,753,439,14,13,5173,5767,1731,2961,483,449,428,439,1920,1461,647,532,"H1278 H1278 A1278 A79 P77 H113 S111 S512 A71 A71 A71 A72 A72 F90","A79 H1228 H1228 H761 A80 M154 S492 C49 P49 P49 P49 P49 L1500"]
+    ],
+    "startedUTC": ["2026-12-11T22:29:29.148Z","2026-12-11T22:30:41.003Z"],
+    "privateObservationBytesSHA256": "8645231ee02e091c3c4820dd5fe2c99371aabed378db511a75cb24eaf9192f5e"
+  },
+  "after": {
+    "page": {
+      "path": "measurements/page-20261211-brotli-local.json",
+      "sha256": "fa5d20d2063cb112f3fa7bfac2c97f0009b888a791d8865573b7f80a4f06ddac"
+    },
+    "direct": [
+      [2,751,470,1798,2886,66,115,534,494,2398,3495],
+      [3,751,470,1894,2886,66,93,534,494,2494,3473],
+      [4,751,470,1894,2887,66,115,534,494,2494,3496],
+      [5,751,470,1862,2887,66,93,534,494,2462,3474],
+      [6,752,470,1894,2886,66,115,534,494,2494,3495],
+      [7,751,470,1862,2886,66,115,534,494,2462,3495],
+      [8,751,470,1798,2886,66,115,534,494,2398,3495],
+      [9,752,470,1894,2886,66,115,534,494,2494,3495],
+      [10,752,470,1830,2886,66,115,534,494,2430,3495]
+    ],
+    "hop": [
+      [2,751,470,1830,2887,66,115,534,494,2430,3496,11,9,3010,3972,12,9,3062,3972,"S+60 S-60 S+52 H+1818 A-52 H-1500 A+52 H-1491 A+52 H+116 D+621 D-123 D-89 A+52 D-553 D+83 A-52 F+52 F-52 F+52"],
+      [3,751,470,1798,2886,66,115,534,494,2398,3495,11,9,2978,3971,12,9,3030,3971,"S+60 S-60 S+52 H+1786 A-52 H-1500 A+52 H-1490 A+52 B+208 D+529 D-123 D-98 A+52 D-544 D+83 A-52 F+52 F-52 F+52"],
+      [4,751,470,1798,2886,66,115,534,494,2398,3495,11,9,2978,3971,12,9,3030,3971,"S+60 S-60 S+52 H+1786 A-52 H-1500 A+52 H-1490 A+52 H+116 D+621 D-123 D-89 A+52 D-553 D+83 A-52 F+52 F-52 F+52"],
+      [5,752,470,1798,2885,66,93,534,494,2398,3472,10,7,2926,3844,11,8,2978,3896,"S+60 S-60 S+52 H+1786 A-52 H-2937 A+52 H+116 D+621 D-123 D-568 A+52 D+83 A-52 F+52 F-52 F+52"],
+      [6,751,470,1830,2886,66,93,534,494,2430,3473,11,8,3010,3897,12,8,3062,3897,"S+60 S-60 S+52 H+1818 A-52 H-1500 A+52 H-1490 A+52 H+116 D+621 D-123 D-568 A+52 D+83 A-52 F+52 F-52 F+52"],
+      [7,752,470,1830,2886,66,115,534,494,2430,3495,10,8,2958,3919,11,9,3010,3971,"S+60 S-60 S+52 H+1818 A-52 H-2938 A+52 H+116 D+621 D-123 D-89 A+52 D-553 D+83 A-52 F+52 F-52 F+52"],
+      [8,751,470,1894,2885,66,115,534,494,2494,3494,11,9,3074,3970,12,9,3126,3970,"S+60 S-60 S+52 H+1882 A-52 H-1500 A+52 H-1489 A+52 H+116 D+621 D-123 D-89 A+52 D-553 D+83 A-52 F+52 F-52 F+52"],
+      [9,752,470,1798,2887,66,115,534,494,2398,3496,11,9,2978,3972,12,9,3030,3972,"S+60 S-60 S+52 H+1786 A-52 H-1500 A+52 H-1491 A+52 B+208 D+529 D-123 D-98 A+52 D-544 D+83 A-52 F+52 F-52 F+52"],
+      [10,751,470,1862,2885,66,115,534,494,2462,3494,10,8,2990,3918,11,9,3042,3970,"S+60 S-60 S+52 H+1850 A-52 H-2937 A+52 H+116 D+621 D-123 D-89 A+52 D-553 D+83 A-52 F+52 F-52 F+52"]
+    ],
+    "h3": [
+      [2,752,437,12,9,5033,5570,1792,2962,485,447,428,437,1859,1453,561,456,"H1278 H1278 A1278 A79 P77 H113 S113 S512 A71 A72 A72 F90","A79 H1228 H1228 H762 A80 M154 S490 C49 L1500"],
+      [3,751,437,14,15,5163,7284,1761,2962,480,447,428,437,1890,2918,640,537,"H1278 H1278 A1278 A79 H113 S108 S512 A71 A71 A72 A71 A71 A71 F90","A79 H1228 H1228 H762 M154 S490 C49 P49 P49 P49 P49 L1500 P49 P49 L1500"],
+      [4,751,437,14,15,5171,5863,1793,2961,483,447,428,437,1858,1465,645,570,"H1278 H1278 A1278 A79 P77 H113 S111 S512 A71 A71 A71 A71 A71 F90","A79 H1228 H1228 H761 A80 M154 S490 C49 P49 P49 P49 P49 P49 P49 L1500"],
+      [5,751,437,12,9,5033,5568,1826,2960,485,447,428,437,1823,1453,563,456,"H1278 H1278 A1278 A79 P77 H113 S113 S512 A71 A72 A72 F90","A79 H1228 H1228 H760 A80 M154 S490 C49 L1500"],
+      [6,752,437,15,16,5240,7363,1822,2961,480,447,428,437,1827,2918,691,589,"H1278 H1278 A1278 A79 P77 H113 S108 S512 A71 A71 A71 A72 A71 A71 F90","A79 H1228 H1228 H761 A80 M154 S490 C49 P49 P49 P49 P49 L1500 P49 P49 L1500"],
+      [7,751,437,14,14,5175,7266,1725,2962,486,447,428,437,1926,2914,646,551,"H1278 H1278 A1278 A79 P77 H113 S114 S512 A71 A72 A71 A71 A71 F90","A79 H1228 H1228 H762 A80 M154 S490 C49 P49 P49 L1500 P49 P49 L1500"],
+      [8,750,437,12,9,5029,5570,1824,2962,481,447,428,437,1825,1453,563,456,"H1278 H1278 A1278 A79 P77 H113 S109 S512 A71 A72 A72 F90","A79 H1228 H1228 H762 A80 M154 S490 C49 L1500"],
+      [9,752,437,15,16,5245,7363,1765,2961,485,447,428,437,1884,2918,691,589,"H1278 H1278 A1278 A79 P77 H113 S113 S512 A71 A71 A72 A71 A71 A71 F90","A79 H1228 H1228 H761 A80 M154 S490 C49 P49 P49 P49 P49 L1500 P49 P49 L1500"],
+      [10,752,437,14,15,5171,5862,1727,2960,483,447,428,437,1922,1465,647,570,"H1278 H1278 A1278 A79 P77 H113 S111 S512 A71 A71 A71 A71 A71 F90","A79 H1228 H1228 H760 A80 M154 S490 C49 P49 P49 P49 P49 P49 P49 L1500"]
+    ],
+    "startedUTC": ["2026-12-11T22:39:47.389Z","2026-12-11T22:40:56.466Z"],
+    "privateObservationBytesSHA256": "110b99342f4fbd76ea9de97120ef6e219a0fc02d367211e4b57e6e7b4d28ad8f"
+  },
+  "sensitivity": {
+    "method": "Offline aioquic 1.3.0 TLS 1.3 and HTTP/3 event loop, a separate test-only P-256 chain and verified client trust, one GET after handshake, representative headers from tools/measure-transport.py, published encoded files. Equal one-way delay, no bandwidth limit or jitter. Count all datagrams at send, including the dropped one and UDP + IPv4. Close 750 ms after response completion and drain 1 s. Twelve alternating pairs per condition. Not Brave or the public server.",
+    "conditions": {
+      "first": "drop the initial client datagram once",
+      "flight": "drop the first server datagram once",
+      "response": "drop the first server datagram carrying the page once",
+      "resumed": "reconnect with a confirmed TLS ticket after the loss-free trial, still send a GET",
+      "none": "fresh handshake, no loss"
+    },
+    "columns": "RTT ms, condition, body B, min/median/max IPv4 B, median datagrams, median completion ms, median dropped IPv4 B",
+    "results": [
+      [1,"none",391,5554,5555.0,5556,9.0,2.0,0.0],
+      [1,"none",389,5553,5553.0,5554,9.0,2.0,0.0],
+      [1,"first",391,6782,6783.0,6784,10.0,202.0,1228.0],
+      [1,"first",389,6780,6781.0,6782,10.0,202.0,1228.0],
+      [1,"flight",391,7432,8234.0,8237,12.0,3.0,1228.0],
+      [1,"flight",389,8231,8233.0,8235,12.0,3.0,1228.0],
+      [1,"response",391,6564,6565.0,6566,14.0,31.969,703.0],
+      [1,"response",389,6560,6561.0,6562,14.0,31.969,701.0],
+      [1,"resumed",391,4565,4565.0,4565,7.0,2.0,0.0],
+      [1,"resumed",389,4563,4563.0,4563,7.0,2.0,0.0],
+      [40,"none",391,5615,5615.0,5616,10.0,80.0,0.0],
+      [40,"none",389,5613,5614.0,5615,10.0,80.0,0.0],
+      [40,"first",391,6843,6844.0,6845,11.0,280.0,1228.0],
+      [40,"first",389,6841,6842.0,6843,11.0,280.0,1228.0],
+      [40,"flight",391,8294,8296.0,8298,13.0,120.0,1228.0],
+      [40,"flight",389,8292,8294.0,8296,13.0,120.0,1228.0],
+      [40,"response",391,6564,6565.0,6566,14.0,220.875,703.0],
+      [40,"response",389,6560,6561.0,6562,14.0,220.875,701.0],
+      [40,"resumed",391,4626,4626.0,4626,8.0,80.0,0.0],
+      [40,"resumed",389,4624,4624.0,4624,8.0,80.0,0.0],
+      [125,"none",391,5615,5616.0,5617,10.0,250.0,0.0],
+      [125,"none",389,5614,5614.0,5615,10.0,250.0,0.0],
+      [125,"first",391,6843,6844.0,6845,11.0,450.0,1228.0],
+      [125,"first",389,6842,6842.0,6843,11.0,450.0,1228.0],
+      [125,"flight",391,8294,8296.0,8298,13.0,375.0,1228.0],
+      [125,"flight",389,8292,8294.0,8296,13.0,375.0,1228.0],
+      [125,"response",391,6564,6565.0,6566,14.0,632.594,703.0],
+      [125,"response",389,6560,6561.0,6562,14.0,632.594,701.0],
+      [125,"resumed",391,4626,4626.0,4626,8.0,250.0,0.0],
+      [125,"resumed",389,4624,4624.0,4624,8.0,250.0,0.0]
+    ],
+    "privateRowsSha256": "dcb0a23cf8d0947046c86664951bcaf9059855e961e08a24d354164cafc5776f"
+  }
+}

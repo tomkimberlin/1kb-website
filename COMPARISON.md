@@ -3,14 +3,76 @@
 <!-- comparison:current:start -->
 ## Latest verified page
 
-On 2026-12-11, the [live responses](measurements/deployment-20261211-reflow.json) matched the [local build](measurements/page-20261211-reflow-local.json) byte for byte. The bodies measured **1,084 B HTML, 391 B Brotli, 565 B gzip and 553 B deflate**. The transfer measurements below also account for delivery overhead.
+On 2026-12-11, the [live responses](measurements/deployment-20261211-brotli.json) matched the [local build](measurements/page-20261211-brotli-local.json) byte for byte. The bodies measured **1,084 B HTML, 389 B Brotli, 565 B gzip and 553 B deflate**. The transfer measurements below also account for delivery overhead.
 <!-- comparison:current:end -->
 
-<!-- comparison:candidate:start -->
-## Local page build awaiting verification
+## Counting a cold browser visit
 
-The [local build](measurements/page-20261211-brotli-local.json) measures **1,084 B HTML, 389 B Brotli, 565 B gzip and 553 B deflate**. Live verification and transfer measurements are pending.
-<!-- comparison:candidate:end -->
+**7,001 B in 21 IPv4 packets** was the median estimate for the 389 B page over HTTP/2 on December 11, 2026. That includes both directions through connection close. A separate DNS test adds 508 B in six packets for **7,509 B**. A cache hit that avoids all resolver traffic adds zero. Those two cases bracket this particular lookup test. A different resolver can cost more.
+
+Nine new Brave Origin processes per route loaded each release. Each got the same 1,084 B HTML in one response, with no other requests to display it. The [packet ledger](measurements/wire-20261211-brotli.json) keeps every run, including the retransmission. Ranges below cover the smallest and largest observations. Packet estimates omit DNS unless specified.
+
+| Both directions, including the page | 391 B page | 389 B page |
+| --- | ---: | ---: |
+| Direct HTTP/2, TLS bytes at the browser socket | 5,949 (5,895–5,992) | 5,957 (5,893–5,990) |
+| HTTP/2 via relay, IPv4 bytes at the capture point | 6,951 (6,752–8,429) | 6,949 (6,770–7,044) |
+| Same captures split at a 1,500 B MTU | 7,003 (6,856–8,481) | 7,001 (6,874–7,096) |
+| Direct forced HTTP/3, estimated IPv4 bytes | 11,033 (10,603–12,439) | 11,034 (10,599–12,608) |
+
+The two median HTTP/2 captures had the same total handshake size, TLS wrapping and packet overhead. The page supplied the entire 2 B difference. The browser’s ClientHello alone varied by 96 B across runs. The small change in the direct TLS median went the other way. I can reproduce a two-byte reduction in the document. These runs cannot establish a fixed whole-visit saving or a faster paint.
+
+### One HTTP/2 visit, down to the ACKs
+
+Here is the first run at the new median, trial 3 in the relay ledger. The packet counts include the estimated split of a large client write. Every byte belongs to one row.
+
+| Traffic | Client packets | Client B | Server packets | Server B |
+| --- | ---: | ---: | ---: | ---: |
+| TCP setup, including the third ACK | 2 | 112 | 1 | 60 |
+| TLS handshake only | 2 | 1,838 | 2 | 2,990 |
+| Client Finished and first HTTP/2 bytes together | 1 | 208 | 0 | 0 |
+| Remaining data, including ticket and protocol framing | 2 | 612 | 3 | 765 |
+| Standalone ACKs between setup and close | 3 | 156 | 2 | 104 |
+| Retransmitted data | 0 | 0 | 0 | 0 |
+| FINs and final ACK | 2 | 104 | 1 | 52 |
+| **Total** | **12** | **3,030** | **9** | **3,971** |
+| Separate DNS miss profile | 3 | 186 | 3 | 322 |
+
+Inside those data packets, TLS accounted for 2,398 B sent and 3,495 B received. The handshake used 1,798 B out and 2,886 B back. The ticket and remaining record overhead added 66 B out and 115 B back. HTTP/2 contributed 534 B from the browser and 494 B from the server. Of those 494 B, 24 dealt with HTTP/2 setup, 81 carried response headers and framing, and 389 carried HTML. DevTools counted the last two pieces as 470 B. Adding any of them to the packet total would count them twice.
+
+The largest earlier capture included a repeated 1,489 B server packet. The filter recorded no kernel drops. The DNS test sent three 34 B messages for A, AAAA and HTTPS records. Replies took 50, 94 and 94 B, plus 28 B per datagram both ways. The browser’s own resolver traffic and traffic beyond that resolver were outside the capture.
+
+### Why the smaller HTTP/3 response cost more here
+
+Brave used HTTP/2 on its own. I forced HTTP/3 for the same address in a separate set of processes. The new median run, trial 4, sent 5,171 B in 14 datagrams and received 5,863 B in 15. Estimated IPv4 and UDP headers are included.
+
+| Datagram contents | Client packets | Client B | Server packets | Server B |
+| --- | ---: | ---: | ---: | ---: |
+| QUIC CRYPTO | 3 | 2,669 | 3 | 3,217 |
+| CRYPTO and STREAM together | 0 | 0 | 1 | 154 |
+| HTTP/3 streams, including control | 2 | 623 | 1 | 490 |
+| ACKs alone or with padding | 7 | 1,712 | 2 | 159 |
+| Pings, including a 1,500 B padded probe | 1 | 77 | 7 | 1,794 |
+| Other control | 0 | 0 | 1 | 49 |
+| Connection close | 1 | 90 | 0 | 0 |
+| **Total** | **14** | **5,171** | **15** | **5,863** |
+
+The same 11,034 B breaks down into 4,754 B of unique CRYPTO data, 930 B of stream data, 3,323 B of logged padding, 1,215 B of remaining QUIC bytes and 812 B of UDP/IP headers. The request stream carried 428 B out and 437 B back, including the 389 B body. The server’s response datagram went from 492 to 490 B in all nine trials. Some runs also had a second large ping. NetLog reported no packet losses or retransmission sends. This forced route says little about a returning client with a ticket or a different network. HTTP/3 remains available.
+
+### Where the counters start and stop
+
+Use fresh isolated Brave Origin 158.0.8127.92 processes with a 390 × 844 mobile viewport and JavaScript disabled. Rotate direct, relayed and forced HTTP/3 runs. Navigate to the HTTPS homepage once, check the decoded file and ensure there are no redirects or subresources. Close the browser 750 ms after the document’s DevTools `Network.loadingFinished` event. Keep normal trust checks and TLS 1.3 with X25519MLKEM768. All timings and counters here belong to this test client.
+
+- For direct TLS, sum socket events for the HTTP/2 session from the start of TLS through browser close. For QUIC, start with the first UDP datagram. Count 28 B above each UDP payload assuming unfragmented IPv4. For the breakdown, merge overlapping byte ranges by direction and encryption level for CRYPTO, or by direction and stream number for STREAM. A datagram carrying data can also acknowledge bytes. Count that datagram once. Neither browser log sees late traffic after process exit.
+- For TCP packets, run one HTTPS connection through a dedicated CONNECT relay. The browser still negotiates TLS with the site. The [Linux probe’s capture filter](tools/compare-gallery.py) reserves the source port and filters both addresses and both ports before SYN. Count IPv4 lengths on the site-facing leg from SYN through the final ACK, allowing one second after write shutdown. Require both FINs, zero drops and matching TLS byte counts and hashes at both ends of the relay. Keep repeated sequence intervals in the totals. The relay affects packet timing. Its local CONNECT and instrumentation links sit outside the measured leg.
+- The observer saw 20 packets in the 6,949 B example. Splitting the coalesced 1,734 B payload at 1,448 B adds a 52 B TCP/IP header. That gives the 21-packet estimate. The ledger uses positive lengths for client packets and negative for server packets. Sum absolute values for observed bytes. No capture here measures Ethernet, Wi-Fi, physical retransmissions or a direct laptop TCP packet trace.
+
+### Delay, loss and a second visit
+
+The [public verification runs](measurements/transfer-20261211-brotli.json) used three fresh contexts and three returns in each browser. DevTools fell from 472 to 470 B in Brave. Navigation Timing went from 691 to 689 B in Brave and 700 to 698 B in WebKit. Both browsers transferred 0 B on the immediate return. A cached page can avoid a new request even while an older connection is still open.
+
+The desktop TLS probe measured 6,328 → 6,327 B for a cold HTTP/2 request, 4,115 → 4,113 B on a resumed connection and 485 → 483 B for a second uncached request on the first connection. The gallery probe with certificate compression measured 5,654 → 5,652 B cold, or 5,263 B above either body. Each is the median of three. These are different TLS clients. [Definitions and the earlier accessibility change](#what-a-visit-cost-on-december-11-2026).
+
+In [24 paired browser trials per profile](measurements/audit-20261211-brotli-local.json), the median paired change in first contentful paint was 0 ms at 0, 40 and 125 ms of simulated request delay. The separate in-memory HTTP/3 experiment in the ledger ran 360 transfers with a test certificate and the two published files. It used 12 alternating pairs per condition and counted dropped datagrams at the sender. At 40 ms RTT the 389 B page took a median 5,614 B and 80 ms. Dropping the first client datagram raised that to 6,842 B and 280 ms. Dropping the first server datagram instead took 8,294 B and 120 ms. No loss was introduced on the public site.
 
 <!-- club:latest:start -->
 ## Latest 1KB Club comparison
@@ -19,14 +81,14 @@ Our probe tried three fresh connections per site on 2026-12-11. This is separate
 
 | Website | TLS through first page | Estimated TCP/IP + DNS through close |
 | --- | ---: | ---: |
-| [This website](https://tomkimberlin.com/) | 5,263 (5,263–5,264) | 6,955 (6,955–7,060) |
+| [This website](https://tomkimberlin.com/) | 5,263 (5,262–5,264) | 6,904 (6,903–7,006) |
 | [pba.im/200B](https://pba.im/200B) | 3/3 failed (Certificate check failed) | — |
-| [cv.btxx.org](https://cv.btxx.org/) | 7,642 (7,641–7,670) | 9,998 (9,981–10,034) |
-| [5.vg](https://5.vg/) | 7,251 (7,251–7,251) | 9,048 (9,048–9,100) |
-| [1k.lom.me](https://1k.lom.me/) | 8,894 (8,894–8,895) | 10,996 (10,945–11,112) |
+| [cv.btxx.org](https://cv.btxx.org/) | 7,641 (7,640–7,669) | 10,032 (9,957–10,101) |
+| [5.vg](https://5.vg/) | 7,251 (7,251–7,251) | 9,100 (9,048–9,100) |
+| [1k.lom.me](https://1k.lom.me/) | 8,895 (8,895–8,895) | 10,997 (10,997–10,997) |
 | [hi.mrkrk.me](https://hi.mrkrk.me/) | 3/3 failed (Timeout) | — |
 
-[Samples and client image](measurements/club/20261211T205240Z.json). Earlier tables below retain their original measurements.
+[Samples and client image](measurements/club/20261211T224249Z.json). Earlier tables below retain their original measurements.
 <!-- club:latest:end -->
 
 ## What a visit cost on December 11, 2026
@@ -49,7 +111,22 @@ The [reflow change](OPTIMIZATION.md#the-most-expensive-word-on-the-page) added 1
 
 **TLS medians.** Each version had three runs per client. These count sent and received TLS bytes through the complete first HTTP/2 response, excluding TCP/IP, DNS and teardown. A second GET counts only additional bytes. The desktop [transport probe](tools/measure-transport.py) used representative Chromium headers with OpenSSL 3.5.10. It received a 2,220 B Certificate message on a new connection and none on resumption. The gallery client used OpenSSL 3.5.8 with certificate compression and received a 1,509 B compressed Certificate message. The two clients have different handshakes and request profiles. The gallery table above subtracts each body, and its wire estimate continues through close and adds DNS.
 
-The gallery’s median estimated wire overhead changed from 6,956 B to 6,955 B. The ranges overlap. Three connections give no reason to claim a one-byte saving. The ordinary Brotli response still delivered headers and data together. An explicit `identity;q=1` request for uncompressed HTML now took two TLS reads where one used to suffice.
+For the 391 B release, the gallery’s median estimated wire overhead changed from 6,956 B to 6,955 B. The ranges overlap. Three connections give no reason to claim a one-byte saving. The ordinary Brotli response still delivered headers and data together. An explicit `identity;q=1` request for uncompressed HTML now took two TLS reads where one used to suffice.
+
+## Six-site sample for the 391 B page on December 11, 2026
+
+Our probe tried three fresh connections per site on 2026-12-11. This is separate from the 1KB Club scanner. Both columns subtract the full encoded body and show the median and range in bytes.
+
+| Website | TLS through first page | Estimated TCP/IP + DNS through close |
+| --- | ---: | ---: |
+| [This website](https://tomkimberlin.com/) | 5,263 (5,263–5,264) | 6,955 (6,955–7,060) |
+| [pba.im/200B](https://pba.im/200B) | 3/3 failed (Certificate check failed) | — |
+| [cv.btxx.org](https://cv.btxx.org/) | 7,642 (7,641–7,670) | 9,998 (9,981–10,034) |
+| [5.vg](https://5.vg/) | 7,251 (7,251–7,251) | 9,048 (9,048–9,100) |
+| [1k.lom.me](https://1k.lom.me/) | 8,894 (8,894–8,895) | 10,996 (10,945–11,112) |
+| [hi.mrkrk.me](https://hi.mrkrk.me/) | 3/3 failed (Timeout) | — |
+
+[Samples and client image](measurements/club/20261211T205240Z.json). Earlier tables below retain their original measurements.
 
 ## Six-site sample on December 2, 2026
 
