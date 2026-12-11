@@ -1,0 +1,329 @@
+{
+  "measuredAt": "2026-12-11T20:33:45.575Z",
+  "scope": "Local browser and build measurements. No network delivery measurements.",
+  "originalCommit": "de45abcc890cd7e4aaca0c88606da13805e5f5f6",
+  "reflow": {
+    "tool": {
+      "path": "tools/measure-reflow.mjs",
+      "sha256": "e0e921aa0a9ad5feca4aaeba49a2683f61fd3c9592be47da6aeefa1ce7c2d081"
+    },
+    "engines": {
+      "chromium": "153.0.8010.12",
+      "webkit": "26.6"
+    },
+    "widths": [
+      320,
+      402,
+      768,
+      1440
+    ],
+    "fontPixels": [
+      18,
+      24,
+      27,
+      32,
+      36
+    ],
+    "fontPixelsWithSpacing": [
+      18,
+      24,
+      36
+    ],
+    "spacing": "1.5 line height, 2em paragraph margin, 0.12em letter spacing and 0.16em word spacing",
+    "failure": "Document scroll width exceeds the layout viewport or a heading or paragraph text fragment extends beyond the viewport.",
+    "before": {
+      "htmlSha256": "54c2cfd40cf8b9844f1ffb75ae6114b4d1b25211f1ca4b3224105d75ee74b900",
+      "cases": 64,
+      "allNineLinksAtRequestedSize": true,
+      "failures": 12,
+      "overflowCases": [
+        {
+          "engine": "chromium",
+          "width": 320,
+          "px": 32,
+          "spacing": false,
+          "scroll": 374
+        },
+        {
+          "engine": "chromium",
+          "width": 320,
+          "px": 36,
+          "spacing": false,
+          "scroll": 417
+        },
+        {
+          "engine": "chromium",
+          "width": 320,
+          "px": 24,
+          "spacing": true,
+          "scroll": 353
+        },
+        {
+          "engine": "chromium",
+          "width": 320,
+          "px": 36,
+          "spacing": true,
+          "scroll": 516
+        },
+        {
+          "engine": "chromium",
+          "width": 402,
+          "px": 36,
+          "spacing": false,
+          "scroll": 417
+        },
+        {
+          "engine": "chromium",
+          "width": 402,
+          "px": 36,
+          "spacing": true,
+          "scroll": 516
+        },
+        {
+          "engine": "webkit",
+          "width": 320,
+          "px": 32,
+          "spacing": false,
+          "scroll": 374
+        },
+        {
+          "engine": "webkit",
+          "width": 320,
+          "px": 36,
+          "spacing": false,
+          "scroll": 417
+        },
+        {
+          "engine": "webkit",
+          "width": 320,
+          "px": 24,
+          "spacing": true,
+          "scroll": 353
+        },
+        {
+          "engine": "webkit",
+          "width": 320,
+          "px": 36,
+          "spacing": true,
+          "scroll": 516
+        },
+        {
+          "engine": "webkit",
+          "width": 402,
+          "px": 36,
+          "spacing": false,
+          "scroll": 417
+        },
+        {
+          "engine": "webkit",
+          "width": 402,
+          "px": 36,
+          "spacing": true,
+          "scroll": 516
+        }
+      ]
+    },
+    "after": {
+      "htmlSha256": "f79f51ddb67a1460909cc29541c3f8d4ac9c43305928a6b504ea6b94ea989251",
+      "cases": 64,
+      "allNineLinksAtRequestedSize": true,
+      "failures": 0,
+      "overflowCases": []
+    }
+  },
+  "accessibility": {
+    "tool": "axe-core 4.11.1",
+    "widths": [
+      320,
+      1440
+    ],
+    "schemes": [
+      "light",
+      "dark"
+    ],
+    "engines": [
+      "chromium",
+      "webkit"
+    ],
+    "resolved": [
+      "html-has-lang",
+      "landmark-one-main",
+      "region"
+    ],
+    "remaining": "Both versions flagged color-contrast on all nine links in dark mode. The scanner assumed a white canvas. Rendered dark link #9e9eff over #121212 or #1e1e1e gave at least 6.97:1 in these runs."
+  },
+  "compression": {
+    "workingHtmlSha256": "f79f51ddb67a1460909cc29541c3f8d4ac9c43305928a6b504ea6b94ea989251",
+    "brotliStockGridBytes": 415,
+    "brotliSavedBytes": 391,
+    "gzipSavedBytes": 565,
+    "deflateSavedBytes": 553,
+    "encodingPlan": {
+      "path": "measurements/encoding-plan-20261211-reflow.json",
+      "sha256": "97c7fe1fb423f589d04646b691d5eec3259c02161df902b726b1634ba0e940af"
+    }
+  },
+  "build": {
+    "date": "2026-12-11",
+    "runtime": "Node 24.22.1, Brotli 1.2.0",
+    "beforeSha256": "1b28a5ab281143e448f99ad7c5833f336b7028cdb5009e6fdd3e3953ab455f7d",
+    "afterSha256": "702c876a5b15d598291ab067c0e086aac61eb5b66c65124e0127980871837fa4",
+    "htmlSha256": "f79f51ddb67a1460909cc29541c3f8d4ac9c43305928a6b504ea6b94ea989251",
+    "method": "Same new page and saved streams, one warm-up per version. Twelve alternating npm run build pairs in separate directories. Each pair produced identical reports and five public files. Entry order is execution order. Values are [wall ms, child user + system CPU ms].",
+    "logicalSettings": 5988,
+    "encoderCalls": {
+      "before": 1474,
+      "after": 938
+    },
+    "pairs": [
+      {
+        "before": [
+          426.015,
+          426.125
+        ],
+        "after": [
+          297.64,
+          298.629
+        ]
+      },
+      {
+        "after": [
+          314.442,
+          313.922
+        ],
+        "before": [
+          424.865,
+          423.562
+        ]
+      },
+      {
+        "before": [
+          522.804,
+          501.814
+        ],
+        "after": [
+          329.389,
+          329.668
+        ]
+      },
+      {
+        "after": [
+          291.968,
+          290.363
+        ],
+        "before": [
+          419.123,
+          418.278
+        ]
+      },
+      {
+        "before": [
+          420.989,
+          419.161
+        ],
+        "after": [
+          311.039,
+          310.691
+        ]
+      },
+      {
+        "after": [
+          313.457,
+          313.598
+        ],
+        "before": [
+          425.64,
+          426.343
+        ]
+      },
+      {
+        "before": [
+          439.77,
+          440.005
+        ],
+        "after": [
+          307.016,
+          306.512
+        ]
+      },
+      {
+        "after": [
+          308.84,
+          306.902
+        ],
+        "before": [
+          436.167,
+          433.353
+        ]
+      },
+      {
+        "before": [
+          443.389,
+          442.91
+        ],
+        "after": [
+          310.066,
+          311.087
+        ]
+      },
+      {
+        "after": [
+          311.021,
+          311.584
+        ],
+        "before": [
+          503.113,
+          477.563
+        ]
+      },
+      {
+        "before": [
+          584.243,
+          542.579
+        ],
+        "after": [
+          400.259,
+          384.873
+        ]
+      },
+      {
+        "after": [
+          383.477,
+          374.914
+        ],
+        "before": [
+          520.769,
+          507.925
+        ]
+      }
+    ],
+    "medians": {
+      "before": [
+        437.9685,
+        436.679
+      ],
+      "after": [
+        311.03,
+        311.3355
+      ]
+    },
+    "crossCheck": "Fourteen ASCII fixtures including both pages and the 16,383/16,384 byte boundary matched the exhaustive build with Brotli 1.2.0 and 1.2.1. The unknown-version path retains the full grid."
+  },
+  "captureFilter": {
+    "date": "2026-12-11",
+    "scope": "Offline Linux kernel test with a network-isolated datagram socket pair and synthetic frames. Both directions at every legal IPv4 header length. No live packets.",
+    "beforeExactFlowAccepted": 22,
+    "afterExactFlowAccepted": 22,
+    "beforeWrongLocalAddressAccepted": 22,
+    "afterWrongLocalAddressAccepted": 0,
+    "priorBehavior": "The earlier Python parser rejected the unrelated frames after the kernel filter. The new filter drops them before they reach the process.",
+    "test": "tools/test_gallery_filter.py"
+  },
+  "upload": {
+    "scope": "Offline deployment fixture. Append one byte after upload to each file in turn. The former mock compared the running server to the same altered upload, so passing it did not prove production would serve every alteration.",
+    "beforeRejectedBeforeActivation": 0,
+    "afterRejectedBeforeActivation": 7,
+    "files": 7,
+    "test": "tools/test_deployment.py"
+  }
+}

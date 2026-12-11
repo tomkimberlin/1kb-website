@@ -124,13 +124,18 @@ function replaceSection(doc, name, text) {
 }
 
 const deployment = readJSON(resolve(root, current.current.deployment.path));
+// Keep the last verified sizes visible while a new local build awaits rollout.
+const candidate = current.candidate && readJSON(resolve(root, current.candidate.page.path));
+const row = (label, key, scope = 'Encoded page body') =>
+  `| ${label} | ${scope} | ${bytes(page[key])} |` + (candidate ? ` ${bytes(candidate[key])} |` : '');
 const sizes = [
-  `| Measurement | Scope | Verified live ${longDate(deployment.verifiedAt)} |`,
-  '| --- | --- | ---: |',
-  `| Brotli response body | Encoded page body | ${bytes(page.brotli)} |`,
-  `| Gzip response body | Encoded page body | ${bytes(page.gzip)} |`,
-  `| Deflate response body | Encoded page body | ${bytes(page.deflate)} |`,
-  `| Raw HTML | Decoded page | ${bytes(page.html)} |`,
+  `| Measurement | Scope | Verified live ${longDate(deployment.verifiedAt)} |` +
+    (candidate ? ` [Local candidate](${current.candidate.page.path}) |` : ''),
+  '| --- | --- | ---: |' + (candidate ? ' ---: |' : ''),
+  row('Brotli response body', 'brotli'),
+  row('Gzip response body', 'gzip'),
+  row('Deflate response body', 'deflate'),
+  row('Raw HTML', 'html', 'Decoded page'),
 ].join('\n');
 const readmePath = resolve(root, 'README.md');
 const withChart = replaceSection(readFileSync(readmePath, 'utf8'), 'delivery-chart', [summary, images, fixtureCaption].join('\n\n'));

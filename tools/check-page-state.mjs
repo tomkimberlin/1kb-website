@@ -20,6 +20,7 @@ const image=x=>typeof x==='string'&&/^sha256:[0-9a-f]{64}$/.test(x);
 const commit=x=>typeof x==='string'&&/^[0-9a-f]{40}$/.test(x);
 const legacyDeployment={path:'measurements/maintenance-20261025-intune-name.json',sha256:'7ce8a78a736e87e8c0dfcb7a58f6e11ca0f825ab266f5be6a04805bade2bcb0d'};
 const legacyPage={path:'measurements/page-20261025-intune-name-local.json',sha256:'1d02f588491896b4edfc116519889adb96b1da237fb9ba05e26d4cb83525d135'};
+const beforeReflow={path:'measurements/page-20261201-alias-local.json',sha256:'66c5a6c2dfd57de88d4c1c6b61c3463ea3aee4fedf95b31568d37782fdc0b622'};
 const reviewedTools={
  'server/deploy.sh':'5b5260ff6904c73d19f5d498dd2b944a419c8c19d2266034fa9f66d38e20747c',
  'build.mjs':'d893c2873ee422fc86ed4a6a4f31d335a587df1dfea6e64bd8ed0abbe94beb99',
@@ -27,21 +28,28 @@ const reviewedTools={
  'server/verify-alias.mjs':'3da19f8a883eeff511374263dba231cc4e9d45476a4c116dce29d02b25edbc79',
  'server/verify-response.mjs':'3e57f69039e0cf0adfd358888bb17b32eb2c8d034ce4c71be240a28b22e05d06'
 };
-// Both reviewed builds select the first shortest stock stream. Keep the
+// The reviewed builds select the first shortest stock stream. Keep the
 // independent exhaustive replay below for historical and current commits.
 const currentBuildTools={...reviewedTools,
  'build.mjs':'1b28a5ab281143e448f99ad7c5833f336b7028cdb5009e6fdd3e3953ab455f7d'
 };
 const reviewedToolSets=[reviewedTools,currentBuildTools,{...currentBuildTools,
  'server/deploy.sh':'54a43ade098ca929edce9da194dae5f86a48fcb773f70cd68852bbe669a87a49'
+},{
+ 'server/deploy.sh':'11a127f2d30ba98e06e83e7049ef580f28ee9c0a01eef9e64201a4370f96f4c0',
+ 'build.mjs':'702c876a5b15d598291ab067c0e086aac61eb5b66c65124e0127980871837fa4',
+ 'server/verify.mjs':'045a30c65959d145ec0f70c46b49c3adc21ad47b4b6fe5c3ce70d319b3ed3573',
+ 'server/verify-alias.mjs':'0e6b200ed22a866e44f49d8d5393306b9ed1e7ec5707810e878e8eb45b87d229',
+ 'server/verify-response.mjs':'1f132a6279e7bd855e6e356c29bcebd923d503a2a50e728bf86b6ae7fe90afdf'
 }];
 
-function browserMatrix(rows,source,label) {
+function browserMatrix(rows,source,label,reflow=false) {
  const matrix=['chromium','webkit'].flatMap(engine=>[320,402,768,1440].flatMap(width=>['light','dark'].map(theme=>`${engine}-${width}-${theme}`)));
  need(Array.isArray(rows)&&eq(rows.map(r=>`${r.engine}-${r.width}-${r.theme}`).sort(),matrix.sort()),label+' browser matrix differs');
  const native=[...source.toString('utf8').matchAll(/<a\s+href=(?:"mailto:[^"]*"|'mailto:[^']*'|mailto:[^\s>]+)/gi)].length;
  for(const r of rows) {
-  const expected={mobile:r.width<=402,identicalPixels:true,identicalContentAndGeometry:true,identicalAccessibilityAttributes:true,keyboardLinks:9,
+  const expected={mobile:r.width<=402,identicalPixels:true,identicalContentAndGeometry:true,identicalAccessibilityAttributes:!reflow,keyboardLinks:9,
+   ...(reflow?{addedLanguage:'en',addedMainLandmark:true,overflowWrap:'anywhere'}:{}),
    identicalFocusedPixels:9,keyboardEnterDestinations:9,pageLoadRequests:1,keyboardProbeRequests:9-native,nativeProtocolActivations:native,unexpectedRequests:0,externalRequestsBlocked:true};
   need(Object.entries(expected).every(([k,v])=>r[k]===v)&&typeof r.browserVersion==='string'&&r.browserVersion.trim().length>0&&['Tab','Alt+Tab'].includes(r.focusKey),label+' browser case failed');
  }
@@ -136,10 +144,12 @@ function validateBrowser(page,{root,record,immutableSource,source,sourceCommit,l
  need(typeof page.publishedMeasurement==='string'&&/^measurements\/[A-Za-z0-9][A-Za-z0-9._-]*\.json$/.test(page.publishedMeasurement),'Invalid page browser baseline path');
  const baselinePath=realpathSync(resolve(root,page.publishedMeasurement));
  need(baselinePath.startsWith(realpathSync(resolve(root,'measurements'))+sep),'Page browser baseline escapes measurements');
- const baseline=JSON.parse(readFileSync(baselinePath,'utf8')),prior=record(legacyPage);
+ const reflow=!legacy&&page.publishedMeasurement===beforeReflow.path;
+ const priorRef=reflow?beforeReflow:legacyPage;
+ const baseline=JSON.parse(readFileSync(baselinePath,'utf8')),prior=record(priorRef);
  need(baseline.htmlSha256===v.browserBaselineSha256&&baseline.htmlSha256===prior.htmlSha256&&baseline.html===prior.html
-  &&(legacy||page.publishedMeasurement===legacyPage.path&&page.publishedMeasurement!==latestPageRef.path),'Page browser baseline is not the prior verified page');
- browserMatrix(v.browserComparisons,source,'Page');
+  &&(legacy||page.publishedMeasurement===priorRef.path&&page.publishedMeasurement!==latestPageRef.path),'Page browser baseline is not the prior verified page');
+ browserMatrix(v.browserComparisons,source,'Page',reflow);
  const report=record(page.browserEvidence);
  need(report.verifierSha256===v.browserVerifierSha256&&report.handlerSha256===v.handlerSha256
   &&report.baseline?.htmlSha256===v.browserBaselineSha256&&report.baseline?.htmlBytes===baseline.html
@@ -147,15 +157,15 @@ function validateBrowser(page,{root,record,immutableSource,source,sourceCommit,l
   &&eq(report.cases,v.browserComparisons),'Page browser report differs');
  if(Object.hasOwn(page,'fontOverrideEvidence')) {
   need(keys(page.fontOverrideEvidence,['root','body']),'Missing font override evidence');
-  const html=source.toString('utf8'),comment=html.indexOf('<!--');need(comment>=0,'Font override insertion point missing');
+  const html=source.toString('utf8'),insertion=html.indexOf(reflow?'<main>':'<!--');need(insertion>=0,'Font override insertion point missing');
   for(const [name,selector] of [['root','html'],['body','body']]) {
    const ref=page.fontOverrideEvidence[name];need(ref?.comparisons===16,'Font override comparison count differs');
    const report=record({path:ref.path,sha256:ref.sha256});
-   const derivative=Buffer.from(html.slice(0,comment)+`<style>${selector}{font-size:24px!important}</style>`+html.slice(comment));
+   const derivative=Buffer.from(html.slice(0,insertion)+`<style>${selector}{font-size:24px!important}</style>`+html.slice(insertion));
    need(report.verifierSha256===v.browserVerifierSha256&&report.handlerSha256===v.handlerSha256
     &&report.candidate?.htmlBytes===derivative.length&&report.candidate?.htmlSha256===hash(derivative)
     &&integer(report.baseline?.htmlBytes)&&digest(report.baseline?.htmlSha256),'Font override evidence differs');
-   browserMatrix(report.cases,source,'Font override');
+   browserMatrix(report.cases,source,'Font override',reflow);
   }
  }
  if(Object.hasOwn(page,'nativeEncodingEvidence')) {

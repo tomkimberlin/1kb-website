@@ -1,5 +1,6 @@
 // Offline subprocess fixture: never launch curl or contact any origin.
 import childProcess from 'node:child_process';
+import timers from 'node:timers/promises';
 import {syncBuiltinESMExports} from 'node:module';
 import {readFileSync,writeFileSync,appendFileSync} from 'node:fs';
 import {join} from 'node:path';
@@ -51,4 +52,5 @@ childProcess.execFileSync=(command,args)=>{
  if(args.includes('-i')||(args.includes('-I')&&!args.includes('--no-include'))) return Buffer.concat([Buffer.from(header),body]);
  return body;
 };
+timers.setTimeout=async ms=>appendFileSync(join(root,'pauses.jsonl'),ms+'\n');
 syncBuiltinESMExports();

@@ -483,7 +483,7 @@ ${markers('candidate')[1]}`;
   return `${markers('candidate')[0]}
 ## Local page build awaiting verification
 
-The current local page build is **${bytes(page.html)} HTML; ${bytes(page.brotli)} Brotli; ${bytes(page.gzip)} gzip; ${bytes(page.deflate)} deflate.** [Local build evidence](${ref.path}) binds these exact representations. This is not a verified deployment or transport measurement.
+The [local build](${ref.path}) measures **${bytes(page.html)} HTML, ${bytes(page.brotli)} Brotli, ${bytes(page.gzip)} gzip and ${bytes(page.deflate)} deflate**. Live verification and transfer measurements are pending.
 ${markers('candidate')[1]}`;
 }
 

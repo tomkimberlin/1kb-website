@@ -72,12 +72,31 @@ test('search candidates preserve fixed dimensions and parent-relative heading un
   const candidates=JSON.parse(readFileSync(join(directory,'optimization/shortlist.json')));
   assert(candidates.length>1,'exercise generated serializations');
   for(const {html} of candidates) {
-   const css=html.match(/<html style=(?:"([^"]*)"|'([^']*)')>/)?.slice(1).find(Boolean);
+   const css=html.match(/<html style=(?:"([^"]*)"|'([^']*)') lang="en">/)?.slice(1).find(Boolean);
+   assert(css,'English must stay declared on the root');
+   assert(css.split(';').some(value=>['word-wrap:anywhere','overflow-wrap:anywhere'].includes(value)));
+   assert.equal(html.split('<main>').length,2);
+   assert(html.indexOf('<main>')<html.indexOf('<h1 '));
+   assert(html.endsWith('</main>'));
    assert(css.split(';').includes('padding:18px'),'padding must not scale with a font override');
    assert(css.split(';').includes('max-width:540px'),'column width must not scale with a font override');
    const heading=html.match(/<h1 style=(?:"font-size:([^"]+)"|'font-size:([^']+)'|font-size:([^ >]+))>/)?.slice(1).find(Boolean);
    assert(['150%','1.5em'].includes(heading),'heading must follow its parent font size');
   }
+ }
+});
+
+test('unrecognized language, landmark or reflow changes stop the serializer',t=>{
+ for(const changed of [
+  page.replace('lang="en"','lang="fr"'),page.replace('<main>',''),page.replace('</main>',''),
+  page.replace('<main>','<main hidden>'),page.replace('word-wrap:anywhere','word-wrap:normal')
+ ]) {
+  assert.notEqual(changed,page);
+  const directory=fixture(t,changed);
+  const result=run(directory,'--attempts','0');
+  assert.notEqual(result.status,0);
+  assert.match(result.stderr,/root style|main landmark|root CSS/);
+  assert.equal(existsSync(join(directory,'optimization/candidate.html')),false);
  }
 });
 
@@ -309,9 +328,10 @@ test('non-HTML controls cannot be mistaken for removable paragraph whitespace',t
 test('Unicode character references remain intact across all retained serializations',t=>{
  const added='Caf&#233; &nbsp; &#160; &#x1f600; Manager';
  const directory=fixture(t,page.replace('IT Manager',added));
- const result=run(directory,'--attempts','100','--gzip-limit','600');
+ const result=run(directory,'--attempts','100');
  assert.equal(result.status,0,result.stderr);
  const shortlist=JSON.parse(readFileSync(join(directory,'optimization/shortlist.json')));
+ assert(shortlist.length>0);
  for(const candidate of shortlist) assert(candidate.html.includes(added));
 });
 

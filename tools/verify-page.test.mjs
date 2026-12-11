@@ -8,6 +8,7 @@ import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {spawn} from 'node:child_process';
 import {createServer} from 'node:http';
+import {reflowMatrix} from './measure-reflow.mjs';
 
 const module=process.env.PLAYWRIGHT_MODULE || 'playwright';
 let available=true;
@@ -28,7 +29,7 @@ async function compare(t,candidate=page,prepare) {
  const options=prepare?.(directory)||{};
  const result=await new Promise((resolve,reject)=>{
   const child=spawn(process.execPath,[options.verifier||verifier,'--baseline',join(directory,'baseline.html'),'--candidate',join(directory,'candidate.html'),
-   '--out',join(directory,'report'),'--case','chromium-1440-light','--playwright-module',options.module||module],{cwd:root});
+   '--out',join(directory,'report'),'--case','chromium-1440-light','--playwright-module',options.module||module,...(options.flags||[])],{cwd:root});
   let stdout='',stderr='';
   child.stdout.on('data',data=>stdout+=data);
   child.stderr.on('data',data=>stderr+=data);
@@ -38,6 +39,18 @@ async function compare(t,candidate=page,prepare) {
  });
  return result;
 }
+
+test('all nine links remain readable with enlarged text and user spacing',optional,async ()=>{
+ const rows=await reflowMatrix([Buffer.from(page)]);
+ assert.equal(rows.length,64);
+ for(const row of rows) {
+  const detail=JSON.stringify(row);
+  assert.equal(row.client,row.width,detail);
+  assert.equal(row.scroll,row.client,detail);
+  assert.equal(row.textFits,true,detail);
+  assert.equal(row.readableLinks,9,detail);
+ }
+});
 
 test('equivalent aliases preserve focused pixels and all nine native Enter destinations',optional,async t=>{
  const candidate=page.replace(anchorOpen,'<a href=w>');
@@ -55,7 +68,7 @@ test('equivalent aliases preserve focused pixels and all nine native Enter desti
 });
 
 test('canonical host-root URL spellings preserve destinations and native Enter activation',optional,async t=>{
- const candidate=page.replace(anchorOpen,'<a href=https://EUTHENICS.com>').replace('href=mailto:','href=MAILTO:');
+ const candidate=page.replace(anchorOpen,'<a href=https://EUTHENICS.com>').replace('href="mailto:','href="MAILTO:');
  assert.notEqual(candidate,page);
  const result=await compare(t,candidate);
  assert.equal(result.code,0,result.stderr);
@@ -82,7 +95,7 @@ test('a hidden cross-origin image is rejected without sending its request',optio
 });
 
 test('removing keyboard outlines fails even while :focus-visible remains true',optional,async t=>{
- const candidate=page.replace('<h1','<style>a:focus-visible{outline:none}</style><h1');
+ const candidate=page.replace('<main>','<style>a:focus-visible{outline:none}</style><main>');
  const result=await compare(t,candidate);
  assert.notEqual(result.code,0);
  assert.match(result.stderr,/focused appearance changed|focused pixels changed/);
@@ -109,7 +122,7 @@ test('changing a link target is rejected before opening a new tab',optional,asyn
 
 
 test('focused pixel checks catch changes outside the focused anchor styles',optional,async t=>{
- const candidate=page.replace('<h1','<style>body:has(a:focus-visible){opacity:0}</style><h1');
+ const candidate=page.replace('<main>','<style>body:has(a:focus-visible){opacity:0}</style><main>');
  const result=await compare(t,candidate);
  assert.notEqual(result.code,0);
  assert.match(result.stderr,/focused pixels changed/);
@@ -173,7 +186,7 @@ test('semantic attributes reject invisible accessibility regressions',optional,a
  const cases=[
   ['hidden heading',page.replace('<h1 ','<h1 aria-hidden=true ')],
   ['relabelled link',page.replace(anchorOpen,'<a href=$1 aria-label="Unrelated label">')],
-  ['different document language',page.replace('<html ','<html lang=fr ')],
+  ['different document language',page.replace(/ lang="en"/,' lang=fr')],
   ['automatic text direction',page.replace('<html ','<html dir=auto ')],
   ['inert heading',page.replace('<h1 ','<h1 inert ')],
  ];
@@ -183,6 +196,33 @@ test('semantic attributes reject invisible accessibility regressions',optional,a
   assert.notEqual(result.code,0,name);
   assert.match(result.stderr,/accessibility attributes changed/,name);
  }
+});
+
+test('the reflow comparison accepts only the intended accessibility changes',optional,async t=>{
+ const old=page.replace(' lang="en"','').replace('word-wrap:anywhere;','').replace('<main>','').replace('</main>','');
+ const prepare=directory=>{
+  writeFileSync(join(directory,'baseline.html'),old);
+  return {flags:['--add-reflow']};
+ };
+ const approved=await compare(t,page,prepare);
+ assert.equal(approved.code,0,approved.stderr);
+ for(const [candidate,error] of [
+  [page.replace('<main>','<main aria-hidden=true>'),/accessibility attributes changed/],
+  [page.replace('word-wrap:anywhere;',''),/content or layout changed/],
+  [page.replace('<main>','').replace('</main>',''),/main landmark changed/],
+ ]) {
+  const rejected=await compare(t,candidate,prepare);
+  assert.notEqual(rejected.code,0);
+  assert.match(rejected.stderr,error);
+ }
+});
+
+test('removing a native main landmark cannot pass a pixel comparison',optional,async t=>{
+ const candidate=page.replace('<main>','').replace('</main>','');
+ assert.notEqual(candidate,page);
+ const result=await compare(t,candidate);
+ assert.notEqual(result.code,0,result.stderr);
+ assert.match(result.stderr,/main landmark changed/);
 });
 
 test('harmless metadata reordering preserves accessibility attributes',optional,async t=>{

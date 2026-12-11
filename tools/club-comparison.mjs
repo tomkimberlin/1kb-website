@@ -32,12 +32,27 @@ function compact(row) {
     tlsSent: sent, tlsReceived: received, ipv4, dns };
 }
 
+// Ignore only the staged page link in the two generated local sections.
+// A citation elsewhere, or promotion to verified, still requires a fresh sample.
+export function publishedNames(doc, markdown, candidate) {
+  const section = { 'README.md': 'page-sizes', 'COMPARISON.md': 'comparison:candidate' }[doc];
+  const start = section ? markdown.indexOf('<!-- ' + section + ':start -->') : -1;
+  const end = section ? markdown.indexOf('<!-- ' + section + ':end -->') : -1;
+  const names = [];
+  for (const match of markdown.matchAll(/\]\((?:\.\.\/)?measurements\/([\w.-]+\.json)\)/g)) {
+    if (start !== -1 && start < match.index && match.index < end && 'measurements/' + match[1] === candidate) continue;
+    names.push(match[1]);
+  }
+  return names;
+}
+
 // New evidence cited for a shipped result (including CPU-only changes) needs a fresh peer sample.
 function publishedEvidenceHash() {
   const names = new Set();
+  const candidate = read(join(root, 'measurements/comparison-current.json')).candidate?.page.path;
   for (const doc of ['README.md', 'COMPARISON.md', 'OPTIMIZATION.md', 'TRANSPORT.md', 'server/README.md']) {
     const markdown = readFileSync(join(root, doc), 'utf8');
-    for (const match of markdown.matchAll(/\]\((?:\.\.\/)?measurements\/([\w.-]+\.json)\)/g)) names.add(match[1]);
+    for (const name of publishedNames(doc, markdown, candidate)) names.add(name);
   }
   const files = [...names].sort().map(name => [name, hash(readFileSync(join(root, 'measurements', name)))]);
   return hash(JSON.stringify(files));

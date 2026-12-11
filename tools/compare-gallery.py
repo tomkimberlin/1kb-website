@@ -158,16 +158,27 @@ def tcp_packet(frame, peer, port, local_ip):
             'ip_bytes_at_1500_mtu': length + (segments - 1) * (ihl + thl)}
 
 
-def kernel_capture_filter(peer, port):
-    """Prefilter only untagged IPv4/TCP peer and ports; inspect no TLS data.
+def local_ipv4(peer):
+    """Ask the routing table for the source address without sending a datagram."""
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as route:
+        route.connect((peer, 443))
+        local = route.getsockname()[0]
+    if local == '0.0.0.0':
+        raise ValueError('Capture requires a specific local address')
+    return local
 
-    The existing Python parser still enforces the actual local address and
-    rejects malformed owned IP/TCP lengths and fragments. Do not hide those
-    owned-flow errors by validating or discarding them in this prefilter.
+
+def kernel_capture_filter(peer, port, local):
+    """Match both endpoints of the bound TCP flow before activating capture.
+
+    Keep the independent Python checks for addresses, lengths and fragments.
     """
     if type(port) is not int or not 1 <= port <= 65535:
         raise ValueError('Capture requires a fixed nonzero bound source port')
     peer_value = int.from_bytes(socket.inet_aton(peer), 'big')
+    local_value = int.from_bytes(socket.inet_aton(local), 'big')
+    if not local_value:
+        raise ValueError('Capture requires a specific local address')
     rows=[]; labels={}; fixups=[]
     def label(name): labels[name]=len(rows)
     def ins(code,k,yes=None,no=None):
@@ -184,12 +195,16 @@ def kernel_capture_filter(peer, port):
     label('addresses');ins(0xb1,14)     # X = IPv4 IHL in bytes
     ins(0x20,26)                       # IPv4 source
     ins(0x15,peer_value,'incoming','outgoing')
-    label('incoming');ins(0x48,14)     # TCP source port
+    label('incoming');ins(0x20,30)     # IPv4 destination
+    ins(0x15,local_value,'incoming_source','outgoing')
+    label('incoming_source');ins(0x48,14)
     ins(0x15,443,'incoming_destination','outgoing')
     label('incoming_destination');ins(0x48,16)
     ins(0x15,port,'accept','outgoing')
     label('outgoing');ins(0x20,30)     # IPv4 destination
-    ins(0x15,peer_value,'outgoing_source','reject')
+    ins(0x15,peer_value,'outgoing_local','reject')
+    label('outgoing_local');ins(0x20,26)
+    ins(0x15,local_value,'outgoing_source','reject')
     label('outgoing_source');ins(0x48,14)
     ins(0x15,port,'outgoing_destination','reject')
     label('outgoing_destination');ins(0x48,16)
@@ -237,7 +252,7 @@ def capture_packets(raw, stop, packets, errors, peer, port, local_ip):
 
 
 def read_packet_statistics(raw):
-    """One post-join read of the peer/port-prefiltered AF_PACKET socket counters.
+    """One post-join read of the endpoint-filtered AF_PACKET socket counters.
 
     Linux SOL_PACKET/PACKET_STATISTICS, default struct tpacket_stats. Reading
     resets these counters; this probe reads once and does not infer which
@@ -251,7 +266,7 @@ def read_packet_statistics(raw):
         return {'available': False, 'errorCode': 'packet_statistics_invalid_length'}
     packets, drops = struct.unpack('=II', data)
     return {'available': True, 'kernelPackets': packets, 'kernelDrops': drops,
-            'counterScope': 'Peer/port-prefiltered AF_PACKET socket through this post-join read; may include packets rejected by the exact local-address Python filter or unread queued packets. Not a complete owned-flow count.'}
+            'counterScope': 'Both addresses and ports filtered by the kernel. Counters may include unread queued packets and do not prove capture completeness.'}
 
 
 def validate_capture(packets, statistics):
@@ -338,8 +353,9 @@ def run(url,port,outdir,curve=None):
         context._msg_callback=msg
         incoming,outgoing=ssl.MemoryBIO(),ssl.MemoryBIO()
         tls=context.wrap_bio(incoming,outgoing,server_hostname=host)
-        sock=socket.socket();sock.settimeout(15);sock.bind(('0.0.0.0',port))
-        attach_capture_filter(raw,kernel_capture_filter(ip,port))
+        local_ip=local_ipv4(ip)
+        sock=socket.socket();sock.settimeout(15);sock.bind((local_ip,port))
+        attach_capture_filter(raw,kernel_capture_filter(ip,port,local_ip))
         raw.bind(('br0',3));raw.settimeout(.1)
         counts={'sent':0,'received':0};ended=False
         def flush():
@@ -366,10 +382,9 @@ def run(url,port,outdir,curve=None):
             check_progress()
             if b:tls.write(b);flush()
         sock.settimeout(min(15,check_progress()));sock.connect((ip,443))
-        local_ip=sock.getsockname()[0]
-        # The bound raw socket already queues SYN/handshake packets. Start its
-        # reader once connect has selected the actual local IPv4 address, so
-        # another host using the same source port cannot contaminate the count.
+        if sock.getsockname() != (local_ip,port):
+            raise RuntimeError('Connected TCP endpoint differs from capture filter')
+        # The filtered socket already queues the handshake while connect runs.
         thread=threading.Thread(target=capture_packets,args=(raw,stop,packets,capture_errors,ip,port,local_ip))
         thread.start();started=True
         while True:

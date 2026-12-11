@@ -11,7 +11,7 @@ import {inspect} from 'node:util';
 
 const root=fileURLToPath(new URL('../',import.meta.url));
 const preload=fileURLToPath(new URL('./fixtures/verify-curl.mjs',import.meta.url));
-function verify(t,name,scenario='ordinary') {
+function verify(t,name,scenario='ordinary',...flags) {
  const directory=mkdtempSync(join(tmpdir(),'onekb-live-check-'));
  t.after(()=>rmSync(directory,{recursive:true,force:true}));
  for(const subdir of ['server','public']) mkdirSync(join(directory,subdir));
@@ -19,11 +19,12 @@ function verify(t,name,scenario='ordinary') {
   'public/index.html','public/index.html.br','public/index.html.gz','public/index.html.deflate','public/representations.json']) {
   if(existsSync(join(root,file))) copyFileSync(join(root,file),join(directory,file));
  }
- const result=spawnSync(process.execPath,['--import',preload,join(directory,'server',name)],{encoding:'utf8',timeout:10000,
+ const result=spawnSync(process.execPath,['--import',preload,join(directory,'server',name),...flags],{encoding:'utf8',timeout:10000,
   env:{...process.env,ONEKB_VERIFY_FIXTURE:directory,ONEKB_VERIFY_SCENARIO:scenario,
-   ONEKB_TEST_IP:'127.0.0.1',ONEKB_TEST_HTTPS_PORT:'18443',ONEKB_TEST_HTTP_PORT:'18080',ONEKB_ALIAS_IP:'127.0.0.1',
+   ONEKB_TEST_IP:flags.length?undefined:'127.0.0.1',ONEKB_TEST_HTTPS_PORT:'18443',ONEKB_TEST_HTTP_PORT:'18080',ONEKB_ALIAS_IP:flags.length?undefined:'127.0.0.1',
    HTTPS_PROXY:'http://unused.invalid:8080',HTTP_PROXY:'http://unused.invalid:8080',ALL_PROXY:'http://unused.invalid:8080'}});
- return {...result,calls:readFileSync(join(directory,'calls.jsonl'),'utf8').trim().split('\n').map(JSON.parse)};
+ const log=file=>existsSync(join(directory,file))?readFileSync(join(directory,file),'utf8').trim().split('\n').map(JSON.parse):[];
+ return {...result,calls:log('calls.jsonl'),pauses:log('pauses.jsonl')};
 }
 test('both live verifiers retain their successful checks and local port mappings',t=>{
  const main=verify(t,'verify.mjs');
@@ -36,6 +37,29 @@ test('both live verifiers retain their successful checks and local port mappings
  assert.match(alias.stdout,/12 alias redirect checks passed/);
  assert(alias.calls.every(args=>args.includes('tom.kimberlin.net:443:127.0.0.1')));
 });
+test('public checks pace only homepages, verify bodies and never auto-follow',t=>{
+ for(const [name,count] of [['verify.mjs',24],['verify-alias.mjs',5]]) {
+  const result=verify(t,name,'ordinary','--public-pages');
+  assert.equal(result.status,0,result.stderr);
+  assert.equal(result.calls.length,count);
+  assert.deepEqual(result.pauses,Array(count-1).fill(1000));
+  for(const args of result.calls) {
+   assert(!args.some(arg=>['--location','-L','--resolve','--connect-to','POST'].includes(arg)));
+   const urls=args.filter(value=>/^https?:\/\//.test(value));
+   assert.equal(urls.length,1);
+   assert.match(urls[0],/^https?:\/\/(?:(?:www\.)?tomkimberlin\.com|tom\.kimberlin\.net)\/$/);
+  }
+  const typo=verify(t,name,'ordinary','--public-page');
+  assert.notEqual(typo.status,0);
+  assert.equal(typo.calls.length,0);
+  const bad=verify(t,name,'follow-wrong-encoding','--public-pages');
+  assert.notEqual(bad.status,0);
+ }
+ const alias=verify(t,'verify-alias.mjs','duplicate-location','--public-pages');
+ assert.notEqual(alias.status,0);
+ assert.equal(alias.calls.length,1);
+});
+
 test('conflicting duplicate Content-Encoding and Location fields cannot pass',t=>{
  for(const [name,scenario] of [['verify.mjs','duplicate-encoding'],['verify.mjs','duplicate-location'],['verify-alias.mjs','duplicate-location']]) {
   const result=verify(t,name,scenario);

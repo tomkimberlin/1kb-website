@@ -16,12 +16,12 @@ The patched nginx build saved **989 B (18%)** in this [controlled test](docs/del
 <summary>Page sizes and 1KB Club scanner result</summary>
 
 <!-- page-sizes:start -->
-| Measurement | Scope | Verified live December 1, 2026 |
-| --- | --- | ---: |
-| Brotli response body | Encoded page body | 376 B |
-| Gzip response body | Encoded page body | 534 B |
-| Deflate response body | Encoded page body | 522 B |
-| Raw HTML | Decoded page | 1,038 B |
+| Measurement | Scope | Verified live December 1, 2026 | [Local candidate](measurements/page-20261211-reflow-local.json) |
+| --- | --- | ---: | ---: |
+| Brotli response body | Encoded page body | 376 B | 391 B |
+| Gzip response body | Encoded page body | 534 B | 565 B |
+| Deflate response body | Encoded page body | 522 B | 553 B |
+| Raw HTML | Decoded page | 1,038 B | 1,084 B |
 <!-- page-sizes:end -->
 
 [1KB Club’s scanner](https://1kb.club/submit/) measured **472 B** on October 5, 2026. That’s a dated [DebugBear result](https://www.debugbear.com/test/website-speed/Gv3z2tDz/overview), not the cost of a fresh connection. [Saved scan](measurements/debugbear-20261005.json).

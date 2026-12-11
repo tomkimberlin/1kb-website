@@ -17,12 +17,20 @@ for candidate in compression/index.html.br compression/index.html.gz; do
   if test -f "$candidate"; then cp "$candidate" "$run/compression/"; fi
 done
 (cd "$run"; node build.mjs)
+# Compare the files nginx will use with the client snapshot, independently
+# of whether those files happen to agree with each other after upload.
+manifest=$(
+  cd "$run/public" &&
+  shasum -a 256 index.html index.html.br index.html.gz index.html.deflate representations.json &&
+  cd .. && shasum -a 256 site.js nginx.conf
+)
+snapshot=$(printf '%s\n' "$manifest" | shasum -a 256)
 release=$(date -u +%Y%m%dT%H%M%SZ)-$(shasum -a 256 "$run/index.html" | cut -c1-12)-${run##*/}
 base=/mnt/user/appdata/onekb-website
 ssh "$host" "mkdir -p '$base/site/releases' '$base/nginx' '$base/backups' && mkdir '$base/site/releases/$release'"
 # Keep the handler, representations and configuration in this run's own release.
 scp "$run/public/index.html" "$run/public/index.html.br" "$run/public/index.html.gz" "$run/public/index.html.deflate" "$run/public/representations.json" "$run/site.js" "$run/nginx.conf" "$host:$base/site/releases/$release/"
-ssh "$host" sh -s -- "$release" <<'REMOTE'
+ssh "$host" sh -s -- "$release" "${snapshot%% *}" <<'REMOTE'
 set -eu
 umask 077
 release=$1
@@ -31,6 +39,13 @@ cd "$base"
 mkdir -p state
 exec 9>state/certificates.lock
 flock 9
+manifest=$(cd "site/releases/$release" &&
+  sha256sum index.html index.html.br index.html.gz index.html.deflate representations.json site.js nginx.conf)
+snapshot=$(printf '%s\n' "$manifest" | sha256sum)
+if test "${snapshot%% *}" != "$2"; then
+  printf 'Uploaded files differ from the local build. No release was activated.\n' >&2
+  exit 1
+fi
 next=nginx/nginx.conf.next-$release
 next_link=site/next-$release
 rollback_link=site/rollback-$release

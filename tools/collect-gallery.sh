@@ -19,6 +19,7 @@ sha256sum "$out/probe.py" | cut -d' ' -f1 > "$out/probe-sha256.txt"
 date -u +%FT%TZ > "$out/started-at.txt"
 docker inspect -f '{{.Image}}' onekb-website > "$out/runtime-before.txt"
 for round in 1 2 3; do
+  if test "$round" -gt 1; then sleep 1; fi
   dir="$out/round-$round"
   mkdir "$dir"
   # A peer can be offline. Keep its error and attempt the remaining rounds.
