@@ -11,6 +11,9 @@ import brotli
 ROOT = Path(__file__).resolve().parents[1]
 CACHE = ROOT / 'compression/certificates'
 SAVED = {
+    '3c331afe67915f400ff96642ac459dbd2c7ba8446a51b76b4c06d442f7df9f16':
+        ('4dda67fb1adb9600953026ef7fb353ff61d3cdc42ffc446aead6f9121fdae19e',
+         '584d00d844f335e4aa297604c41584cb444f245f2a557af2e8d8b86c5fc520f2'),
     '06775c21de30195f66bf5f991e73fe3b5ab59c3195b46f620ee5b1119701e0d7':
         ('ffe8ca224aa655579e8fc472bfa3b818dfdb0d441f5637eb192a83cc523ec0fe',
          '3f1093a5a46aaeee1412726722b74b4865dd80885af7144941879d0917aa7ebc'),

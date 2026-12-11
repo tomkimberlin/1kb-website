@@ -1,0 +1,114 @@
+{
+  "scope": "Public Certificate body presented by tomkimberlin.com on 2026-12-11. Offline encoding and loader tests. No server setting, certificate, issuer, trust path or key change.",
+  "date": "2026-12-11",
+  "publicDERBytes": [
+    860,
+    655,
+    682
+  ],
+  "tlsCertificateBodyBytes": 2216,
+  "tlsCertificateBodySha256": "3c331afe67915f400ff96642ac459dbd2c7ba8446a51b76b4c06d442f7df9f16",
+  "previousLive": {
+    "method": "Fresh verified TLS 1.3 HTTP/2 GET using the gallery client. The type 25 Brotli payload matched the exact public cache entry and the first local control. Includes the 12-byte message envelope once.",
+    "completeBytes": 1509,
+    "payloadBytes": 1497,
+    "payloadSha256": "e34a97b33cccf21fc77ff846a3a18f42df19f59301e4c35e6836123cb61bcb7f"
+  },
+  "controls": [
+    {
+      "attempts": 64,
+      "bytes": 1497,
+      "sha256": "e34a97b33cccf21fc77ff846a3a18f42df19f59301e4c35e6836123cb61bcb7f"
+    },
+    {
+      "attempts": 67,
+      "bytes": 1495,
+      "sha256": "87e5b03a60544093b1a89d28bfbdbc51b928517e256fa50e4ea03754a0a93708"
+    }
+  ],
+  "stockBrotliBytes": 1501,
+  "candidate": {
+    "algorithm": "Brotli",
+    "completeBytes": 1474,
+    "payloadBytes": 1462,
+    "payloadSha256": "4dda67fb1adb9600953026ef7fb353ff61d3cdc42ffc446aead6f9121fdae19e",
+    "replayPlanSha256": "584d00d844f335e4aa297604c41584cb444f245f2a557af2e8d8b86c5fc520f2",
+    "bits": 11696,
+    "commands": 112,
+    "method": "Single final block, two literal alphabets. Search literal and copy positions, signed two-byte context assignments, run lengths in the context map and prefix trees. Replay using the saved commands and tables. No runtime encoder change.",
+    "decoderChecks": [
+      "Brotli 1.2.1",
+      "Node 24.22.1",
+      "OpenSSL cache loader with the three public certificates"
+    ],
+    "renewalRetainedBothFiles": true
+  },
+  "compatibility": {
+    "test": "OpenSSL verify with only the existing ISRG Root X2 trust anchor and the site hostname. Full chain verified. Dropping the cross-signed 682 B entry failed with a missing issuer. Keep all three.",
+    "completeChain": true,
+    "truncatedChain": false
+  },
+  "loader": {
+    "method": "Uninstalled local arm64 build. Same three OpenSSL patches and three cache patches as the runtime build. Run the existing cache harness with the original fixture, then with the current public chain and selected stream. Static test libraries. No production keys.",
+    "openssl": "3.5.10",
+    "brotli": "1.2.1",
+    "harnessSha256": "f5a4f40c73ad5f7c8be1c359e869b6712af0046da8d378cb0188e33049ac83c0",
+    "installedByCase": {
+      "missing": false,
+      "valid-candidate": true,
+      "eintr-and-short-reads": true,
+      "truncated": false,
+      "trailing-junk": false,
+      "non-improving": false,
+      "empty": false,
+      "malformed": false,
+      "stale-exact-length-body": false,
+      "wrong-output-length": false,
+      "directory-instead-of-file": false,
+      "fifo-without-writer": false
+    },
+    "failureInjection": {
+      "allocation_sites": 75,
+      "fault_checks": 150,
+      "baseline_fallbacks": 80,
+      "safe_candidate_successes": 70,
+      "failed_install_allocations": 8,
+      "decoder_fault_checks": 2
+    }
+  },
+  "packetModel": {
+    "profile": "36 observed server handshake flights from measurements/wire-20261211-brotli.json, ranging from 2885 to 2887 TLS bytes. Change only the encoded certificate length. Fill each segment to MTU minus the observed 52 B headers. Exclude changes to ACKs, retries, timing and signature length. This is a model.",
+    "rows": [
+      {
+        "mtu": 1500,
+        "segmentsBefore": 2,
+        "segmentsAfter": 2,
+        "estimatedSavings": 35
+      },
+      {
+        "mtu": 1492,
+        "segmentsBefore": 3,
+        "segmentsAfter": 2,
+        "estimatedSavings": 87
+      },
+      {
+        "mtu": 1480,
+        "segmentsBefore": 3,
+        "segmentsAfter": 2,
+        "estimatedSavings": 87
+      },
+      {
+        "mtu": 1420,
+        "segmentsBefore": 3,
+        "segmentsAfter": 3,
+        "estimatedSavings": 35
+      },
+      {
+        "mtu": 1280,
+        "segmentsBefore": 3,
+        "segmentsAfter": 3,
+        "estimatedSavings": 35
+      }
+    ]
+  }
+}
