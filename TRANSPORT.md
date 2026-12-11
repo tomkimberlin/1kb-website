@@ -16,7 +16,7 @@ nginx serves `tomkimberlin.com` directly. Cloudflare provides DNS only for this 
 - **Header encoding:** the nginx patch uses HPACK static name indices and QPACK static name/value entries. HTTP/3 explicitly sends `text/html; charset=utf-8`, which has a one-byte QPACK entry. The [status-field update](measurements/status-encoding-20261023-len-live.json) saves 1 B on each tested alias redirect in HTTP/2 and HTTP/3, and 5 B on HTTP/3 404s. Main-page status fields and bodies are unchanged.
 - **HTTP/2 setup:** the receive window starts at the 65,535-byte protocol default and grows when request data arrives. The maximum inbound frame size stays at the 16,384-byte default. The matching stream-window and frame-size settings, and an unnecessary initial table-size reset, are omitted.
 - Requests carrying a body or an Expect header use the original body reader. In 24 public delayed-upload checks over HTTP/1.1, HTTP/2 and HTTP/3, the server finished reading before it returned the page. [Public measurements](measurements/delivery-uploads-20261201-live.json).
-- **HTTP/2 response records** can carry HEADERS and DATA together for GET 200 bodies up to 1,024 B. Larger in-memory returns also qualify when the encoded headers and body total at most 1,131 B. In staging, the 1,038 B page saved a 22 B TLS wrapper for `Accept-Encoding: identity;q=1`. Plain `identity` uses the file and sends HEADERS before a slow read. [September record measurements](measurements/response-records-20260922.json). [December measurements and replay](measurements/http2-memory-records-20261201-local.json).
+- **HTTP/2 response records** can carry HEADERS and DATA together for GET 200 bodies up to 1,024 B. Larger in-memory returns also qualify when the encoded headers and body total at most 1,131 B. In the December 1 staging test, the 1,038 B page saved a 22 B TLS wrapper for `Accept-Encoding: identity;q=1`. Plain `identity` uses the file and sends HEADERS before a slow read. [September record measurements](measurements/response-records-20260922.json). [December measurements and replay](measurements/http2-memory-records-20261201-local.json). On December 11 the HTML grew to 1,084 B. With `identity;q=1` the headers and data arrived in separate TLS reads after the edit and in one read before it. The 59 B cold header block in the earlier test would put this page 12 B above the combined threshold. Plain identity used separate reads both times. Both Brotli checks kept headers and data together. [First-response observations](measurements/transfer-20261211-reflow.json).
 - **Redirects and errors:** empty bodies avoid HTML boilerplate and omit Content-Type. An HTTP/2 alias redirect sends only Date and Location.
 - **Caching:** `max-age=86400` allows a fresh browser cache to satisfy repeat visits. Vary keeps cached representations separate.
 - **Certificates:** ECDSA P-256, one hostname per certificate, Let's Encrypt's `tlsserver` profile and ISRG Root X2 chain preference.
@@ -94,11 +94,13 @@ For this installation, commit and push finished website changes, then deploy wit
 
 ```sh
 npm run build
-npm run verify:live
-npm run verify:alias
+npm run verify:live -- --public-pages
+npm run verify:alias -- --public-pages
 ```
 
-These checks use Node.js and curl with HTTP/2 support. They target the published domains and compare responses against the local `public/` files, so the checkout must match the deployed revision. They cover exact page representations, encoding negotiation, HEAD, redirects, errors, and alias path/query preservation. Testing another deployment requires updating the hostnames and expected redirects in `server/verify.mjs` and `server/verify-alias.mjs`.
+These checks use Node.js and curl with HTTP/2 support. Public mode uses only GET and HEAD on the homepages and waits a second between requests. It checks exact HTTP/1.1 and HTTP/2 bodies, negotiation, cache headers and redirects. The alias check verifies the destination and then requests the fixed HTTPS URL directly. Use an isolated deployment for the full suites without `--public-pages`, which also exercise errors, other methods and path/query preservation. The offline fixtures run in `npm test`.
+
+The [December 11 checks](measurements/transfer-20261211-reflow.json) also verified all four HTTP/3 bodies on separate streams of one connection using the request helper from `tools/verify-http3.py`. The [comparison](COMPARISON.md#what-a-visit-cost-on-december-11-2026) separates browser counters, cached visits, fresh TLS, resumed sessions and uncached connection reuse.
 
 The transport probes measure protocol framing and connection overhead:
 

@@ -17,8 +17,14 @@ const isoTime = str => {
   return stamp;
 };
 
+// Retain the observed failure class without publishing raw client diagnostics.
+export function failureLabel(error) {
+  if (/CERTIFICATE_VERIFY_FAILED/.test(error)) return 'Certificate check failed';
+  return /timed? ?out|timeout/i.test(error) ? 'Timeout' : 'Probe failed';
+}
+
 function compact(row) {
-  if (row.error) return { url: row.url, error: /timed? ?out|timeout/i.test(row.error) ? 'Timeout' : 'Probe failed' };
+  if (row.error) return { url: row.url, error: failureLabel(row.error) };
   assert.equal(row.certificate_verified, true);
   assert.deepEqual(row.response_headers.filter(([name]) => name === ':status'), [[':status', '200']]);
   assert.equal(row.packet_capture_handshake.completeSynObserved, true);
@@ -91,7 +97,7 @@ function validateRounds(sample, expectedUrls) {
     assert.deepEqual(round.sites.map(row => row.url), expectedUrls, 'Missing or unexpected sites in capture round');
     for (const row of round.sites) {
       if (row.error) {
-        assert.ok(row.url !== urls[0] && ['Timeout', 'Probe failed'].includes(row.error));
+        assert.ok(row.url !== urls[0] && ['Timeout', 'Certificate check failed', 'Probe failed'].includes(row.error));
         continue;
       }
       for (const n of [row.tlsSent, row.tlsReceived, row.ipv4, row.dns, row.body])
@@ -168,7 +174,7 @@ function table(sample) {
     const label = i === 0 ? 'This website' : url.slice(8).replace(/\/$/, '');
     lines.push(`| [${label}](${url}) | ${cells.join(' | ')} |`);
   }
-  lines.push('', `[Samples and client image](measurements/club/${galleryFilename(sample)}). The October and September tables below retain their original measurements.`);
+  lines.push('', `[Samples and client image](measurements/club/${galleryFilename(sample)}). Earlier tables below retain their original measurements.`);
   return lines.join('\n');
 }
 

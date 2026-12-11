@@ -3,17 +3,49 @@
 <!-- comparison:current:start -->
 ## Latest verified page
 
-Verified 2026-12-01: **1,038 B HTML; 376 B Brotli; 534 B gzip; 522 B deflate.** [Page evidence](measurements/page-20261201-alias-local.json) and [deployment evidence](measurements/deployment-20261201-guard.json) bind the verified representations. This page verification does not measure delivery overhead.
+On 2026-12-11, the [live responses](measurements/deployment-20261211-reflow.json) matched the [local build](measurements/page-20261211-reflow-local.json) byte for byte. The bodies measured **1,084 B HTML, 391 B Brotli, 565 B gzip and 553 B deflate**. The transfer measurements below also account for delivery overhead.
 <!-- comparison:current:end -->
-
-<!-- comparison:candidate:start -->
-## Local page build awaiting verification
-
-The [local build](measurements/page-20261211-reflow-local.json) measures **1,084 B HTML, 391 B Brotli, 565 B gzip and 553 B deflate**. Live verification and transfer measurements are pending.
-<!-- comparison:candidate:end -->
 
 <!-- club:latest:start -->
 ## Latest 1KB Club comparison
+
+Our probe tried three fresh connections per site on 2026-12-11. This is separate from the 1KB Club scanner. Both columns subtract the full encoded body and show the median and range in bytes.
+
+| Website | TLS through first page | Estimated TCP/IP + DNS through close |
+| --- | ---: | ---: |
+| [This website](https://tomkimberlin.com/) | 5,263 (5,263–5,264) | 6,955 (6,955–7,060) |
+| [pba.im/200B](https://pba.im/200B) | 3/3 failed (Certificate check failed) | — |
+| [cv.btxx.org](https://cv.btxx.org/) | 7,642 (7,641–7,670) | 9,998 (9,981–10,034) |
+| [5.vg](https://5.vg/) | 7,251 (7,251–7,251) | 9,048 (9,048–9,100) |
+| [1k.lom.me](https://1k.lom.me/) | 8,894 (8,894–8,895) | 10,996 (10,945–11,112) |
+| [hi.mrkrk.me](https://hi.mrkrk.me/) | 3/3 failed (Timeout) | — |
+
+[Samples and client image](measurements/club/20261211T205240Z.json). Earlier tables below retain their original measurements.
+<!-- club:latest:end -->
+
+## What a visit cost on December 11, 2026
+
+The [reflow change](OPTIMIZATION.md#the-most-expensive-word-on-the-page) added 15 Brotli bytes. The [public checks](measurements/transfer-20261211-reflow.json) matched all four representations over HTTP/1.1, HTTP/2 and HTTP/3. The [previous build](measurements/page-20261201-alias-local.json) and its [December 1 deployment](measurements/deployment-20261201-guard.json) are the baseline.
+
+| Measurement in bytes | Before | After |
+| --- | ---: | ---: |
+| Chromium, fresh context, received document in DevTools | 457 | 472 |
+| Chromium, fresh context, Navigation Timing transferSize | 676 | 691 |
+| WebKit, fresh context, Navigation Timing transferSize | 685 | 700 |
+| Both browsers, immediate return from cache | 0 | 0 |
+| Desktop TLS, full handshake and first response | 6,313 | 6,329 |
+| Desktop TLS, resumed handshake and first response | 4,100 | 4,115 |
+| Desktop TLS, second uncached GET on the first connection | 470 | 485 |
+| Gallery client, full handshake and first response | 5,639 | 5,654 |
+| Gallery client, **minus the body** | 5,263 | 5,263 |
+
+**Browser counters.** Three fresh contexts per engine each made a return visit after going to a blank page. The document had no subresources. Both browsers reported a zero-byte return, and Chromium confirmed a disk-cache hit. For network loads, Navigation Timing added 300 B to each engine’s reported encoded size. WebKit reported nine more encoded bytes than the Brotli file. Chromium’s DevTools counter includes the HTTP/2 response frames. The [October scanner result](measurements/debugbear-20261005.json) remains a separate test.
+
+**TLS medians.** Each version had three runs per client. These count sent and received TLS bytes through the complete first HTTP/2 response, excluding TCP/IP, DNS and teardown. A second GET counts only additional bytes. The desktop [transport probe](tools/measure-transport.py) used representative Chromium headers with OpenSSL 3.5.10. It received a 2,220 B Certificate message on a new connection and none on resumption. The gallery client used OpenSSL 3.5.8 with certificate compression and received a 1,509 B compressed Certificate message. The two clients have different handshakes and request profiles. The gallery table above subtracts each body, and its wire estimate continues through close and adds DNS.
+
+The gallery’s median estimated wire overhead changed from 6,956 B to 6,955 B. The ranges overlap. Three connections give no reason to claim a one-byte saving. The ordinary Brotli response still delivered headers and data together. An explicit `identity;q=1` request for uncompressed HTML now took two TLS reads where one used to suffice.
+
+## Six-site sample on December 2, 2026
 
 Our probe tried three fresh connections per site on 2026-12-02. This is separate from the 1KB Club scanner. Both columns subtract the full encoded body and show the median and range in bytes.
 
@@ -26,12 +58,11 @@ Our probe tried three fresh connections per site on 2026-12-02. This is separate
 | [1k.lom.me](https://1k.lom.me/) | 8,895 (8,895–8,896) | 10,997 (10,997–10,998) |
 | [hi.mrkrk.me](https://hi.mrkrk.me/) | 3/3 failed (Timeout) | — |
 
-[Samples and client image](measurements/club/20261202T163752Z.json). The October and September tables below retain their original measurements.
-<!-- club:latest:end -->
+[Samples and client image](measurements/club/20261202T163752Z.json).
 
 ## Reused HTTP/2 connections and certificate compression
 
-On the live site, the first Brotli response used 63 bytes of HTTP/2 header data before and after the runtime change. The next request on the same connection fell from 63 to 6 bytes when the date matched, or from 63 to 29 after the date changed. The body stayed at 376 bytes. With Zstandard as the sole certificate algorithm, complete TLS certificate messages fell from 1,588 to 1,551 bytes on the main site, 1,596 to 1,555 on `www`, and 1,600 to 1,562 on `tom.kimberlin.net`. [Public handshakes, HTTP/2 and browser checks](measurements/delivery-runtime-20261201-live.json).
+On December 1, the first live Brotli response used 63 bytes of HTTP/2 header data before and after the runtime change. The next request on the same connection fell from 63 to 6 bytes when the date matched, or from 63 to 29 after the date changed. The body stayed at 376 bytes. With Zstandard as the sole certificate algorithm, complete TLS certificate messages fell from 1,588 to 1,551 bytes on the main site, 1,596 to 1,555 on `www`, and 1,600 to 1,562 on `tom.kimberlin.net`. [Public handshakes, HTTP/2 and browser checks](measurements/delivery-runtime-20261201-live.json).
 
 A paired loopback benchmark measured nginx worker CPU per browser-style GET at 17.700 → 13.428 µs over HTTP/1.1 and 30.518 → 20.142 µs over HTTP/2. Weighted HTTP/1.1 requests had the same median in both runs. [Workloads, repetitions and byte counts](measurements/combined-delivery-20261201-local.json).
 
@@ -155,7 +186,7 @@ The October 22 runtime comparison used a frozen OpenSSL 3.5.8 client against the
 
 `npm run check:measurements` checks the current comparison against hashed live evidence, exact page bodies and the latest published verification. A changed working build requires a separate local-candidate section and matching evidence until deployed and verified. Advance the page references with verified deployment evidence; transport remains tied to its measured page until a fresh measurement is reviewed. The historical peer sample stays dated.
 
-The [probe](tools/compare-gallery.py) measures the first document over a fresh TLS connection and captures IPv4/TCP metadata on the Linux host’s `br0` interface. The packet estimate uses a 1,500-byte MTU and adds DNS for A, AAAA and HTTPS. The frozen client offers HTTP/2 and HTTP/1.1. Each successful capture requires HTTP 200, normal certificate validation, both handshake packets and zero kernel drops.
+The [probe](tools/compare-gallery.py) measures the first document over a fresh TLS connection and captures IPv4/TCP metadata on the Linux host’s `br0` interface. The probe reserves its TCP port and filters both addresses and both ports in the kernel before activating the socket. The parser checks them again. The packet estimate uses a 1,500-byte MTU and adds DNS for A, AAAA and HTTPS. The frozen client offers HTTP/2 and HTTP/1.1. Each successful capture requires HTTP 200, normal certificate validation, both handshake packets and zero kernel drops.
 
 On the origin, use the same gallery image for both captures. Before deploying, capture this site alone. Once the change is active and verified, capture all six sites. Choose new private directories for each release.
 

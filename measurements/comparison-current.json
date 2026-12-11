@@ -3,12 +3,12 @@
   "targetUrl": "https://tomkimberlin.com/",
   "current": {
     "deployment": {
-      "path": "measurements/deployment-20261201-guard.json",
-      "sha256": "e312d138c9cb1e29b1b9a4acf4a19ce54c4411c60756f6326ebdd425765c9a1d"
+      "path": "measurements/deployment-20261211-reflow.json",
+      "sha256": "aca091d307e9abf83cd6edcd4abdff2952f3e1d3a2e7337f92743380c5a74d06"
     },
     "page": {
-      "path": "measurements/page-20261201-alias-local.json",
-      "sha256": "66c5a6c2dfd57de88d4c1c6b61c3463ea3aee4fedf95b31568d37782fdc0b622"
+      "path": "measurements/page-20261211-reflow-local.json",
+      "sha256": "bbda42d3a444bfabe4f04642f096b79598e704846cc28e591ff913236d47c111"
     }
   },
   "measured": {
@@ -32,11 +32,5 @@
   "coldHttp2": {
     "path": "measurements/cold-http2-20261201.json",
     "sha256": "59885b69b313268924cea374fb8129fe0d5334064ac81fa566aed993a205c7af"
-  },
-  "candidate": {
-    "page": {
-      "path": "measurements/page-20261211-reflow-local.json",
-      "sha256": "bbda42d3a444bfabe4f04642f096b79598e704846cc28e591ff913236d47c111"
-    }
   }
 }

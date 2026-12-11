@@ -10,7 +10,13 @@ import {fileURLToPath} from 'node:url';
 import {brotliCompressSync,brotliDecompressSync,gzipSync,gunzipSync,inflateSync,constants as zlibConstants} from 'node:zlib';
 import {checkComparison,checkColdSnapshot,renderSplitPage,renderMeasuredHistory,renderSplitCandidate} from './check-comparison.mjs';
 import {actualAdjacentBinding} from './check-adjacent-streams.mjs';
-import {publishedNames} from './club-comparison.mjs';
+import {failureLabel,publishedNames} from './club-comparison.mjs';
+
+test('gallery failures describe the client result without exposing raw errors',()=>{
+ assert.equal(failureLabel('[SSL: CERTIFICATE_VERIFY_FAILED] details'),'Certificate check failed');
+ assert.equal(failureLabel('read timed out'),'Timeout');
+ assert.equal(failureLabel('unknown error with private context'),'Probe failed');
+});
 
 test('the gallery excludes only the staged page citation until the page ships',()=>{
  const candidate='measurements/page-staged.json';

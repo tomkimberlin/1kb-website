@@ -245,7 +245,7 @@ export function renderSplitPage({page,deployment,refs}) {
   return `${markers('current')[0]}
 ## Latest verified page
 
-Verified ${day}: **${bytes(page.html)} HTML; ${bytes(page.brotli)} Brotli; ${bytes(page.gzip)} gzip; ${bytes(page.deflate)} deflate.** [Page evidence](${refs.page.path}) and [deployment evidence](${refs.deployment.path}) bind the verified representations. This page verification does not measure delivery overhead.
+On ${day}, the [live responses](${refs.deployment.path}) matched the [local build](${refs.page.path}) byte for byte. The bodies measured **${bytes(page.html)} HTML, ${bytes(page.brotli)} Brotli, ${bytes(page.gzip)} gzip and ${bytes(page.deflate)} deflate**. The transfer measurements below also account for delivery overhead.
 ${markers('current')[1]}`;
 }
 
@@ -817,7 +817,7 @@ if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)) {
   try {
     need(process.argv.length<=3,'Usage: check-comparison.mjs [POINTER]');
     const result=checkComparison({pointer:process.argv[2]});
-    console.log(result.measuredDate?`Verified page is current (${result.liveDate}); transport remains measured ${result.measuredDate}. ${result.localCandidate?'Local candidate is separately labeled.':'Working build matches page evidence.'} Historical gallery remains dated.`
+    console.log(result.measuredDate?`Verified page is current (${result.liveDate}); the historical transport comparison is dated ${result.measuredDate}. ${result.localCandidate?'Local candidate is separately labeled.':'Working build matches page evidence.'} Historical gallery remains dated.`
       :`Verified-live comparison is current (${result.liveDate}); ${result.localCandidate?'local candidate is separately labeled':'working build matches live evidence'}. Historical gallery remains dated.`);
   } catch(error) {console.error('Comparison check failed: '+error.message);process.exitCode=1;}
 }
