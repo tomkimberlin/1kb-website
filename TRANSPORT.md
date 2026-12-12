@@ -98,18 +98,20 @@ npm run verify:live -- --public-pages
 npm run verify:alias -- --public-pages
 ```
 
-These checks use Node.js and curl with HTTP/2 support. Public mode uses only GET and HEAD on the homepages and waits a second between requests. It checks exact HTTP/1.1 and HTTP/2 bodies, negotiation, cache headers and redirects. The alias check verifies the destination and then requests the fixed HTTPS URL directly. Use an isolated deployment for the full suites without `--public-pages`, which also exercise errors, other methods and path/query preservation. The offline fixtures run in `npm test`.
+Keep `-- --public-pages` on both commands. Public mode uses Node.js and curl with HTTP/2 support to check the homepages with GET and HEAD, one second apart. It verifies the exact HTTP/1.1 and HTTP/2 bodies, encoding negotiation, cache headers and redirects. The alias check validates the redirect and requests the fixed HTTPS destination directly.
+
+Without the flag, the full suites exercise other methods, errors, paths and queries. Run them only in isolation. The full alias check follows a redirect to the main site, so both hosts must resolve inside the fixture. `ONEKB_ALIAS_IP` covers only the alias.
 
 The [December 11 checks](measurements/transfer-20261211-reflow.json) also verified all four HTTP/3 bodies on separate streams of one connection using the request helper from `tools/verify-http3.py`. The [comparison](COMPARISON.md#what-a-visit-cost-on-december-11-2026) separates browser counters, cached visits, fresh TLS, resumed sessions and uncached connection reuse.
 
-The transport probes measure protocol framing and connection overhead:
+### Transport measurements
+
+These commands contact the site and a DNS resolver. Both HTTP probes request only the homepage with GET.
 
 ```sh
 mkdir -p optimization
 python3 -m venv .venv
 .venv/bin/pip install -r tools/requirements.txt
-.venv/bin/python tools/verify-http1.py --expected-body public/index.html.br --mode patched --compact-headers
-.venv/bin/python tools/verify-http2.py
 .venv/bin/python tools/measure-transport.py --out optimization/http2.json
 .venv/bin/python tools/measure-http3.py --ip YOUR_ORIGIN_IP --out optimization/http3.json
 .venv/bin/python tools/measure-dns.py tomkimberlin.com optimization/dns.json
@@ -118,6 +120,10 @@ python3 -m venv .venv
 Replace `YOUR_ORIGIN_IP` with the public IPv4 address of the website's server. Both HTTP measurement probes require status 200, Brotli encoding and exact bytes on every response, including reused connections. They default to the local Brotli file; `--expected-body` selects an explicit deployment fixture, and `--ca` supplies a test CA. The HTTP/3 probe defaults to `tomkimberlin.com`. Reports redact cookie header values, including nested HTTP/3 header events. The Python TLS client must use an OpenSSL build with certificate compression enabled to measure that feature. These probes measure controlled exchanges, not a complete browser load; their output states the measurement boundary.
 
 The DNS probe accepts ordinary, fully qualified and IDNA hostnames. It verifies the resolver, response flags and echoed question before counting bytes; truncated or mismatched replies fail instead of becoming measurements. Its tests use local datagram fixtures and need no network access: `python3 tools/test_measure_dns.py`.
+
+### Isolated regression tests
+
+Run `npm test` to exercise both verification modes with offline fixtures. For full HTTP/1 and HTTP/2 probes, use the loopback runner below. It passes `--ip 127.0.0.1`, `--port` and `--ca` to `verify-http1.py` and `verify-http2.py`. Both scripts default to the public host and test POST requests and missing paths.
 
 To run all Python regression fixtures without contacting the published servers, install both `tools/requirements.txt` and `tools/gallery-requirements.txt` in the virtual environment, then run `.venv/bin/python -m unittest discover -s tools -p 'test_*.py' -v`. `npm run test:probes` runs the same command with `python3` from the active environment.
 
