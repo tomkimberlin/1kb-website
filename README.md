@@ -1,29 +1,31 @@
-# 1kb website
+# 1KB website
 
-Years after I built [tomkimberlin.com](https://tomkimberlin.com/), I tried to get my personal site into [1KB Club](https://1kb.club/) without making it harder to read. It’s one HTML file, with no scripts, font downloads or extra requests to display it.
+[My website](https://tomkimberlin.com/) compresses to **389 bytes**. On [one cold visit](COMPARISON.md#the-6936-b-visit), my browser sent an estimated **3,074 bytes** in the other direction.
 
-Once the page transfer fit under 1 KB, I wondered how small I could make the whole first visit. The browser and server exchange thousands of bytes before the page even arrives. I count packets in both directions through connection close and measure DNS separately.
+Years after I built my personal site, I tried to get it into [1KB Club](https://1kb.club/) without making it harder to read. It’s [one HTML file](index.html) with 18px type and room between the lines. No scripts, font downloads or extra requests to display the page.
 
-I wrote up [the optimization story](OPTIMIZATION.md) and [how to reproduce the measurements](COMPARISON.md#reproduce-a-new-sample).
+The club’s scanner counts the page transfer. Once I got under a kilobyte, I wanted to know what it cost to open a connection, ask for that one file and hang up.
 
-## Delivery overhead
-
-<!-- delivery-chart:start -->
-The page is **389 B with Brotli**. In the [December 11, 2026 live recheck](docs/delivery-overhead/verified.json), the median was **5,228 B of TLS overhead** through the first response on three fresh connections. The estimated wire overhead through close, including DNS, was 6,920 B. Both figures exclude the encoded page body.
-
-![Cold HTTP/2 TLS overhead. The September Cloudflare Worker hosting test measured 6,203 B. A separate December 11, 2026 comparison measured 5,415 B for stock nginx and 4,431 B for optimized nginx.](docs/delivery-overhead/delivery-overhead.svg#gh-light-mode-only) ![Cold HTTP/2 TLS overhead. The September Cloudflare Worker hosting test measured 6,203 B. A separate December 11, 2026 comparison measured 5,415 B for stock nginx and 4,431 B for optimized nginx.](docs/delivery-overhead/delivery-overhead-dark.svg#gh-dark-mode-only)
-
-The optimized server used **984 B (18%)** less TLS overhead in this [controlled test](docs/delivery-overhead/). The Cloudflare bar comes from a separate September hosting test.
-<!-- delivery-chart:end -->
+[Read the whole story](OPTIMIZATION.md) · [Build it locally](#build) · [Reproduce the chart](docs/delivery-overhead/README.md#refresh-after-every-optimization)
 
 ## A cold browser visit
 
-On December 11, 2026, nine fresh HTTP/2 visits through the measurement relay used a median **6,936 B** in both directions through connection close, including the page. That estimate assumes a 1,500 B MTU. The separate DNS test added 508 B for **7,444 B** in all. [See the packet counts](COMPARISON.md#a-smaller-handshake-for-the-same-page).
+Brave showed **470 B** for the document in DevTools on December 11, 2026. That covered 389 B of compressed HTML and 81 B of HTTP/2 headers and framing. A cached return took **0 B**.
 
-I spent [15 Brotli bytes](OPTIMIZATION.md#the-most-expensive-word-on-the-page) to keep my email address on screen at double text size, declare English and add a main landmark. The page passed all 64 layout checks, up from 52. I got [two bytes back](OPTIMIZATION.md#i-kept-the-slash) without changing a character and saved [35 more in the TLS handshake](OPTIMIZATION.md#the-certificate-was-bigger-than-the-page).
+I counted both directions from the first TCP packet through the last acknowledgment. Here’s the median of [nine fresh visits](COMPARISON.md#a-smaller-handshake-for-the-same-page), estimated [at a relay](COMPARISON.md#where-the-counters-start-and-stop) with a 1,500 B MTU.
+
+| HTTP/2 over IPv4 | Bytes |
+| --- | ---: |
+| Browser → server | 3,074 |
+| Server → browser, including those 470 B | 3,862 |
+| **Total with DNS cached** | **6,936** |
+| Separately measured DNS queries and replies | 508 |
+| **Total with those lookups** | **7,444** |
 
 <details>
-<summary>Page sizes and 1KB Club scanner result</summary>
+<summary>The October DebugBear scan and December page sizes</summary>
+
+[1KB Club’s scanner](https://1kb.club/submit/) measured **472 B** in [DebugBear on October 5, 2026](https://www.debugbear.com/test/website-speed/Gv3z2tDz/overview). That [Network Bytes result](measurements/debugbear-20261005.json) belongs to the October page.
 
 <!-- page-sizes:start -->
 | Measurement | Scope | Verified live December 11, 2026 |
@@ -34,15 +36,29 @@ I spent [15 Brotli bytes](OPTIMIZATION.md#the-most-expensive-word-on-the-page) t
 | Raw HTML | Decoded page | 1,084 B |
 <!-- page-sizes:end -->
 
-On December 11, 2026, [Brave measured 470 B](COMPARISON.md#the-6936-b-visit) for the received HTTP/2 document in DevTools and 0 B on a cached return.
-
-[1KB Club’s scanner](https://1kb.club/submit/) measured **472 B** on October 5, 2026. That [DebugBear result](https://www.debugbear.com/test/website-speed/Gv3z2tDz/overview) belongs to the October page. [Saved scan](measurements/debugbear-20261005.json).
-
 </details>
+
+## Delivery overhead
+
+At double text size, [my email address ran off the screen](OPTIMIZATION.md#the-most-expensive-word-on-the-page). Letting it wrap, declaring English and adding a main landmark cost 15 Brotli bytes. I got [two back](OPTIMIZATION.md#i-kept-the-slash) without changing the HTML.
+
+Then I saved [35 bytes on the certificates](OPTIMIZATION.md#the-certificate-was-bigger-than-the-page). DevTools still said 470 B. All 35 came off the TLS handshake.
+
+To see how much the server mattered, I gave two versions of nginx the same HTML and test certificates. I used a fixed HTTP/2 client for the graph so I could repeat the same request.
+
+<!-- delivery-chart:start -->
+The page is **389 B with Brotli**. In the [December 11, 2026 live recheck](docs/delivery-overhead/verified.json), the median was **5,228 B of TLS overhead** through the first response on three fresh connections. The estimated wire overhead through close, including DNS, was 6,920 B. Both figures exclude the encoded page body.
+
+![Cold HTTP/2 TLS overhead. The September Cloudflare Worker hosting test measured 6,203 B. A separate December 11, 2026 comparison measured 5,415 B for stock nginx and 4,431 B for optimized nginx.](docs/delivery-overhead/delivery-overhead.svg#gh-light-mode-only) ![Cold HTTP/2 TLS overhead. The September Cloudflare Worker hosting test measured 6,203 B. A separate December 11, 2026 comparison measured 5,415 B for stock nginx and 4,431 B for optimized nginx.](docs/delivery-overhead/delivery-overhead-dark.svg#gh-dark-mode-only)
+
+The optimized server used **984 B (18%)** less TLS overhead in this [controlled test](docs/delivery-overhead/). The Cloudflare bar comes from a separate September hosting test.
+<!-- delivery-chart:end -->
+
+[Repeat the six-site comparison](COMPARISON.md#reproduce-a-new-sample) · [Check the protocols](TRANSPORT.md#verification)
 
 ## Build
 
-Use a current supported Node.js release (CI pins 24.22.1), npm, curl, `sh` and Bash:
+From a full Git checkout, use Node.js (CI uses 24.22.1), npm, curl, `sh` and Bash.
 
 ```sh
 npm ci
@@ -51,12 +67,26 @@ npm run check
 npm run check:measurements
 ```
 
-`index.html` is the source. The build writes HTML, Brotli, gzip, deflate and nginx’s preload snapshot to `public/` and records their sizes in [build-report.json](build-report.json). [Local browser checks](measurements/page-20261211-brotli-local.json) and [live verification](measurements/deployment-20261211-page-recheck.json).
+`npm test` builds the page first. To rebuild after editing `index.html`, run `npm run build`. The HTML, Brotli, gzip, deflate and nginx preload files go in `public/`. See [build-report.json](build-report.json) for sizes. The measurement checks replay saved evidence offline. The optional optimizer tests (`npm run test:optimizers`) need Python 3.
 
-Skipping duplicate Brotli settings cut the median local build time from 438 ms to 311 ms over 12 alternating pairs. The deployment now checks all seven uploaded files against the local snapshot before activation. [Build and upload tests](measurements/audit-20261211-local.json).
+<details>
+<summary>Compare a change in Chromium and WebKit</summary>
 
-Optional browser comparisons need Playwright (`npm install --no-save --package-lock=false playwright@1.63.0`) and Chromium/WebKit (`npx playwright install chromium webkit`). Save the original HTML before editing, then run `npm run test:browser -- --baseline PATH_TO_ORIGINAL_HTML`. Run `npm run test:browser:guards` to check reflow through 200% text size with extra spacing. Python optimizer tests (`npm run test:optimizers`) need Python 3.
+Save a copy of `index.html` before editing. Replace `PATH_TO_ORIGINAL_HTML` with the path to that copy.
+
+```sh
+npm install --no-save --package-lock=false playwright@1.63.0
+npx playwright install chromium webkit
+npm run test:browser -- --baseline PATH_TO_ORIGINAL_HTML
+npm run test:browser:guards
+```
+
+With the email address wrapping, the page passed [all 64 layout checks](measurements/audit-20261211-local.json), up from 52. [Local browser results](measurements/page-20261211-brotli-local.json) · [Live verification](measurements/deployment-20261211-page-recheck.json)
+
+</details>
 
 ## Hosting
 
-nginx runs directly on an Unraid/Docker host. Cloudflare provides DNS only. This control requires maintaining the server and patches, with availability tied to home power and connectivity. See [hosting and rollback](server/README.md) and [protocol verification](TRANSPORT.md#verification). GitHub pushes do not deploy the site.
+I moved the page from a Cloudflare Worker to nginx at home so I could change what the server sends during the handshake. Cloudflare still handles DNS. I maintain the patches. When my power or internet goes out, so does the site.
+
+The [hosting guide](server/README.md) covers the Unraid/Docker setup, deployment and rollback. Pushing to GitHub leaves the running site alone.
