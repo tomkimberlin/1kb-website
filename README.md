@@ -1,18 +1,14 @@
 # 1KB website
 
-Tom built [his personal site](https://tomkimberlin.com/) in 2022 and hand-tuned the HTML and CSS to get it into [1KB Club](https://1kb.club/). Four years later, he came back to see how far AI could push a site that already fit under a kilobyte.
+A single-file personal website built to fit the [1KB Club](https://1kb.club/) transfer limit. This repository measures the compressed page size and the total traffic for a cold HTTPS visit.
 
-It’s a good excuse to spend an unreasonable amount of time saving a byte. Removing [one slash from a link](OPTIMIZATION.md#i-kept-the-slash) made the HTML a byte shorter. The gzip file shrank by a byte too. The Brotli file got **one byte bigger**.
+[Live site](https://tomkimberlin.com/) · [Build and test](#build) · [Optimization notes](OPTIMIZATION.md)
 
-Tom chose the content and design. Astra, an AI model, ran the experiments and implemented the changes. The site fits in [one HTML file](index.html), with no scripts, font downloads or extra requests to display it. That makes it easy to try a change, count the bytes and check that the page still looks and works the same.
-
-[Making a tiny website smaller](OPTIMIZATION.md) follows the experiment from HTML and CSS to the web server and the TLS handshake.
+The [HTML and CSS](index.html) were hand-tuned in 2022. Later AI-assisted experiments covered compression, server configuration and TLS.
 
 ## Delivery overhead
 
-The 1KB Club limit applies to the page transfer. What about the cost of opening a secure connection? Even the compressed certificate chain is bigger than the page.
-
-The two nginx bars use the same HTML and test certificates. The chart counts TLS traffic in both directions through the first complete HTTP/2 response, then subtracts the body each server sent.
+The chart counts TLS traffic in both directions through the first complete HTTP/2 response, minus the encoded page body. The two nginx configurations served the same HTML with the same test certificates.
 
 <!-- delivery-chart:start -->
 The page is **389 B with Brotli**. In the [December 11, 2026 live recheck](docs/delivery-overhead/verified.json), the median was **5,228 B of TLS overhead** through the first response on three fresh connections. The estimated wire overhead through close, including DNS, was 6,920 B. Both figures exclude the encoded page body.
@@ -28,7 +24,7 @@ The optimized server used **984 B (18%)** less TLS overhead in this [controlled 
 
 In a [separate browser test on December 11, 2026](COMPARISON.md#the-6936-b-visit), DevTools counted **470 B** for the document. That’s 389 B of compressed HTML plus 81 B of HTTP/2 headers and framing. A cached return took **0 B**.
 
-What did the whole visit cost? Across [nine fresh HTTP/2 visits](COMPARISON.md#a-smaller-handshake-for-the-same-page), the median was **6,936 B**. That includes the page and counts both directions from the first TCP packet through the final acknowledgment. The [relay estimate](COMPARISON.md#where-the-counters-start-and-stop) assumes a 1,500 B MTU. The separate DNS test added 508 B for **7,444 B** in all.
+Across [nine fresh HTTP/2 visits](COMPARISON.md#a-smaller-handshake-for-the-same-page), the median was **6,936 B**. That includes the page and counts both directions from the first TCP packet through the final acknowledgment. The [relay estimate](COMPARISON.md#where-the-counters-start-and-stop) assumes a 1,500 B MTU. The separate DNS test added 508 B for **7,444 B** in all.
 
 [Repacking the certificates](OPTIMIZATION.md#the-certificate-was-bigger-than-the-page) saved 35 B in the handshake. The document still measured 470 B.
 
@@ -73,7 +69,7 @@ npm run test:browser -- --baseline PATH_TO_ORIGINAL_HTML
 npm run test:browser:guards
 ```
 
-The [large-text fix](OPTIMIZATION.md#the-most-expensive-word-on-the-page), language declaration and main landmark added 15 Brotli bytes. The page passed [all 64 layout checks](measurements/audit-20261211-local.json), up from 52. [Local browser results](measurements/page-20261211-brotli-local.json) · [Live verification](measurements/deployment-20261211-page-recheck.json)
+The [large-text fix](OPTIMIZATION.md#the-most-expensive-word-on-the-page), language declaration and main landmark added 15 Brotli bytes. A [Brotli encoding change](OPTIMIZATION.md#i-kept-the-slash) saved two bytes without changing the HTML. The page passed [all 64 layout checks](measurements/audit-20261211-local.json), up from 52. [Local browser results](measurements/page-20261211-brotli-local.json) · [Live verification](measurements/deployment-20261211-page-recheck.json)
 
 The optional optimizer tests (`npm run test:optimizers`) need Python 3.
 
