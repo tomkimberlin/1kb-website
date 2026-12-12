@@ -1,10 +1,10 @@
 # 1kb website
 
-[tomkimberlin.com](https://tomkimberlin.com/) is my personal site. One HTML file, no scripts, no font downloads and no extra requests to display it.
+Years after I built [tomkimberlin.com](https://tomkimberlin.com/), I tried to get my personal site into [1KB Club](https://1kb.club/) without making it harder to read. It’s one HTML file, with no scripts, font downloads or extra requests to display it.
 
-On December 11 I spent [15 Brotli bytes](OPTIMIZATION.md#the-most-expensive-word-on-the-page) to keep my email address on the screen at double text size, declare English and add a main landmark. I got [two bytes back](OPTIMIZATION.md#i-kept-the-slash) without changing a character. The page fits in all 64 layout checks, up from 52.
+Once the page transfer fit under 1 KB, I wondered how small I could make the whole first visit. The browser and server exchange thousands of bytes before the page even arrives. I count packets in both directions through connection close and measure DNS separately.
 
-I saved another [35 bytes in the handshake](OPTIMIZATION.md#the-certificate-was-bigger-than-the-page). Nine cold HTTP/2 visits through the measurement relay used a median **6,936 B** in both directions through connection close, assuming a 1,500 B MTU. The separate DNS test adds 508 B on a miss, for **7,444 B**. [Count the packets in both directions](COMPARISON.md#a-smaller-handshake-for-the-same-page).
+I wrote up [the optimization story](OPTIMIZATION.md) and [how to reproduce the measurements](COMPARISON.md#reproduce-a-new-sample).
 
 ## Delivery overhead
 
@@ -15,6 +15,12 @@ The page is **389 B with Brotli**. In the [December 11, 2026 live recheck](docs/
 
 The optimized server used **984 B (18%)** less TLS overhead in this [controlled test](docs/delivery-overhead/). The Cloudflare bar comes from a separate September hosting test.
 <!-- delivery-chart:end -->
+
+## A cold browser visit
+
+On December 11, 2026, nine fresh HTTP/2 visits through the measurement relay used a median **6,936 B** in both directions through connection close, including the page. That estimate assumes a 1,500 B MTU. The separate DNS test added 508 B for **7,444 B** in all. [See the packet counts](COMPARISON.md#a-smaller-handshake-for-the-same-page).
+
+I spent [15 Brotli bytes](OPTIMIZATION.md#the-most-expensive-word-on-the-page) to keep my email address on screen at double text size, declare English and add a main landmark. The page passed all 64 layout checks, up from 52. I got [two bytes back](OPTIMIZATION.md#i-kept-the-slash) without changing a character and saved [35 more in the TLS handshake](OPTIMIZATION.md#the-certificate-was-bigger-than-the-page).
 
 <details>
 <summary>Page sizes and 1KB Club scanner result</summary>
@@ -28,7 +34,7 @@ The optimized server used **984 B (18%)** less TLS overhead in this [controlled 
 | Raw HTML | Decoded page | 1,084 B |
 <!-- page-sizes:end -->
 
-On December 11, 2026, [Brave measured 470 B](COMPARISON.md#the-6936-b-visit) for the received HTTP/2 document in DevTools and 0 B on a cached return. The 1 KB budget applies to the transfer. The decoded source is 1,084 B.
+On December 11, 2026, [Brave measured 470 B](COMPARISON.md#the-6936-b-visit) for the received HTTP/2 document in DevTools and 0 B on a cached return.
 
 [1KB Club’s scanner](https://1kb.club/submit/) measured **472 B** on October 5, 2026. That [DebugBear result](https://www.debugbear.com/test/website-speed/Gv3z2tDz/overview) belongs to the October page. [Saved scan](measurements/debugbear-20261005.json).
 
