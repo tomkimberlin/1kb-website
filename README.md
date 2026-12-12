@@ -1,4 +1,4 @@
-# 1KB website
+# 1 KB website
 
 A single-file personal website built to fit the [1KB Club](https://1kb.club/) transfer limit. This repository measures the compressed page size and the total traffic for a cold HTTPS visit.
 
