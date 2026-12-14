@@ -31,7 +31,7 @@ for(const [encoding,file] of Object.entries(encodings))
   assert.equal(preloaded[encoding],readFileSync('public/'+file).toString('base64'),'Stale or malformed preloaded '+encoding);
 const html=readFileSync('index.html','utf8');
 const linkCount=[...html.matchAll(/<a\s+href=/gi)].length;
-const projects=browser.publishedMeasurement==='measurements/page-20261211-brotli-local.json';
+const projects=browser.publishedMeasurement==='measurements/page-20261214-projects-local.json'||browser.publishedMeasurement==='measurements/page-20261211-brotli-local.json';
 const nativeProtocolActivations=[...html.matchAll(/<a\s+href=(?:"mailto:[^"]*"|'mailto:[^']*'|mailto:[^\s>]+)/gi)].length;
 const reflow=browser.publishedMeasurement==='measurements/page-20261201-alias-local.json';
 const repacked=browser.publishedMeasurement==='measurements/page-20261211-reflow-local.json';

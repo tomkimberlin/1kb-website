@@ -120,7 +120,7 @@ const paragraphs = paragraphMatches.map(match=>match[0].trimEnd().replace(/<\/p>
 if(!paragraphs || paragraphs.length !== 5 || tail.includes('<!--') || tail.replace(/<p>[\s\S]*/, '').trim())
  throw Error('Expected the five existing paragraphs after the heading');
 const anchorAttributes=[...paragraphs.join('').matchAll(anchorPattern)];
-if(anchorAttributes.length !== 11) throw Error('Expected eleven links with only an href attribute');
+if(anchorAttributes.length !== 12) throw Error('Expected twelve links with only an href attribute');
 if(anchorAttributes.some(([,a,b,d])=>d !== undefined && unquotedForbidden.test(d)))
  throw Error('Invalid unquoted anchor attribute');
 for(const paragraph of paragraphs) {

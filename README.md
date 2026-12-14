@@ -34,12 +34,12 @@ The [December 11 packet count](COMPARISON.md#a-smaller-handshake-for-the-same-pa
 [1KB Club’s scanner](https://1kb.club/submit/) measured **472 B** on October 5, 2026. That [DebugBear result](https://www.debugbear.com/test/website-speed/Gv3z2tDz/overview) belongs to the October page. [Saved scan](measurements/debugbear-20261005.json).
 
 <!-- page-sizes:start -->
-| Measurement | Scope | Verified live December 14, 2026 |
-| --- | --- | ---: |
-| Brotli response body | Encoded page body | 461 B |
-| Gzip response body | Encoded page body | 625 B |
-| Deflate response body | Encoded page body | 613 B |
-| Raw HTML | Decoded page | 1,251 B |
+| Measurement | Scope | Verified live December 14, 2026 | [Local candidate](measurements/page-20261214-garden-local.json) |
+| --- | --- | ---: | ---: |
+| Brotli response body | Encoded page body | 461 B | 484 B |
+| Gzip response body | Encoded page body | 625 B | 653 B |
+| Deflate response body | Encoded page body | 613 B | 641 B |
+| Raw HTML | Decoded page | 1,251 B | 1,334 B |
 <!-- page-sizes:end -->
 
 </details>

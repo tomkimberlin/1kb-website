@@ -15,6 +15,7 @@ const {values} = parseArgs({options: {
   // A single existing matrix case keeps adversarial regression fixtures focused.
   case: {type: 'string'},
   // Compare the original page directly with the intentional accessibility update.
+  'add-garden': {type: 'boolean', default: false},
   'update-projects': {type: 'boolean', default: false},
   'add-reflow': {type: 'boolean', default: false},
 }});
@@ -38,6 +39,11 @@ if(updateProjects) {
   const paragraph='<p>My projects: '+projects.slice(0,-1).join(', ')+', and '+projects.at(-1)+'.';
   assert(baselineInput.includes(oldProjects),'Expected the original two-project paragraph');
   sources.baseline=Buffer.from(baselineInput.toString().replace(oldProjects,paragraph));
+}
+if(values['add-garden']) {
+  const previous=', and <a href=https://github.com/tomkimberlin/stremio-enhanced>Stremio Enhanced</a>.';
+  assert(!updateProjects && baselineInput.includes(previous),'Expected the four-project page');
+  sources.baseline=Buffer.from(baselineInput.toString().replace(previous,', <a href=https://github.com/tomkimberlin/stremio-enhanced>Stremio Enhanced</a>, and <a href=https://tomkimberlin.github.io/algorithmic-garden/>Algorithmic Garden</a>.'));
 }
 const linkCount=[...sources.baseline.toString().matchAll(/<a\s+href=/gi)].length;
 const sha256=bytes=>createHash('sha256').update(bytes).digest('hex');
@@ -79,6 +85,7 @@ directDestinations.add('https://github.com/tomkimberlin/intune-device-workbench'
 directDestinations.add('https://github.com/tomkimberlin/save-image-as');
 directDestinations.add('https://github.com/tomkimberlin/rdr1-reticle-customization');
 directDestinations.add('https://github.com/tomkimberlin/stremio-enhanced');
+directDestinations.add('https://tomkimberlin.github.io/algorithmic-garden/');
 function destination(href) {
  if(/^[a-z]$/.test(href)) {
   const request={method:'GET',uri:'/'+href,variables:{scheme:'https',host:'tomkimberlin.com'},headersOut:{},sendHeader(){},finish(){}};
@@ -317,9 +324,9 @@ try {
    }
   } finally {await browser.close();}
  }
- const report={measuredAt:new Date().toISOString(),verifierSha256,handlerSha256,scope:(updateProjects?'Compared against the prior HTML with the approved four-project paragraph substituted. ':'')+(upgrade?'Added English, a main landmark and emergency wrapping. All other semantic attributes matched. ':'')+'Local browser comparison; all unexpected requests are blocked. HTTP Enter probes receive intercepted local 204 responses after verifying each destination; native mailto activation is intercepted synchronously and checked as a trusted keyboard click without launching a mail client. No public deployment or network-weight measurement.',
+ const report={measuredAt:new Date().toISOString(),verifierSha256,handlerSha256,scope:(values['add-garden']?'Added the garden link to the reference paragraph. ':'')+(updateProjects?'Compared against the prior HTML with the approved four-project paragraph substituted. ':'')+(upgrade?'Added English, a main landmark and emergency wrapping. All other semantic attributes matched. ':'')+'Local browser comparison; all unexpected requests are blocked. HTTP Enter probes receive intercepted local 204 responses after verifying each destination; native mailto activation is intercepted synchronously and checked as a trusted keyboard click without launching a mail client. No public deployment or network-weight measurement.',
   baseline:{htmlBytes:baselineInput.length,htmlSha256:sha256(baselineInput)},
-  ...(updateProjects?{projectReferenceSha256:sha256(sources.baseline)}:{}),
+  ...(updateProjects||values['add-garden']?{projectReferenceSha256:sha256(sources.baseline)}:{}),
   candidate:{htmlBytes:sources.candidate.length,htmlSha256:sha256(sources.candidate)},cases};
  writeFileSync(join(output,'report.json'),JSON.stringify(report,null,2)+'\n');
  console.log(`${cases.length} browser comparisons passed; report: ${join(output,'report.json')}`);

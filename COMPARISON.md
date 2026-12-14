@@ -23,6 +23,12 @@ The wire estimate rose 125 B. The HTML accounted for 72 B and TLS overhead for 1
 
 To reproduce the page check, save [the previous HTML](https://github.com/tomkimberlin/1kb-website/blob/c5e6a4fa1315349c0695d71e2513c2cba45b1c88/index.html) as `before.html`. Run `npm run test:browser -- --baseline before.html --update-projects`. Only the project paragraph changes in the reference. The build selected Node’s Brotli stream. Python zopfli 0.2.3.post1 with `numiterations=500` reproduced the saved gzip file.
 
+<!-- comparison:candidate:start -->
+## Local page build awaiting verification
+
+The [local build](measurements/page-20261214-garden-local.json) measures **1,334 B HTML, 484 B Brotli, 653 B gzip and 641 B deflate**. Live verification and transfer measurements are pending.
+<!-- comparison:candidate:end -->
+
 ## A smaller handshake for the same page
 
 The browser got the same 389 B page and the same three certificates. On December 11, 2026, I changed how I packed those certificates. The [message on the public site](measurements/deployment-20261211-cache.json) went from **1,509 to 1,474 B**, including 12 B of framing. The server sent 35 fewer bytes in the median HTTP/2 handshake and 35 fewer in the median HTTP/3 CRYPTO stream.

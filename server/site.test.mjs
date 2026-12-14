@@ -76,7 +76,7 @@ test('unacceptable encodings and methods return empty errors',()=>{
 });
 test('direct page links and compatibility aliases preserve their destinations',()=>{
   const links=[...readFileSync('index.html','utf8').matchAll(/<a href=(?:"([^"]+)"|'([^']+)'|([^\s>]+))>/g)];
-  assert.equal(links.length,11);
+  assert.equal(links.length,12);
   const destinations=links.map(match=>{
     const url=new URL(match[1]??match[2]??match[3]);
     assert(['https:','mailto:'].includes(url.protocol),'Direct links must use HTTPS or mailto');
@@ -86,6 +86,7 @@ test('direct page links and compatibility aliases preserve their destinations',(
     'https://euthenics.com/','https://paste.kimberlin.net/','https://xmr.surf/',
     'https://github.com/tomkimberlin/intune-device-workbench','https://github.com/tomkimberlin/save-image-as',
     'https://github.com/tomkimberlin/rdr1-reticle-customization','https://github.com/tomkimberlin/stremio-enhanced',
+    'https://tomkimberlin.github.io/algorithmic-garden/',
     'https://1kb.club/','https://github.com/tomkimberlin/1kb-website','https://github.com/tomkimberlin',
     'mailto:tomkimberlin@gmail.com'
   ]);
