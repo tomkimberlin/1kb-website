@@ -6,6 +6,8 @@ A single-file personal website built to fit the [1KB Club](https://1kb.club/) tr
 
 The [HTML and CSS](index.html) were hand-tuned in 2022. Later AI-assisted experiments covered compression, server configuration and TLS.
 
+You can reuse my original HTML, CSS and tooling under the [MIT License](LICENSE). [Scope and third-party notices](LICENSE-SCOPE.md).
+
 ## Delivery overhead
 
 The chart counts TLS traffic in both directions through the first complete HTTP/2 response, minus the encoded page body. The two nginx configurations served the same HTML with the same test certificates.
