@@ -34,12 +34,12 @@ Across [nine fresh HTTP/2 visits](COMPARISON.md#a-smaller-handshake-for-the-same
 [1KB Club’s scanner](https://1kb.club/submit/) measured **472 B** on October 5, 2026. That [DebugBear result](https://www.debugbear.com/test/website-speed/Gv3z2tDz/overview) belongs to the October page. [Saved scan](measurements/debugbear-20261005.json).
 
 <!-- page-sizes:start -->
-| Measurement | Scope | Verified live December 11, 2026 |
-| --- | --- | ---: |
-| Brotli response body | Encoded page body | 389 B |
-| Gzip response body | Encoded page body | 565 B |
-| Deflate response body | Encoded page body | 553 B |
-| Raw HTML | Decoded page | 1,084 B |
+| Measurement | Scope | Verified live December 11, 2026 | [Local candidate](measurements/page-20261214-projects-local.json) |
+| --- | --- | ---: | ---: |
+| Brotli response body | Encoded page body | 389 B | 461 B |
+| Gzip response body | Encoded page body | 565 B | 625 B |
+| Deflate response body | Encoded page body | 553 B | 613 B |
+| Raw HTML | Decoded page | 1,084 B | 1,251 B |
 <!-- page-sizes:end -->
 
 </details>

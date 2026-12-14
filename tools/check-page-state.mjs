@@ -22,6 +22,7 @@ const legacyDeployment={path:'measurements/maintenance-20261025-intune-name.json
 const legacyPage={path:'measurements/page-20261025-intune-name-local.json',sha256:'1d02f588491896b4edfc116519889adb96b1da237fb9ba05e26d4cb83525d135'};
 const beforeReflow={path:'measurements/page-20261201-alias-local.json',sha256:'66c5a6c2dfd57de88d4c1c6b61c3463ea3aee4fedf95b31568d37782fdc0b622'};
 const beforeBrotli={path:'measurements/page-20261211-reflow-local.json',sha256:'bbda42d3a444bfabe4f04642f096b79598e704846cc28e591ff913236d47c111'};
+const beforeProjects={path:'measurements/page-20261211-brotli-local.json',sha256:'fa5d20d2063cb112f3fa7bfac2c97f0009b888a791d8865573b7f80a4f06ddac'};
 const reviewedTools={
  'server/deploy.sh':'5b5260ff6904c73d19f5d498dd2b944a419c8c19d2266034fa9f66d38e20747c',
  'build.mjs':'d893c2873ee422fc86ed4a6a4f31d335a587df1dfea6e64bd8ed0abbe94beb99',
@@ -47,11 +48,12 @@ const reviewedToolSets=[reviewedTools,currentBuildTools,{...currentBuildTools,
 function browserMatrix(rows,source,label,reflow=false) {
  const matrix=['chromium','webkit'].flatMap(engine=>[320,402,768,1440].flatMap(width=>['light','dark'].map(theme=>`${engine}-${width}-${theme}`)));
  need(Array.isArray(rows)&&eq(rows.map(r=>`${r.engine}-${r.width}-${r.theme}`).sort(),matrix.sort()),label+' browser matrix differs');
+ const linkCount=[...source.toString('utf8').matchAll(/<a\s+href=/gi)].length;
  const native=[...source.toString('utf8').matchAll(/<a\s+href=(?:"mailto:[^"]*"|'mailto:[^']*'|mailto:[^\s>]+)/gi)].length;
  for(const r of rows) {
-  const expected={mobile:r.width<=402,identicalPixels:true,identicalContentAndGeometry:true,identicalAccessibilityAttributes:!reflow,keyboardLinks:9,
+  const expected={mobile:r.width<=402,identicalPixels:true,identicalContentAndGeometry:true,identicalAccessibilityAttributes:!reflow,keyboardLinks:linkCount,
    ...(reflow?{addedLanguage:'en',addedMainLandmark:true,overflowWrap:'anywhere'}:{}),
-   identicalFocusedPixels:9,keyboardEnterDestinations:9,pageLoadRequests:1,keyboardProbeRequests:9-native,nativeProtocolActivations:native,unexpectedRequests:0,externalRequestsBlocked:true};
+   identicalFocusedPixels:linkCount,keyboardEnterDestinations:linkCount,pageLoadRequests:1,keyboardProbeRequests:linkCount-native,nativeProtocolActivations:native,unexpectedRequests:0,externalRequestsBlocked:true};
   need(Object.entries(expected).every(([k,v])=>r[k]===v)&&typeof r.browserVersion==='string'&&r.browserVersion.trim().length>0&&['Tab','Alt+Tab'].includes(r.focusKey),label+' browser case failed');
  }
 }
@@ -146,19 +148,21 @@ function validateBrowser(page,{root,record,immutableSource,source,sourceCommit,l
  const baselinePath=realpathSync(resolve(root,page.publishedMeasurement));
  need(baselinePath.startsWith(realpathSync(resolve(root,'measurements'))+sep),'Page browser baseline escapes measurements');
  const reflow=!legacy&&page.publishedMeasurement===beforeReflow.path;
- const priorRef=reflow?beforeReflow:page.publishedMeasurement===beforeBrotli.path?beforeBrotli:legacyPage;
+ const projects=page.publishedMeasurement===beforeProjects.path;
+ const priorRef=projects?beforeProjects:reflow?beforeReflow:page.publishedMeasurement===beforeBrotli.path?beforeBrotli:legacyPage;
  const baseline=JSON.parse(readFileSync(baselinePath,'utf8')),prior=record(priorRef);
  need(baseline.htmlSha256===v.browserBaselineSha256&&baseline.htmlSha256===prior.htmlSha256&&baseline.html===prior.html
   &&(legacy||page.publishedMeasurement===priorRef.path&&page.publishedMeasurement!==latestPageRef.path),'Page browser baseline is not the prior verified page');
  browserMatrix(v.browserComparisons,source,'Page',reflow);
  const report=record(page.browserEvidence);
+ if(projects)need(report.projectReferenceSha256===page.htmlSha256,'Unexpected project page changes');
  need(report.verifierSha256===v.browserVerifierSha256&&report.handlerSha256===v.handlerSha256
   &&report.baseline?.htmlSha256===v.browserBaselineSha256&&report.baseline?.htmlBytes===baseline.html
   &&report.candidate?.htmlSha256===page.htmlSha256&&report.candidate?.htmlBytes===page.html
   &&eq(report.cases,v.browserComparisons),'Page browser report differs');
  if(Object.hasOwn(page,'fontOverrideEvidence')) {
   need(keys(page.fontOverrideEvidence,['root','body']),'Missing font override evidence');
-  const html=source.toString('utf8'),insertion=html.indexOf(reflow||priorRef===beforeBrotli?'<main>':'<!--');need(insertion>=0,'Font override insertion point missing');
+  const html=source.toString('utf8'),insertion=html.indexOf(projects||reflow||priorRef===beforeBrotli?'<main>':'<!--');need(insertion>=0,'Font override insertion point missing');
   for(const [name,selector] of [['root','html'],['body','body']]) {
    const ref=page.fontOverrideEvidence[name];need(ref?.comparisons===16,'Font override comparison count differs');
    const report=record({path:ref.path,sha256:ref.sha256});

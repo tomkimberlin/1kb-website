@@ -6,6 +6,12 @@
 On 2026-12-11, the [live responses](measurements/deployment-20261211-page-recheck.json) matched the [local build](measurements/page-20261211-brotli-local.json) byte for byte. The bodies measured **1,084 B HTML, 389 B Brotli, 565 B gzip and 553 B deflate**. The transfer measurements below also account for delivery overhead.
 <!-- comparison:current:end -->
 
+<!-- comparison:candidate:start -->
+## Local page build awaiting verification
+
+The [local build](measurements/page-20261214-projects-local.json) measures **1,251 B HTML, 461 B Brotli, 625 B gzip and 613 B deflate**. Live verification and transfer measurements are pending.
+<!-- comparison:candidate:end -->
+
 ## A smaller handshake for the same page
 
 The browser got the same 389 B page and the same three certificates. On December 11, 2026, I changed how I packed those certificates. The [message on the public site](measurements/deployment-20261211-cache.json) went from **1,509 to 1,474 B**, including 12 B of framing. The server sent 35 fewer bytes in the median HTTP/2 handshake and 35 fewer in the median HTTP/3 CRYPTO stream.

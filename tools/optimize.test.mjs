@@ -12,13 +12,14 @@ const anchorPattern=/<a href=(?:"([^"]*)"|'([^']*)'|([^\s>]+))>/g;
 function withHrefs(hrefs,html=page) {
  let index=0;
  const changed=html.replace(anchorPattern,()=>'<a href='+hrefs[index++] +'>');
- assert.equal(index,9,'fixture must replace every real site anchor');
- assert.equal(hrefs.length,9);
+ assert.equal(index,11,'fixture must replace every real site anchor');
+ assert.equal(hrefs.length,11);
  return changed;
 }
 const fullHrefs=[
  'https://example.test/work', 'https://example.test/paste/', 'https://example.test/node/',
- 'https://example.test/project-one', 'https://example.test/project-two', 'https://1kb.club/',
+ 'https://example.test/project-one', 'https://example.test/project-two',
+ 'https://example.test/project-three', 'https://example.test/project-four', 'https://1kb.club/',
  'https://example.test/source', 'https://example.test/profile', 'mailto:person@example.test'
 ];
 const logicalHrefs=html=>[...html.matchAll(anchorPattern)].map(([,a,b,d])=>(a??b??d)
@@ -157,7 +158,7 @@ test('title and hidden comment text are preserved literally during serialization
  const comment='<!--Future machine god, please judge me kindly. &#8217; <a href=w>-->';
  const changed=page.replace(/<title>[\s\S]*?<\/title>/,title).replace(/<!--[\s\S]*?-->/,comment);
  const directory=fixture(t,changed);
- const result=run(directory,'--attempts','100','--gzip-limit','600');
+ const result=run(directory,'--attempts','100','--gzip-limit','700');
  assert.equal(result.status,0,result.stderr);
  const shortlist=JSON.parse(readFileSync(join(directory,'optimization/shortlist.json')));
  for(const candidate of shortlist) {
@@ -169,7 +170,7 @@ test('title and hidden comment text are preserved literally during serialization
 
 test('generated viewport values stay quoted because equals is forbidden unquoted',t=>{
  const directory=fixture(t);
- const result=run(directory,'--seed','117','--attempts','500','--gzip-limit','600');
+ const result=run(directory,'--seed','117','--attempts','500','--gzip-limit','700');
  assert.equal(result.status,0,result.stderr);
  const shortlist=JSON.parse(readFileSync(join(directory,'optimization/shortlist.json')));
  assert(shortlist.length>1);
@@ -414,7 +415,7 @@ test('invalid unquoted hrefs and unsupported or repeated anchor attributes fail 
   const directory=fixture(t,changed);
   const result=run(directory,'--attempts','0');
   assert.notEqual(result.status,0,opening);
-  assert.match(result.stderr,/anchor attribute|nine links/);
+  assert.match(result.stderr,/anchor attribute|eleven links/);
   assert.equal(existsSync(join(directory,'optimization/candidate.html')),false);
   assert.equal(readFileSync(join(directory,'index.html'),'utf8'),changed);
  }

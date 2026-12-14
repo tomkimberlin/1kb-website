@@ -40,7 +40,7 @@ async function compare(t,candidate=page,prepare) {
  return result;
 }
 
-test('all nine links remain readable with enlarged text and user spacing',optional,async ()=>{
+test('all eleven links remain readable with enlarged text and user spacing',optional,async ()=>{
  const rows=await reflowMatrix([Buffer.from(page)]);
  assert.equal(rows.length,64);
  for(const row of rows) {
@@ -48,21 +48,21 @@ test('all nine links remain readable with enlarged text and user spacing',option
   assert.equal(row.client,row.width,detail);
   assert.equal(row.scroll,row.client,detail);
   assert.equal(row.textFits,true,detail);
-  assert.equal(row.readableLinks,9,detail);
+  assert.equal(row.readableLinks,11,detail);
  }
 });
 
-test('equivalent aliases preserve focused pixels and all nine native Enter destinations',optional,async t=>{
+test('equivalent aliases preserve focused pixels and all eleven native Enter destinations',optional,async t=>{
  const candidate=page.replace(anchorOpen,'<a href=w>');
  const result=await compare(t,candidate);
  assert.equal(result.code,0,result.stderr);
  const report=JSON.parse(readFileSync(join(result.directory,'report/report.json')));
  assert.equal(report.cases.length,1);
  assert.equal(report.cases[0].identicalAccessibilityAttributes,true);
- assert.equal(report.cases[0].identicalFocusedPixels,9);
- assert.equal(report.cases[0].keyboardEnterDestinations,9);
+ assert.equal(report.cases[0].identicalFocusedPixels,11);
+ assert.equal(report.cases[0].keyboardEnterDestinations,11);
  assert.equal(report.cases[0].pageLoadRequests,1);
- assert.equal(report.cases[0].keyboardProbeRequests,8);
+ assert.equal(report.cases[0].keyboardProbeRequests,10);
  assert.equal(report.cases[0].nativeProtocolActivations,1);
  assert.equal(report.cases[0].unexpectedRequests,0);
 });
@@ -132,7 +132,7 @@ test('reports and focused screenshots cannot overwrite either input through alia
  for(const [name,input,link] of [
   ['report.json','baseline.html',symlinkSync],
   ['chromium-1440-light-baseline.png','candidate.html',linkSync],
-  ['chromium-1440-light-candidate-focus-9.png','baseline.html',linkSync],
+  ['chromium-1440-light-candidate-focus-11.png','baseline.html',linkSync],
  ]) {
   const result=await compare(t,page,directory=>{
    mkdirSync(join(directory,'report'));
@@ -164,7 +164,7 @@ test('output symlinks, nonfiles, and collisions fail before writing any browser 
  for(const kind of ['dangling symlink','regular symlink','directory','hardlink collision']) {
   const result=await compare(t,page,directory=>{
    const output=join(directory,'report');mkdirSync(output);
-   const first=join(output,'report.json'),last=join(output,'chromium-1440-light-candidate-focus-9.png');
+   const first=join(output,'report.json'),last=join(output,'chromium-1440-light-candidate-focus-11.png');
    if(kind==='dangling symlink')symlinkSync(join(directory,'missing'),last);
    if(kind==='regular symlink') {writeFileSync(join(directory,'sentinel'),'untouched');symlinkSync(join(directory,'sentinel'),last);}
    if(kind==='directory')mkdirSync(last);
