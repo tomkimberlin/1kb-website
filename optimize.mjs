@@ -120,7 +120,7 @@ const paragraphs = paragraphMatches.map(match=>match[0].trimEnd().replace(/<\/p>
 if(!paragraphs || paragraphs.length !== 5 || tail.includes('<!--') || tail.replace(/<p>[\s\S]*/, '').trim())
  throw Error('Expected the five existing paragraphs after the heading');
 const anchorAttributes=[...paragraphs.join('').matchAll(anchorPattern)];
-if(anchorAttributes.length !== 9) throw Error('Expected nine links with only an href attribute');
+if(anchorAttributes.length !== 11) throw Error('Expected eleven links with only an href attribute');
 if(anchorAttributes.some(([,a,b,d])=>d !== undefined && unquotedForbidden.test(d)))
  throw Error('Invalid unquoted anchor attribute');
 for(const paragraph of paragraphs) {
@@ -234,7 +234,7 @@ function mutate(input,count) {
  case 9: state.iconOrder=shuffle(state.iconOrder);state.iconQuotes=[pick(quotes),pick(quotes)];break;
  case 10: {const k=Math.floor(random()*5);state.pClose[k]=!state.pClose[k];break;}
  case 11: state.boundaryWs[Math.floor(random()*6)]=pick(whitespace);break;
- case 12: state.hrefQuotes[Math.floor(random()*9)]=pick(quotes);break;
+ case 12: state.hrefQuotes[Math.floor(random()*state.hrefQuotes.length)]=pick(quotes);break;
  case 13: state.entity=pick(['&#8217;','&#x2019;','&rsquo;','&CloseCurlyQuote;']);break;
  case 14: {const k=Math.floor(random()*4);if(aliasChoices[k]) state.aliases[k]=pick(aliasChoices[k]);break;}
  case 15: state.bodyTag=!state.bodyTag;break;

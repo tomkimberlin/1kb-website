@@ -1,0 +1,303 @@
+{
+  "url": "https://tomkimberlin.com/",
+  "pageCommit": "478d89d1a4c0e2523b43c975b902b13bca383379",
+  "beforeCommit": "c5e6a4fa1315349c0695d71e2513c2cba45b1c88",
+  "browserMethod": "Brave Origin, 390 × 844, QUIC and JavaScript disabled, service workers blocked. For each version open three fresh contexts. Load the homepage, visit about:blank, then return. Compare the decoded response with the HTML on both visits. No subresources.",
+  "counters": "bytes is the DevTools Network.loadingFinished encodedDataLength for the document. transfer is Navigation Timing transferSize. encoded and decoded count the document body only.",
+  "before": {
+    "version": "158.0.8127.92",
+    "rows": [
+      {
+        "at": "2026-12-14T06:35:50.318Z",
+        "cached": false,
+        "bytes": 470,
+        "transfer": 689,
+        "encoded": 389,
+        "decoded": 1084,
+        "protocol": "h2",
+        "resources": 0,
+        "links": 9,
+        "overflow": false
+      },
+      {
+        "at": "2026-12-14T06:35:50.364Z",
+        "cached": true,
+        "bytes": 0,
+        "transfer": 0,
+        "encoded": 389,
+        "decoded": 1084,
+        "protocol": "h2",
+        "resources": 0,
+        "links": 9,
+        "overflow": false
+      },
+      {
+        "at": "2026-12-14T06:35:50.457Z",
+        "cached": false,
+        "bytes": 470,
+        "transfer": 689,
+        "encoded": 389,
+        "decoded": 1084,
+        "protocol": "h2",
+        "resources": 0,
+        "links": 9,
+        "overflow": false
+      },
+      {
+        "at": "2026-12-14T06:35:50.469Z",
+        "cached": true,
+        "bytes": 0,
+        "transfer": 0,
+        "encoded": 389,
+        "decoded": 1084,
+        "protocol": "h2",
+        "resources": 0,
+        "links": 9,
+        "overflow": false
+      },
+      {
+        "at": "2026-12-14T06:35:50.564Z",
+        "cached": false,
+        "bytes": 470,
+        "transfer": 689,
+        "encoded": 389,
+        "decoded": 1084,
+        "protocol": "h2",
+        "resources": 0,
+        "links": 9,
+        "overflow": false
+      },
+      {
+        "at": "2026-12-14T06:35:50.575Z",
+        "cached": true,
+        "bytes": 0,
+        "transfer": 0,
+        "encoded": 389,
+        "decoded": 1084,
+        "protocol": "h2",
+        "resources": 0,
+        "links": 9,
+        "overflow": false
+      }
+    ]
+  },
+  "after": {
+    "version": "158.0.8127.92",
+    "rows": [
+      {
+        "at": "2026-12-14T06:39:48.589Z",
+        "cached": false,
+        "bytes": 542,
+        "transfer": 761,
+        "encoded": 461,
+        "decoded": 1251,
+        "protocol": "h2",
+        "resources": 0,
+        "links": 11,
+        "overflow": false
+      },
+      {
+        "at": "2026-12-14T06:39:48.634Z",
+        "cached": true,
+        "bytes": 0,
+        "transfer": 0,
+        "encoded": 461,
+        "decoded": 1251,
+        "protocol": "h2",
+        "resources": 0,
+        "links": 11,
+        "overflow": false
+      },
+      {
+        "at": "2026-12-14T06:39:48.724Z",
+        "cached": false,
+        "bytes": 542,
+        "transfer": 761,
+        "encoded": 461,
+        "decoded": 1251,
+        "protocol": "h2",
+        "resources": 0,
+        "links": 11,
+        "overflow": false
+      },
+      {
+        "at": "2026-12-14T06:39:48.735Z",
+        "cached": true,
+        "bytes": 0,
+        "transfer": 0,
+        "encoded": 461,
+        "decoded": 1251,
+        "protocol": "h2",
+        "resources": 0,
+        "links": 11,
+        "overflow": false
+      },
+      {
+        "at": "2026-12-14T06:39:48.830Z",
+        "cached": false,
+        "bytes": 542,
+        "transfer": 761,
+        "encoded": 461,
+        "decoded": 1251,
+        "protocol": "h2",
+        "resources": 0,
+        "links": 11,
+        "overflow": false
+      },
+      {
+        "at": "2026-12-14T06:39:48.840Z",
+        "cached": true,
+        "bytes": 0,
+        "transfer": 0,
+        "encoded": 461,
+        "decoded": 1251,
+        "protocol": "h2",
+        "resources": 0,
+        "links": 11,
+        "overflow": false
+      }
+    ]
+  },
+  "desktopMethod": "After deployment, three runs of python3 tools/measure-transport.py --out FILE with the default representative headers. Each fresh and resumed connection makes two GETs. Counts include TLS in both directions through response completion. The paired 1KB Club comparison uses a different client and also estimates IP and DNS.",
+  "tool": {
+    "path": "tools/measure-transport.py",
+    "sha256": "4f1e9f97290ab2c62d63d349642c563745556ba5a59a0b60f9d27fcad9155e77"
+  },
+  "desktop": [
+    {
+      "rawSha256": "437c7c7bfda6f953f2940cb6533b687c0eb0803fba6eaa723a051ec99998db61",
+      "connections": [
+        {
+          "at": "2026-12-14T06:39:53.604Z",
+          "openssl": "OpenSSL 3.5.10 1 Dec 2026",
+          "tls": "TLSv1.3",
+          "sessionReused": false,
+          "throughFirstResponse": 6399,
+          "secondResponseIncrement": 555
+        },
+        {
+          "at": "2026-12-14T06:39:53.739Z",
+          "openssl": "OpenSSL 3.5.10 1 Dec 2026",
+          "tls": "TLSv1.3",
+          "sessionReused": true,
+          "throughFirstResponse": 4185,
+          "secondResponseIncrement": 555
+        }
+      ]
+    },
+    {
+      "rawSha256": "5d08536ac5987e467eaeeac3106b03e5c52ed3730f0df345141faff37c2a93ac",
+      "connections": [
+        {
+          "at": "2026-12-14T06:39:53.947Z",
+          "openssl": "OpenSSL 3.5.10 1 Dec 2026",
+          "tls": "TLSv1.3",
+          "sessionReused": false,
+          "throughFirstResponse": 6400,
+          "secondResponseIncrement": 555
+        },
+        {
+          "at": "2026-12-14T06:39:54.079Z",
+          "openssl": "OpenSSL 3.5.10 1 Dec 2026",
+          "tls": "TLSv1.3",
+          "sessionReused": true,
+          "throughFirstResponse": 4185,
+          "secondResponseIncrement": 555
+        }
+      ]
+    },
+    {
+      "rawSha256": "6706721079125654c8409106343e7bec17dd29c7a79d37bcf1da67a970eaedbe",
+      "connections": [
+        {
+          "at": "2026-12-14T06:39:54.265Z",
+          "openssl": "OpenSSL 3.5.10 1 Dec 2026",
+          "tls": "TLSv1.3",
+          "sessionReused": false,
+          "throughFirstResponse": 6399,
+          "secondResponseIncrement": 555
+        },
+        {
+          "at": "2026-12-14T06:39:54.400Z",
+          "openssl": "OpenSSL 3.5.10 1 Dec 2026",
+          "tls": "TLSv1.3",
+          "sessionReused": true,
+          "throughFirstResponse": 4185,
+          "secondResponseIncrement": 555
+        }
+      ]
+    }
+  ],
+  "packetMethod": "Paired probe and separate chart recheck. Count estimated IPv4 packets at a 1,500 B MTU, including pure TCP acknowledgments (flags 16 and zero payload). Sum IP bytes through close. DNS adds 508 B in each run. Raw report hashes match the paired samples and chart.",
+  "packets": {
+    "before": [
+      {
+        "rawSha256": "f6ffaed9f88adca169dabdd8821aba5be9ea713d7c7d9c00e26770498f45d960",
+        "segments": 22,
+        "pureAcks": 7,
+        "tcpPayload": 5642,
+        "ipv4": 6802
+      },
+      {
+        "rawSha256": "de99da9160cb8105ed9f920ebccdd78e2559bc3617fbc677e6e92c9fedd0c2ce",
+        "segments": 22,
+        "pureAcks": 7,
+        "tcpPayload": 5640,
+        "ipv4": 6800
+      },
+      {
+        "rawSha256": "973eeaaa3db782bd485c009c84b589fe22ce089531da039faf1b80ebda37ed23",
+        "segments": 22,
+        "pureAcks": 7,
+        "tcpPayload": 5641,
+        "ipv4": 6801
+      }
+    ],
+    "after": [
+      {
+        "rawSha256": "39066b931525307540dc2cdf6d4dbb0af0da0d6b3d82f983763d2412180c163e",
+        "segments": 23,
+        "pureAcks": 8,
+        "tcpPayload": 5713,
+        "ipv4": 6925
+      },
+      {
+        "rawSha256": "88e725cbddf670882f749f2a393cf9aa1b3e9f1f79130d2e54cff0bcdd4a1bcf",
+        "segments": 23,
+        "pureAcks": 8,
+        "tcpPayload": 5714,
+        "ipv4": 6926
+      },
+      {
+        "rawSha256": "cd0baf51cd067dd20f4b4235099e77569481ebb3c99ee4cc70799dd6ea9254e7",
+        "segments": 23,
+        "pureAcks": 8,
+        "tcpPayload": 5714,
+        "ipv4": 6926
+      }
+    ],
+    "chart": [
+      {
+        "rawSha256": "2e8bb6e47dd5aedd178c703cd4c36a39eddac49cf21c720de508301b20780929",
+        "segments": 21,
+        "pureAcks": 6,
+        "tcpPayload": 5713,
+        "ipv4": 6821
+      },
+      {
+        "rawSha256": "16cb291073e0dd7155596cae5e916927293b0fad401a61c17ad59a7778af019f",
+        "segments": 22,
+        "pureAcks": 7,
+        "tcpPayload": 5714,
+        "ipv4": 6874
+      },
+      {
+        "rawSha256": "fd0c5c8bc47ebe8bf9361cd72ec75a52fcec46e27879d773f51f50ff827e1f2b",
+        "segments": 22,
+        "pureAcks": 7,
+        "tcpPayload": 5713,
+        "ipv4": 6873
+      }
+    ]
+  }
+}

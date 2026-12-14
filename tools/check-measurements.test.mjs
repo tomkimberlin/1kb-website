@@ -8,6 +8,14 @@ import {spawnSync} from 'node:child_process';
 
 const page='measurements/page-20260926-local.json',gallery='measurements/gallery-20260922.json';
 const project=new URL(existsSync(new URL('../package.json',import.meta.url))?'../':'../../../../',import.meta.url);
+function bindLinkCounts(rows,html) {
+  const links=[...html.matchAll(/<a\s+href=/gi)].length;
+  const native=[...html.matchAll(/<a\s+href=(?:"mailto:[^"]*"|'mailto:[^']*'|mailto:[^\s>]+)/gi)].length;
+  for(const entry of rows) Object.assign(entry,{
+    keyboardLinks:links,identicalFocusedPixels:links,keyboardEnterDestinations:links,
+    nativeProtocolActivations:native,keyboardProbeRequests:links-native
+  });
+}
 function fixture(t) {
   const directory=mkdtempSync(join(tmpdir(),'onekb-measurements-'));
   t.after(()=>rmSync(directory,{recursive:true,force:true}));
@@ -28,9 +36,8 @@ function fixture(t) {
     data.verification.browserCandidateSha256=data.htmlSha256;
     data.verification.browserVerifierSha256=hash('tools/verify-page.mjs');
     data.verification.handlerSha256=hash('server/site.js');
-    const native=[...readFileSync(join(directory,'index.html'),'utf8').matchAll(/<a\s+href=(?:"mailto:[^"]*"|'mailto:[^']*'|mailto:[^\s>]+)/gi)].length;
+    bindLinkCounts(data.verification.browserComparisons,readFileSync(join(directory,'index.html'),'utf8'));
     for(const entry of data.verification.browserComparisons) {
-      entry.nativeProtocolActivations=native;entry.keyboardProbeRequests=9-native;
       entry.identicalAccessibilityAttributes=true;
     }
   });
@@ -63,6 +70,7 @@ function fontFixture(t) {
     changeJson(directory,file,data=>{
       data.verifierSha256=hash(readFileSync(join(directory,'tools/verify-page.mjs')));
       data.handlerSha256=hash(readFileSync(join(directory,'server/site.js')));
+      bindLinkCounts(data.cases,html);
       data.candidate={htmlBytes:derivative.length,htmlSha256:hash(derivative)};
     });
     refreshFontReference(directory,file);

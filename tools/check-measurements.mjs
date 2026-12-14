@@ -30,6 +30,8 @@ assert.deepEqual(Object.keys(preloaded).sort(),Object.keys(encodings).sort(),'Pr
 for(const [encoding,file] of Object.entries(encodings))
   assert.equal(preloaded[encoding],readFileSync('public/'+file).toString('base64'),'Stale or malformed preloaded '+encoding);
 const html=readFileSync('index.html','utf8');
+const linkCount=[...html.matchAll(/<a\s+href=/gi)].length;
+const projects=browser.publishedMeasurement==='measurements/page-20261211-brotli-local.json';
 const nativeProtocolActivations=[...html.matchAll(/<a\s+href=(?:"mailto:[^"]*"|'mailto:[^']*'|mailto:[^\s>]+)/gi)].length;
 const reflow=browser.publishedMeasurement==='measurements/page-20261201-alias-local.json';
 const repacked=browser.publishedMeasurement==='measurements/page-20261211-reflow-local.json';
@@ -72,8 +74,8 @@ function checkBrowserMatrix(comparisons,label) {
     assert.ok(Number.isInteger(entry.width),label+' case '+name+': width must be numeric');
     const expected={mobile:entry.width<=402,identicalPixels:true,identicalContentAndGeometry:true,identicalAccessibilityAttributes:!reflow,
       ...(reflow?{addedLanguage:'en',addedMainLandmark:true,overflowWrap:'anywhere'}:{}),
-      keyboardLinks:9,identicalFocusedPixels:9,keyboardEnterDestinations:9,pageLoadRequests:1,
-      keyboardProbeRequests:9-nativeProtocolActivations,unexpectedRequests:0,externalRequestsBlocked:true};
+      keyboardLinks:linkCount,identicalFocusedPixels:linkCount,keyboardEnterDestinations:linkCount,pageLoadRequests:1,
+      keyboardProbeRequests:linkCount-nativeProtocolActivations,unexpectedRequests:0,externalRequestsBlocked:true};
     assert.equal(entry.nativeProtocolActivations??0,nativeProtocolActivations,label+' case '+name+': nativeProtocolActivations');
     for(const [key,value] of Object.entries(expected))assert.equal(entry[key],value,label+' case '+name+': '+key);
     assert.ok(typeof entry.browserVersion==='string'&&entry.browserVersion.trim(),label+' case '+name+': missing browser version');
@@ -118,6 +120,7 @@ if(buildOnly) {
     assert.match(ref.sha256??'',/^[0-9a-f]{64}$/,'Invalid browser evidence hash');
     assert.equal(hash(ref.path),ref.sha256,'Stale browser evidence hash');
     const report=read(ref.path);
+    if(projects)assert.equal(report.projectReferenceSha256,browser.htmlSha256,'Unexpected project page changes');
     assert.equal(report.verifierSha256,verification.browserVerifierSha256,'Browser report verifier mismatch');
     assert.equal(report.handlerSha256,verification.handlerSha256,'Browser report handler mismatch');
     assert.equal(report.baseline?.htmlSha256,verification.browserBaselineSha256,'Browser report baseline mismatch');
@@ -131,7 +134,7 @@ if(Object.hasOwn(browser,'fontOverrideEvidence')) {
   const references=browser.fontOverrideEvidence;
   assert.ok(references&&typeof references==='object'&&!Array.isArray(references),'Missing enlarged-font references');
   assert.deepEqual(Object.keys(references).sort(),['body','root'],'Enlarged-font references must cover root and body');
-  const insertion=html.indexOf(reflow||repacked?'<main>':'<!--');
+  const insertion=html.indexOf(projects||reflow||repacked?'<main>':'<!--');
   assert.ok(insertion>=0,'Enlarged-font fixture requires a style insertion point');
   for(const [name,selector] of [['root','html'],['body','body']]) {
     const ref=references[name],label='Enlarged-font '+name;

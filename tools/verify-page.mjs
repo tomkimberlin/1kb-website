@@ -15,6 +15,7 @@ const {values} = parseArgs({options: {
   // A single existing matrix case keeps adversarial regression fixtures focused.
   case: {type: 'string'},
   // Compare the original page directly with the intentional accessibility update.
+  'update-projects': {type: 'boolean', default: false},
   'add-reflow': {type: 'boolean', default: false},
 }});
 assert(values.baseline, 'Usage: node tools/verify-page.mjs --baseline ORIGINAL.html [--candidate index.html]');
@@ -23,6 +24,22 @@ assert(!values.case || matrix.some(entry=>entry.name===values.case),'Unknown bro
 const selected=values.case ? matrix.filter(entry=>entry.name===values.case) : matrix;
 const upgrade=values['add-reflow'];
 const sources=Object.fromEntries(['baseline','candidate'].map(name=>[name,readFileSync(values[name])]));
+// Render the prior document with only the approved project paragraph replaced.
+const baselineInput=sources.baseline;
+const updateProjects=values['update-projects'];
+if(updateProjects) {
+  const oldProjects='<p>My open-source projects: <a href=https://github.com/tomkimberlin/Intune-Device-Workbench>Intune Device Workbench</a> and <a href=https://github.com/tomkimberlin/Save-Image-As>Save Image As</a>.';
+  const projects=[
+    ['intune-device-workbench','Intune Device Workbench'],
+    ['save-image-as','Save Image As'],
+    ['rdr1-reticle-customization','RDR1 Reticle Customization'],
+    ['stremio-enhanced','Stremio Enhanced'],
+  ].map(([repo,label])=>`<a href=https://github.com/tomkimberlin/${repo}>${label}</a>`);
+  const paragraph='<p>My projects: '+projects.slice(0,-1).join(', ')+', and '+projects.at(-1)+'.';
+  assert(baselineInput.includes(oldProjects),'Expected the original two-project paragraph');
+  sources.baseline=Buffer.from(baselineInput.toString().replace(oldProjects,paragraph));
+}
+const linkCount=[...sources.baseline.toString().matchAll(/<a\s+href=/gi)].length;
 const sha256=bytes=>createHash('sha256').update(bytes).digest('hex');
 const output=resolve(values.out);
 const verifierPath=fileURLToPath(import.meta.url);
@@ -32,7 +49,7 @@ const inode=stat=>`${stat.dev}:${stat.ino}`;
 const protectedInodes=new Set([...protectedPaths].map(path=>inode(statSync(path))));
 const outputInodes=new Set();
 const outputNames=['report.json',...selected.flatMap(({name})=>['baseline','candidate'].flatMap(version=>[
- `${name}-${version}.png`,...Array.from({length:9},(_,index)=>`${name}-${version}-focus-${index+1}.png`)]))];
+ `${name}-${version}.png`,...Array.from({length:linkCount},(_,index)=>`${name}-${version}-focus-${index+1}.png`)]))];
 for(const name of outputNames) {
  const path=join(output,name);
  const stat=lstatSync(path,{throwIfNoEntry:false});
@@ -58,6 +75,10 @@ const code=handlerSource.toString('utf8')
 // Short-link redirects must not require filesystem access or page data.
 const handler=runInNewContext(code,{});
 const directDestinations=new Set([...handlerSource.toString('utf8').matchAll(/'\/[a-z]':'([^']*)'/g)].map(match=>match[1]));
+directDestinations.add('https://github.com/tomkimberlin/intune-device-workbench');
+directDestinations.add('https://github.com/tomkimberlin/save-image-as');
+directDestinations.add('https://github.com/tomkimberlin/rdr1-reticle-customization');
+directDestinations.add('https://github.com/tomkimberlin/stremio-enhanced');
 function destination(href) {
  if(/^[a-z]$/.test(href)) {
   const request={method:'GET',uri:'/'+href,variables:{scheme:'https',host:'tomkimberlin.com'},headersOut:{},sendHeader(){},finish(){}};
@@ -199,7 +220,7 @@ try {
       const state=await snapshot(page);
       assert.equal(state.mode,'CSS1Compat',name);
       assert.equal(state.overflow,false,name+' horizontal overflow');
-      assert.equal(state.links.length,9,name);
+      assert.equal(state.links.length,linkCount,name);
       assert.equal(state.scripts,0,name+' unexpected script elements');
       assert.deepEqual(state.inlineHandlers,[],name+' unexpected inline event handlers');
       assert.equal(state.embeddedContexts,0,name+' unexpected embedded browsing contexts');
@@ -290,14 +311,15 @@ try {
     cases.push({engine,browserVersion:browser.version(),width,theme,mobile:width<=402,identicalPixels:true,
      identicalContentAndGeometry:true,identicalAccessibilityAttributes:!upgrade,
      ...(upgrade?{addedLanguage:'en',addedMainLandmark:true,overflowWrap:'anywhere'}:{}),
-     keyboardLinks:9,focusKey,identicalFocusedPixels:9,keyboardEnterDestinations:9,
+     keyboardLinks:linkCount,focusKey,identicalFocusedPixels:linkCount,keyboardEnterDestinations:linkCount,
      pageLoadRequests:1,keyboardProbeRequests:results.candidate.httpProbes,nativeProtocolActivations:results.candidate.protocolActivations,unexpectedRequests:0,externalRequestsBlocked:true});
     console.log(name+': identical pixels, content, geometry, focused appearance and Enter destinations; one page-load request');
    }
   } finally {await browser.close();}
  }
- const report={measuredAt:new Date().toISOString(),verifierSha256,handlerSha256,scope:(upgrade?'Added English, a main landmark and emergency wrapping. All other semantic attributes matched. ':'')+'Local browser comparison; all unexpected requests are blocked. HTTP Enter probes receive intercepted local 204 responses after verifying each destination; native mailto activation is intercepted synchronously and checked as a trusted keyboard click without launching a mail client. No public deployment or network-weight measurement.',
-  baseline:{htmlBytes:sources.baseline.length,htmlSha256:sha256(sources.baseline)},
+ const report={measuredAt:new Date().toISOString(),verifierSha256,handlerSha256,scope:(updateProjects?'Compared against the prior HTML with the approved four-project paragraph substituted. ':'')+(upgrade?'Added English, a main landmark and emergency wrapping. All other semantic attributes matched. ':'')+'Local browser comparison; all unexpected requests are blocked. HTTP Enter probes receive intercepted local 204 responses after verifying each destination; native mailto activation is intercepted synchronously and checked as a trusted keyboard click without launching a mail client. No public deployment or network-weight measurement.',
+  baseline:{htmlBytes:baselineInput.length,htmlSha256:sha256(baselineInput)},
+  ...(updateProjects?{projectReferenceSha256:sha256(sources.baseline)}:{}),
   candidate:{htmlBytes:sources.candidate.length,htmlSha256:sha256(sources.candidate)},cases};
  writeFileSync(join(output,'report.json'),JSON.stringify(report,null,2)+'\n');
  console.log(`${cases.length} browser comparisons passed; report: ${join(output,'report.json')}`);

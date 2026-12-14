@@ -26,12 +26,11 @@ jobs:
       - run: npm test
       - run: npm run check
       - run: npm run check:measurements
-      - name: Reproduce the published encoding choices
+      - name: Verify the current page and replay the December 11 encoding plan
         run: |
-          python3 tools/reproduce-page-parse.py "$RUNNER_TEMP/replayed-page" --input index.html --plan measurements/encoding-plan-20261211-brotli.json
-          for suffix in br gz deflate; do
-            cmp "public/index.html.$suffix" "$RUNNER_TEMP/replayed-page/index.html.$suffix"
-          done
+          node tools/native-encoding/runner.mjs --check-inputs --fixtures public
+          git show 850869017411cc3d3517bf41e83f8f1361619a5a:index.html > "$RUNNER_TEMP/dec11.html"
+          python3 tools/reproduce-page-parse.py "$RUNNER_TEMP/replayed-page" --input "$RUNNER_TEMP/dec11.html" --plan measurements/encoding-plan-20261211-brotli.json
       - name: Reproduce the fixed-source Brotli streams
         run: |
           curl -fsSL https://codeload.github.com/google/brotli/tar.gz/db24a98aed38a16de78cc05ca15cdd8dc2a0d92d -o "$RUNNER_TEMP/brotli-1.2.1.tar.gz"

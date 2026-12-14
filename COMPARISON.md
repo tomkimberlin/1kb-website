@@ -3,8 +3,25 @@
 <!-- comparison:current:start -->
 ## Latest verified page
 
-On 2026-12-11, the [live responses](measurements/deployment-20261211-page-recheck.json) matched the [local build](measurements/page-20261211-brotli-local.json) byte for byte. The bodies measured **1,084 B HTML, 389 B Brotli, 565 B gzip and 553 B deflate**. The transfer measurements below also account for delivery overhead.
+On 2026-12-14, the [live responses](measurements/deployment-20261214-projects.json) matched the [local build](measurements/page-20261214-projects-local.json) byte for byte. The bodies measured **1,251 B HTML, 461 B Brotli, 625 B gzip and 613 B deflate**. The transfer measurements below also account for delivery overhead.
 <!-- comparison:current:end -->
+
+## Four projects on the homepage
+
+On December 14, 2026, I added RDR1 Reticle Customization and Stremio Enhanced. All four links go straight to GitHub. The page still loads in one request.
+
+| Bytes including the page | Two projects | Four projects |
+| --- | ---: | ---: |
+| Brotli body | 389 B | 461 B |
+| Brave DevTools document | 470 B | 542 B |
+| TLS through the first response | 5,617 B | 5,690 B |
+| Estimated IPv4/TCP through close plus DNS | 7,309 B | 7,434 B |
+
+The table shows medians for three fresh visits per client. [Brave](measurements/transfer-20261214-projects.json) transferred 0 B on every cached return. The last two rows use the [same HTTP/2 probe](measurements/club/20261214T064206Z.json) before and after, with both directions counted together.
+
+The wire estimate rose 125 B. The HTML accounted for 72 B and TLS overhead for 1 B. Each new sample had one extra 52 B TCP acknowledgment. That can vary between visits. The [separate chart recheck](docs/delivery-overhead/verified.json) came to 7,381 B including the page.
+
+To reproduce the page check, save [the previous HTML](https://github.com/tomkimberlin/1kb-website/blob/c5e6a4fa1315349c0695d71e2513c2cba45b1c88/index.html) as `before.html`. Run `npm run test:browser -- --baseline before.html --update-projects`. Only the project paragraph changes in the reference. The build selected Node’s Brotli stream. Python zopfli 0.2.3.post1 with `numiterations=500` reproduced the saved gzip file.
 
 ## A smaller handshake for the same page
 
@@ -136,18 +153,18 @@ In [24 paired browser trials per profile](measurements/audit-20261211-brotli-loc
 <!-- club:latest:start -->
 ## Latest 1KB Club comparison
 
-Our probe tried three fresh connections per site on 2026-12-11. This is separate from the 1KB Club scanner. Both columns subtract the full encoded body and show the median and range in bytes.
+Our probe tried three fresh connections per site on 2026-12-14. This is separate from the 1KB Club scanner. Both columns subtract the full encoded body and show the median and range in bytes.
 
 | Website | TLS through first page | Estimated TCP/IP + DNS through close |
 | --- | ---: | ---: |
-| [This website](https://tomkimberlin.com/) | 5,228 (5,228–5,229) | 6,921 (6,920–6,972) |
+| [This website](https://tomkimberlin.com/) | 5,229 (5,228–5,229) | 6,973 (6,972–6,973) |
 | [pba.im/200B](https://pba.im/200B) | 3/3 failed (Certificate check failed) | — |
-| [cv.btxx.org](https://cv.btxx.org/) | 7,643 (7,643–7,670) | 9,986 (9,907–10,011) |
-| [5.vg](https://5.vg/) | 7,251 (7,251–7,251) | 9,100 (9,048–9,100) |
-| [1k.lom.me](https://1k.lom.me/) | 8,894 (8,894–8,895) | 11,049 (10,996–11,112) |
+| [cv.btxx.org](https://cv.btxx.org/) | 7,641 (7,641–7,670) | 10,010 (9,969–10,033) |
+| [5.vg](https://5.vg/) | 7,251 (7,251–7,251) | 9,100 (9,100–9,100) |
+| [1k.lom.me](https://1k.lom.me/) | 8,895 (8,895–8,895) | 10,997 (10,997–11,049) |
 | [hi.mrkrk.me](https://hi.mrkrk.me/) | 3/3 failed (Timeout) | — |
 
-[Samples and client image](measurements/club/20261211T232002Z.json). Earlier tables below retain their original measurements.
+[Samples and client image](measurements/club/20261214T064206Z.json). Earlier tables below retain their original measurements.
 <!-- club:latest:end -->
 
 ## What a visit cost on December 11, 2026
