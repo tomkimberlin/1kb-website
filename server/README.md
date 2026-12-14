@@ -135,7 +135,9 @@ Forward public 80 to host TCP 8080 and 443 to TCP/UDP 8443. Keep listener 9443 i
 
 ## Deployment records
 
-The [December 14 project update](../measurements/deployment-20261214-projects.json) changed the page and its compressed files. The server image stayed the same. All 24 public page checks and four alias checks passed.
+The [Algorithmic Garden release](../measurements/deployment-20261214-garden.json) added the fifth project on December 14. The server image stayed the same.
+
+The [earlier December 14 project update](../measurements/deployment-20261214-projects.json) changed the page and its compressed files. The server image stayed the same. All 24 public page checks and four alias checks passed.
 
 The December 11 [accessibility change](../measurements/deployment-20261211-reflow.json) updated the HTML. The [389 B release](../measurements/deployment-20261211-brotli.json) changed only the Brotli file and its preload entry. Both ran on the same image.
 

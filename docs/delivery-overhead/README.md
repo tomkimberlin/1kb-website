@@ -16,7 +16,7 @@ Start a fresh TLS connection. Count bytes in both directions through the first c
 ## Latest before and after
 
 <!-- paired-sample:start -->
-On December 14, 2026, median TLS overhead **went from 5,228 B to 5,229 B**. The Brotli body went from 389 B to 461 B. Total TLS traffic through the first page went from 5,617 B to 5,690 B. Each median comes from three fresh connections. [Paired samples](../../measurements/club/20261214T064206Z.json).
+On December 14, 2026, median TLS overhead **held at 5,228 B**. The Brotli body went from 461 B to 484 B. Total TLS traffic through the first page went from 5,689 B to 5,712 B. Each median comes from three fresh connections. [Paired samples](../../measurements/club/20261214T215014Z.json).
 <!-- paired-sample:end -->
 
 ## December 11 check of the smaller handshake
@@ -28,12 +28,12 @@ The separate public recheck for the chart counted 5,618, 5,617 and 5,617 B. Subt
 <!-- controlled:start -->
 | December 14, 2026 | TLS overhead | Encoded body subtracted |
 | --- | ---: | ---: |
-| Stock nginx 1.30.4 | 5,419 B | 1,251 B |
-| Optimized nginx 1.30.8 | 4,432 B | 461 B |
-| Stock nginx with precompressed HTML, 1.30.4 | 5,435 B | 461 B |
+| Stock nginx 1.30.4 | 5,419 B | 1,334 B |
+| Optimized nginx 1.30.8 | 4,433 B | 484 B |
+| Stock nginx with precompressed HTML, 1.30.4 | 5,433 B | 484 B |
 <!-- controlled:end -->
 
-The chart uses the first two rows. Serving the same 461 B Brotli file on stock nginx raised its overhead by 16 B. Subtracting the body removes the savings from compressing the HTML, but the headers and framing can still change.
+The chart uses the first two rows. Serving the same 484 B Brotli file on stock nginx raised its overhead by 14 B. Subtracting the body removes the savings from compressing the HTML, but the headers and framing can still change.
 
 Each round rotates the three configurations. The [frozen October probe](default-reference/probe.py) uses identical headers and SNI with a fresh TLS context each time. It reads the OpenSSL MemoryBIO counters when the response completes. That last read can include control bytes that arrived with the page.
 

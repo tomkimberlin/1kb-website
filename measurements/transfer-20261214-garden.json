@@ -1,0 +1,231 @@
+{
+  "url": "https://tomkimberlin.com/",
+  "pageCommit": "a33d0e5d7ac523cd0693a66559ecbe0c5550d946",
+  "beforeCommit": "59315ff0cb8ebcfe24511cc7695661f0a6872b8f",
+  "browserMethod": "Brave Origin, 390 × 844, QUIC and JavaScript disabled, service workers blocked. For each version open three fresh contexts. Load the homepage, visit about:blank, then return. Compare the decoded response with the HTML on both visits. No subresources.",
+  "counters": "bytes is the DevTools Network.loadingFinished encodedDataLength for the document. transfer is Navigation Timing transferSize. encoded and decoded count the document body only.",
+  "before": {
+    "version": "158.0.8127.92",
+    "rows": [
+      {
+        "at": "2026-12-14T21:48:58.448Z",
+        "cached": false,
+        "bytes": 542,
+        "transfer": 761,
+        "encoded": 461,
+        "decoded": 1251,
+        "protocol": "h2",
+        "resources": 0,
+        "links": 11,
+        "overflow": false
+      },
+      {
+        "at": "2026-12-14T21:48:58.493Z",
+        "cached": true,
+        "bytes": 0,
+        "transfer": 0,
+        "encoded": 461,
+        "decoded": 1251,
+        "protocol": "h2",
+        "resources": 0,
+        "links": 11,
+        "overflow": false
+      },
+      {
+        "at": "2026-12-14T21:48:58.581Z",
+        "cached": false,
+        "bytes": 542,
+        "transfer": 761,
+        "encoded": 461,
+        "decoded": 1251,
+        "protocol": "h2",
+        "resources": 0,
+        "links": 11,
+        "overflow": false
+      },
+      {
+        "at": "2026-12-14T21:48:58.592Z",
+        "cached": true,
+        "bytes": 0,
+        "transfer": 0,
+        "encoded": 461,
+        "decoded": 1251,
+        "protocol": "h2",
+        "resources": 0,
+        "links": 11,
+        "overflow": false
+      },
+      {
+        "at": "2026-12-14T21:48:58.679Z",
+        "cached": false,
+        "bytes": 542,
+        "transfer": 761,
+        "encoded": 461,
+        "decoded": 1251,
+        "protocol": "h2",
+        "resources": 0,
+        "links": 11,
+        "overflow": false
+      },
+      {
+        "at": "2026-12-14T21:48:58.690Z",
+        "cached": true,
+        "bytes": 0,
+        "transfer": 0,
+        "encoded": 461,
+        "decoded": 1251,
+        "protocol": "h2",
+        "resources": 0,
+        "links": 11,
+        "overflow": false
+      }
+    ]
+  },
+  "after": {
+    "version": "158.0.8127.92",
+    "rows": [
+      {
+        "at": "2026-12-14T21:49:32.771Z",
+        "cached": false,
+        "bytes": 565,
+        "transfer": 784,
+        "encoded": 484,
+        "decoded": 1334,
+        "protocol": "h2",
+        "resources": 0,
+        "links": 12,
+        "overflow": false
+      },
+      {
+        "at": "2026-12-14T21:49:32.814Z",
+        "cached": true,
+        "bytes": 0,
+        "transfer": 0,
+        "encoded": 484,
+        "decoded": 1334,
+        "protocol": "h2",
+        "resources": 0,
+        "links": 12,
+        "overflow": false
+      },
+      {
+        "at": "2026-12-14T21:49:32.905Z",
+        "cached": false,
+        "bytes": 565,
+        "transfer": 784,
+        "encoded": 484,
+        "decoded": 1334,
+        "protocol": "h2",
+        "resources": 0,
+        "links": 12,
+        "overflow": false
+      },
+      {
+        "at": "2026-12-14T21:49:32.917Z",
+        "cached": true,
+        "bytes": 0,
+        "transfer": 0,
+        "encoded": 484,
+        "decoded": 1334,
+        "protocol": "h2",
+        "resources": 0,
+        "links": 12,
+        "overflow": false
+      },
+      {
+        "at": "2026-12-14T21:49:33.011Z",
+        "cached": false,
+        "bytes": 565,
+        "transfer": 784,
+        "encoded": 484,
+        "decoded": 1334,
+        "protocol": "h2",
+        "resources": 0,
+        "links": 12,
+        "overflow": false
+      },
+      {
+        "at": "2026-12-14T21:49:33.021Z",
+        "cached": true,
+        "bytes": 0,
+        "transfer": 0,
+        "encoded": 484,
+        "decoded": 1334,
+        "protocol": "h2",
+        "resources": 0,
+        "links": 12,
+        "overflow": false
+      }
+    ]
+  },
+  "desktopMethod": "After deployment, three runs of python3 tools/measure-transport.py --out FILE with the default representative headers. Each fresh and resumed connection makes two GETs. Counts include TLS in both directions through response completion. The paired 1KB Club comparison uses a different client and also estimates IP and DNS.",
+  "tool": {
+    "path": "tools/measure-transport.py",
+    "sha256": "4f1e9f97290ab2c62d63d349642c563745556ba5a59a0b60f9d27fcad9155e77"
+  },
+  "desktop": [
+    {
+      "rawSha256": "197fa92ae70de661b81a65d0407776861ffbabbc36041eee19474083cf8beeed",
+      "connections": [
+        {
+          "at": "2026-12-14T21:49:33.365Z",
+          "openssl": "OpenSSL 3.5.10 1 Dec 2026",
+          "tls": "TLSv1.3",
+          "sessionReused": false,
+          "throughFirstResponse": 6422,
+          "secondResponseIncrement": 578
+        },
+        {
+          "at": "2026-12-14T21:49:33.498Z",
+          "openssl": "OpenSSL 3.5.10 1 Dec 2026",
+          "tls": "TLSv1.3",
+          "sessionReused": true,
+          "throughFirstResponse": 4208,
+          "secondResponseIncrement": 578
+        }
+      ]
+    },
+    {
+      "rawSha256": "a4cad929077ca2024aa7a4ca56236c1a43de51e0a74b6fd90ec110598ba09a3d",
+      "connections": [
+        {
+          "at": "2026-12-14T21:49:33.710Z",
+          "openssl": "OpenSSL 3.5.10 1 Dec 2026",
+          "tls": "TLSv1.3",
+          "sessionReused": false,
+          "throughFirstResponse": 6422,
+          "secondResponseIncrement": 578
+        },
+        {
+          "at": "2026-12-14T21:49:33.843Z",
+          "openssl": "OpenSSL 3.5.10 1 Dec 2026",
+          "tls": "TLSv1.3",
+          "sessionReused": true,
+          "throughFirstResponse": 4208,
+          "secondResponseIncrement": 578
+        }
+      ]
+    },
+    {
+      "rawSha256": "fe015d93c25239036545459f3f90a059052e60ecb8c76a36786ef44e2fd19a45",
+      "connections": [
+        {
+          "at": "2026-12-14T21:49:34.054Z",
+          "openssl": "OpenSSL 3.5.10 1 Dec 2026",
+          "tls": "TLSv1.3",
+          "sessionReused": false,
+          "throughFirstResponse": 6421,
+          "secondResponseIncrement": 578
+        },
+        {
+          "at": "2026-12-14T21:49:34.186Z",
+          "openssl": "OpenSSL 3.5.10 1 Dec 2026",
+          "tls": "TLSv1.3",
+          "sessionReused": true,
+          "throughFirstResponse": 4208,
+          "secondResponseIncrement": 578
+        }
+      ]
+    }
+  ]
+}
