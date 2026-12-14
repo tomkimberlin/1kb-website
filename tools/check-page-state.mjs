@@ -22,6 +22,7 @@ const legacyDeployment={path:'measurements/maintenance-20261025-intune-name.json
 const legacyPage={path:'measurements/page-20261025-intune-name-local.json',sha256:'1d02f588491896b4edfc116519889adb96b1da237fb9ba05e26d4cb83525d135'};
 const beforeReflow={path:'measurements/page-20261201-alias-local.json',sha256:'66c5a6c2dfd57de88d4c1c6b61c3463ea3aee4fedf95b31568d37782fdc0b622'};
 const beforeBrotli={path:'measurements/page-20261211-reflow-local.json',sha256:'bbda42d3a444bfabe4f04642f096b79598e704846cc28e591ff913236d47c111'};
+const beforeGarden={path:'measurements/page-20261214-projects-local.json',sha256:'0371cc323c1c44508756c55b69becefc59a185d16286cd18f4ec2a755a00051a'};
 const beforeProjects={path:'measurements/page-20261211-brotli-local.json',sha256:'fa5d20d2063cb112f3fa7bfac2c97f0009b888a791d8865573b7f80a4f06ddac'};
 const reviewedTools={
  'server/deploy.sh':'5b5260ff6904c73d19f5d498dd2b944a419c8c19d2266034fa9f66d38e20747c',
@@ -148,8 +149,9 @@ function validateBrowser(page,{root,record,immutableSource,source,sourceCommit,l
  const baselinePath=realpathSync(resolve(root,page.publishedMeasurement));
  need(baselinePath.startsWith(realpathSync(resolve(root,'measurements'))+sep),'Page browser baseline escapes measurements');
  const reflow=!legacy&&page.publishedMeasurement===beforeReflow.path;
- const projects=page.publishedMeasurement===beforeProjects.path;
- const priorRef=projects?beforeProjects:reflow?beforeReflow:page.publishedMeasurement===beforeBrotli.path?beforeBrotli:legacyPage;
+ const garden=page.publishedMeasurement===beforeGarden.path;
+ const projects=garden||page.publishedMeasurement===beforeProjects.path;
+ const priorRef=garden?beforeGarden:projects?beforeProjects:reflow?beforeReflow:page.publishedMeasurement===beforeBrotli.path?beforeBrotli:legacyPage;
  const baseline=JSON.parse(readFileSync(baselinePath,'utf8')),prior=record(priorRef);
  need(baseline.htmlSha256===v.browserBaselineSha256&&baseline.htmlSha256===prior.htmlSha256&&baseline.html===prior.html
   &&(legacy||page.publishedMeasurement===priorRef.path&&page.publishedMeasurement!==latestPageRef.path),'Page browser baseline is not the prior verified page');

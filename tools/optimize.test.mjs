@@ -12,14 +12,14 @@ const anchorPattern=/<a href=(?:"([^"]*)"|'([^']*)'|([^\s>]+))>/g;
 function withHrefs(hrefs,html=page) {
  let index=0;
  const changed=html.replace(anchorPattern,()=>'<a href='+hrefs[index++] +'>');
- assert.equal(index,11,'fixture must replace every real site anchor');
- assert.equal(hrefs.length,11);
+ assert.equal(index,12,'fixture must replace every real site anchor');
+ assert.equal(hrefs.length,12);
  return changed;
 }
 const fullHrefs=[
  'https://example.test/work', 'https://example.test/paste/', 'https://example.test/node/',
  'https://example.test/project-one', 'https://example.test/project-two',
- 'https://example.test/project-three', 'https://example.test/project-four', 'https://1kb.club/',
+ 'https://example.test/project-three', 'https://example.test/project-four', 'https://example.test/project-five', 'https://1kb.club/',
  'https://example.test/source', 'https://example.test/profile', 'mailto:person@example.test'
 ];
 const logicalHrefs=html=>[...html.matchAll(anchorPattern)].map(([,a,b,d])=>(a??b??d)
@@ -415,7 +415,7 @@ test('invalid unquoted hrefs and unsupported or repeated anchor attributes fail 
   const directory=fixture(t,changed);
   const result=run(directory,'--attempts','0');
   assert.notEqual(result.status,0,opening);
-  assert.match(result.stderr,/anchor attribute|eleven links/);
+  assert.match(result.stderr,/anchor attribute|twelve links/);
   assert.equal(existsSync(join(directory,'optimization/candidate.html')),false);
   assert.equal(readFileSync(join(directory,'index.html'),'utf8'),changed);
  }
