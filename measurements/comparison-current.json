@@ -3,12 +3,12 @@
   "targetUrl": "https://tomkimberlin.com/",
   "current": {
     "deployment": {
-      "path": "measurements/deployment-20261215-hi.json",
-      "sha256": "4ba8926955c5aa8f253e244b6884e1f01ac89126596c7332bfdbd73d4b070881"
+      "path": "measurements/deployment-20261215-regular.json",
+      "sha256": "82d55de180f060813b2063d23994be6c85a79b40f10ffe3e0af8add316169e7c"
     },
     "page": {
-      "path": "measurements/page-20261215-hi-local.json",
-      "sha256": "8fb4fa2c1936656648feeb6928e142e50386f5a25ecc568926e95dbbe93161bc"
+      "path": "measurements/page-20261215-regular-local.json",
+      "sha256": "a2e9f70b41ca3466d0cecd900897b05aea1c69ebb9996582b8ea8382741dc07d"
     }
   },
   "measured": {

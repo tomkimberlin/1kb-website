@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="610" height="234" viewBox="0 0 610 234" role="img" aria-labelledby="title desc">
 <title id="title">Cold HTTP/2 TLS overhead</title>
-<desc id="desc">September 10, 2026 separate hosting test, one cold request: Cloudflare Worker 6,203 B. December 15, 2026 controlled test using the same certificate chain: stock nginx 5,420 B, optimized nginx 4,454 B. Counts TLS bytes through the first page, minus its encoded body.</desc>
+<desc id="desc">September 10, 2026 separate hosting test, one cold request: Cloudflare Worker 6,203 B. December 15, 2026 controlled test using the same certificate chain: stock nginx 5,421 B, optimized nginx 4,455 B. Counts TLS bytes through the first page, minus its encoded body.</desc>
 <g font-family="Arial, Helvetica, sans-serif" fill="#1f2328">
 <text x="8" y="26" font-size="23" font-weight="700">Cold HTTP/2 TLS overhead</text>
 <text x="8" y="56" font-size="17">Historical hosting test · September 10, 2026</text>
@@ -10,11 +10,11 @@
 <path d="M8 115H602" stroke="#d0d7de"/>
 <text x="8" y="145" font-size="17">Controlled test, same certificate chain · December 15, 2026</text>
 <text x="8" y="179" font-size="19">Stock nginx</text>
-<rect data-value="5420" x="177" y="165" width="286.843" height="13" fill="#687785"/>
-<text x="602" y="179" text-anchor="end" font-size="19">5,420 B</text>
+<rect data-value="5421" x="177" y="165" width="286.896" height="13" fill="#687785"/>
+<text x="602" y="179" text-anchor="end" font-size="19">5,421 B</text>
 <text x="8" y="211" font-size="19">Optimized nginx</text>
-<rect data-value="4454" x="177" y="197" width="235.719" height="13" fill="#19746e"/>
-<text x="602" y="211" text-anchor="end" font-size="19">4,454 B</text>
+<rect data-value="4455" x="177" y="197" width="235.772" height="13" fill="#19746e"/>
+<text x="602" y="211" text-anchor="end" font-size="19">4,455 B</text>
 </g>
-<!-- PNG preview SHA-256: 7fdd039816dfdee196087e7faf42c88cdb05c3f64f662284644527ef75895264 -->
+<!-- PNG preview SHA-256: 0bb36d7a58ac9b8423ec0a7bdc986e14f0b7651672487dcf50d38a88680c9a94 -->
 </svg>

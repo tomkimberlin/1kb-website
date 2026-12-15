@@ -1,0 +1,582 @@
+{
+  "url": "https://tomkimberlin.com/",
+  "pageCommit": "5a9f73e45a34fca0e69d0c288abe5f54755bc756",
+  "beforeCommit": "cf48e44196e7df9cbe58599c7ae42e0638b730aa",
+  "browserMethod": "Brave Origin, 390 × 844, QUIC disabled and JavaScript enabled, service workers blocked. For each version open three fresh contexts. Load the homepage, visit about:blank, then return. Compare the decoded response with the HTML on both visits. No subresources.",
+  "counters": "bytes is the DevTools Network.loadingFinished encodedDataLength for the document. transfer is Navigation Timing transferSize. encoded and decoded count the document body only.",
+  "before": {
+    "version": "158.0.8127.92",
+    "rows": [
+      {
+        "layout": {
+          "step": 27,
+          "gaps": [
+            45,
+            27,
+            45,
+            27,
+            27,
+            45,
+            27,
+            27,
+            45,
+            45,
+            30
+          ]
+        },
+        "at": "2026-12-15T19:23:07.742Z",
+        "cached": false,
+        "bytes": 819,
+        "hellos": "1",
+        "counter": "72",
+        "transfer": 1017,
+        "encoded": 717,
+        "decoded": 1816,
+        "protocol": "h2",
+        "resources": 0,
+        "links": 12,
+        "overflow": false
+      },
+      {
+        "layout": {
+          "step": 27,
+          "gaps": [
+            45,
+            27,
+            45,
+            27,
+            27,
+            45,
+            27,
+            27,
+            45,
+            45,
+            30
+          ]
+        },
+        "at": "2026-12-15T19:23:07.794Z",
+        "cached": true,
+        "bytes": 0,
+        "hellos": "1",
+        "counter": "72",
+        "transfer": 0,
+        "encoded": 717,
+        "decoded": 1816,
+        "protocol": "h2",
+        "resources": 0,
+        "links": 12,
+        "overflow": false
+      },
+      {
+        "layout": {
+          "step": 27,
+          "gaps": [
+            45,
+            27,
+            45,
+            27,
+            27,
+            45,
+            27,
+            27,
+            45,
+            45,
+            30
+          ]
+        },
+        "at": "2026-12-15T19:23:07.900Z",
+        "cached": false,
+        "bytes": 820,
+        "hellos": "1",
+        "counter": "73",
+        "transfer": 1017,
+        "encoded": 717,
+        "decoded": 1816,
+        "protocol": "h2",
+        "resources": 0,
+        "links": 12,
+        "overflow": false
+      },
+      {
+        "layout": {
+          "step": 27,
+          "gaps": [
+            45,
+            27,
+            45,
+            27,
+            27,
+            45,
+            27,
+            27,
+            45,
+            45,
+            30
+          ]
+        },
+        "at": "2026-12-15T19:23:07.917Z",
+        "cached": true,
+        "bytes": 0,
+        "hellos": "1",
+        "counter": "73",
+        "transfer": 0,
+        "encoded": 717,
+        "decoded": 1816,
+        "protocol": "h2",
+        "resources": 0,
+        "links": 12,
+        "overflow": false
+      },
+      {
+        "layout": {
+          "step": 27,
+          "gaps": [
+            45,
+            27,
+            45,
+            27,
+            27,
+            45,
+            27,
+            27,
+            45,
+            45,
+            30
+          ]
+        },
+        "at": "2026-12-15T19:23:08.021Z",
+        "cached": false,
+        "bytes": 820,
+        "hellos": "1",
+        "counter": "74",
+        "transfer": 1017,
+        "encoded": 717,
+        "decoded": 1816,
+        "protocol": "h2",
+        "resources": 0,
+        "links": 12,
+        "overflow": false
+      },
+      {
+        "layout": {
+          "step": 27,
+          "gaps": [
+            45,
+            27,
+            45,
+            27,
+            27,
+            45,
+            27,
+            27,
+            45,
+            45,
+            30
+          ]
+        },
+        "at": "2026-12-15T19:23:08.035Z",
+        "cached": true,
+        "bytes": 0,
+        "hellos": "1",
+        "counter": "74",
+        "transfer": 0,
+        "encoded": 717,
+        "decoded": 1816,
+        "protocol": "h2",
+        "resources": 0,
+        "links": 12,
+        "overflow": false
+      }
+    ]
+  },
+  "after": {
+    "version": "158.0.8127.92",
+    "rows": [
+      {
+        "layout": {
+          "step": 27,
+          "gaps": [
+            27,
+            27,
+            27,
+            27,
+            27,
+            27,
+            27,
+            27,
+            27,
+            27,
+            27
+          ]
+        },
+        "at": "2026-12-15T19:24:12.389Z",
+        "cached": false,
+        "bytes": 890,
+        "hellos": "1",
+        "counter": "78",
+        "transfer": 1087,
+        "encoded": 787,
+        "decoded": 1945,
+        "protocol": "h2",
+        "resources": 0,
+        "links": 12,
+        "overflow": false
+      },
+      {
+        "layout": {
+          "step": 27,
+          "gaps": [
+            27,
+            27,
+            27,
+            27,
+            27,
+            27,
+            27,
+            27,
+            27,
+            27,
+            27
+          ]
+        },
+        "at": "2026-12-15T19:24:12.426Z",
+        "cached": true,
+        "bytes": 0,
+        "hellos": "1",
+        "counter": "78",
+        "transfer": 0,
+        "encoded": 787,
+        "decoded": 1945,
+        "protocol": "h2",
+        "resources": 0,
+        "links": 12,
+        "overflow": false
+      },
+      {
+        "layout": {
+          "step": 27,
+          "gaps": [
+            27,
+            27,
+            27,
+            27,
+            27,
+            27,
+            27,
+            27,
+            27,
+            27,
+            27
+          ]
+        },
+        "at": "2026-12-15T19:24:12.534Z",
+        "cached": false,
+        "bytes": 890,
+        "hellos": "1",
+        "counter": "79",
+        "transfer": 1087,
+        "encoded": 787,
+        "decoded": 1945,
+        "protocol": "h2",
+        "resources": 0,
+        "links": 12,
+        "overflow": false
+      },
+      {
+        "layout": {
+          "step": 27,
+          "gaps": [
+            27,
+            27,
+            27,
+            27,
+            27,
+            27,
+            27,
+            27,
+            27,
+            27,
+            27
+          ]
+        },
+        "at": "2026-12-15T19:24:12.551Z",
+        "cached": true,
+        "bytes": 0,
+        "hellos": "1",
+        "counter": "79",
+        "transfer": 0,
+        "encoded": 787,
+        "decoded": 1945,
+        "protocol": "h2",
+        "resources": 0,
+        "links": 12,
+        "overflow": false
+      },
+      {
+        "layout": {
+          "step": 27,
+          "gaps": [
+            27,
+            27,
+            27,
+            27,
+            27,
+            27,
+            27,
+            27,
+            27,
+            27,
+            27
+          ]
+        },
+        "at": "2026-12-15T19:24:12.655Z",
+        "cached": false,
+        "bytes": 889,
+        "hellos": "1",
+        "counter": "80",
+        "transfer": 1087,
+        "encoded": 787,
+        "decoded": 1945,
+        "protocol": "h2",
+        "resources": 0,
+        "links": 12,
+        "overflow": false
+      },
+      {
+        "layout": {
+          "step": 27,
+          "gaps": [
+            27,
+            27,
+            27,
+            27,
+            27,
+            27,
+            27,
+            27,
+            27,
+            27,
+            27
+          ]
+        },
+        "at": "2026-12-15T19:24:12.671Z",
+        "cached": true,
+        "bytes": 0,
+        "hellos": "1",
+        "counter": "80",
+        "transfer": 0,
+        "encoded": 787,
+        "decoded": 1945,
+        "protocol": "h2",
+        "resources": 0,
+        "links": 12,
+        "overflow": false
+      }
+    ]
+  },
+  "mobileMethod": "320 px, touch enabled. Open and reload once in Chromium, then WebKit. Match the two displayed totals to Server-Timing on each navigation. Measure all visible body text rows, the button and its baseline. Transfer values here use Navigation Timing estimates.",
+  "mobile": [
+    {
+      "engine": "chromium",
+      "version": "153.0.8010.12",
+      "body": 787,
+      "transfer": 1087,
+      "metric": "81.1",
+      "display": [
+        "81",
+        "1"
+      ],
+      "links": 12,
+      "overflow": false,
+      "buttonHeight": 27,
+      "layout": {
+        "step": 27,
+        "gaps": [
+          27,
+          27,
+          27,
+          27,
+          27,
+          27,
+          27,
+          27,
+          27,
+          27,
+          27,
+          27,
+          27,
+          27
+        ]
+      }
+    },
+    {
+      "engine": "chromium",
+      "version": "153.0.8010.12",
+      "body": 787,
+      "transfer": 1087,
+      "metric": "82.1",
+      "display": [
+        "82",
+        "1"
+      ],
+      "links": 12,
+      "overflow": false,
+      "buttonHeight": 27,
+      "layout": {
+        "step": 27,
+        "gaps": [
+          27,
+          27,
+          27,
+          27,
+          27,
+          27,
+          27,
+          27,
+          27,
+          27,
+          27,
+          27,
+          27,
+          27
+        ]
+      }
+    },
+    {
+      "engine": "webkit",
+      "version": "26.6",
+      "body": 796,
+      "transfer": 1096,
+      "metric": "83.1",
+      "display": [
+        "83",
+        "1"
+      ],
+      "links": 12,
+      "overflow": false,
+      "buttonHeight": 27,
+      "layout": {
+        "step": 27,
+        "gaps": [
+          27,
+          27,
+          27,
+          27,
+          27,
+          27,
+          27,
+          27,
+          27,
+          27,
+          27,
+          27,
+          27,
+          27
+        ]
+      }
+    },
+    {
+      "engine": "webkit",
+      "version": "26.6",
+      "body": 796,
+      "transfer": 1096,
+      "metric": "84.1",
+      "display": [
+        "84",
+        "1"
+      ],
+      "links": 12,
+      "overflow": false,
+      "buttonHeight": 27,
+      "layout": {
+        "step": 27,
+        "gaps": [
+          27,
+          27,
+          27,
+          27,
+          27,
+          27,
+          27,
+          27,
+          27,
+          27,
+          27,
+          27,
+          27,
+          27
+        ]
+      }
+    }
+  ],
+  "desktopMethod": "After deployment, three runs of python3 tools/measure-transport.py --out FILE with the default representative headers. Each fresh and resumed connection makes two GETs. Counts include TLS in both directions through response completion. The paired 1KB Club comparison uses a different client and also estimates IP and DNS.",
+  "tool": {
+    "path": "tools/measure-transport.py",
+    "sha256": "4f1e9f97290ab2c62d63d349642c563745556ba5a59a0b60f9d27fcad9155e77"
+  },
+  "desktop": [
+    {
+      "rawSha256": "241facdf8132fd526943d38ba86d5f9cdb064a5556559b9ff7feb09d163cc8d6",
+      "connections": [
+        {
+          "at": "2026-12-15T19:24:13.631Z",
+          "openssl": "OpenSSL 3.5.10 1 Dec 2026",
+          "tls": "TLSv1.3",
+          "sessionReused": false,
+          "throughFirstResponse": 6748,
+          "secondResponseIncrement": 960
+        },
+        {
+          "at": "2026-12-15T19:24:13.764Z",
+          "openssl": "OpenSSL 3.5.10 1 Dec 2026",
+          "tls": "TLSv1.3",
+          "sessionReused": true,
+          "throughFirstResponse": 4533,
+          "secondResponseIncrement": 960
+        }
+      ]
+    },
+    {
+      "rawSha256": "d9bc2bba24dcd9541557b1fec723b333396bb840ef6f96b4658b2ad55f3daa77",
+      "connections": [
+        {
+          "at": "2026-12-15T19:24:13.969Z",
+          "openssl": "OpenSSL 3.5.10 1 Dec 2026",
+          "tls": "TLSv1.3",
+          "sessionReused": false,
+          "throughFirstResponse": 6746,
+          "secondResponseIncrement": 959
+        },
+        {
+          "at": "2026-12-15T19:24:14.099Z",
+          "openssl": "OpenSSL 3.5.10 1 Dec 2026",
+          "tls": "TLSv1.3",
+          "sessionReused": true,
+          "throughFirstResponse": 4532,
+          "secondResponseIncrement": 959
+        }
+      ]
+    },
+    {
+      "rawSha256": "c3b9ccc51c3f93b63a1a93b8758383003da3503dc61d54eb1814aa96983f165c",
+      "connections": [
+        {
+          "at": "2026-12-15T19:24:14.297Z",
+          "openssl": "OpenSSL 3.5.10 1 Dec 2026",
+          "tls": "TLSv1.3",
+          "sessionReused": false,
+          "throughFirstResponse": 6748,
+          "secondResponseIncrement": 960
+        },
+        {
+          "at": "2026-12-15T19:24:14.429Z",
+          "openssl": "OpenSSL 3.5.10 1 Dec 2026",
+          "tls": "TLSv1.3",
+          "sessionReused": true,
+          "throughFirstResponse": 4533,
+          "secondResponseIncrement": 960
+        }
+      ]
+    }
+  ]
+}

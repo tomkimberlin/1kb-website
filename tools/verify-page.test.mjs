@@ -200,7 +200,7 @@ test('semantic attributes reject invisible accessibility regressions',optional,a
 
 test('the reflow comparison accepts only the intended accessibility changes',optional,async t=>{
  // Exercise the earlier five-paragraph layout without the later counter.
- const original=page.replace(/<p hidden id=e>.*?<\/script>/,'');
+ const original=page.replace(/<div hidden id=e>.*?<\/div>/,'');
  const old=original.replace(' lang="en"','').replace('word-wrap:anywhere;','').replace('<main>','').replace('</main>','');
  const prepare=directory=>{
   writeFileSync(join(directory,'baseline.html'),old);
@@ -263,6 +263,24 @@ test('accessibility labels remain bound to the same paragraph',optional,async t=
  assert.match(result.stderr,/accessibility attributes changed/);
 });
 
+async function checkRows(tab){
+ const metrics=await tab.evaluate(()=>{
+  const rows=[...document.querySelectorAll('main p')].map(p=>p.getBoundingClientRect());
+  const step=parseFloat(getComputedStyle(document.querySelector('p')).lineHeight);
+  const button=document.querySelector('button'),box=button.getBoundingClientRect();
+  return {step,margins:rows.slice(1).map((r,i)=>r.top-rows[i].bottom),
+    heights:rows.map(r=>r.height),height:box.height,offset:box.top-rows.at(-1).top,
+    underline:getComputedStyle(button).textDecorationLine};
+ });
+ assert.equal(metrics.step,27);
+ assert.deepEqual(metrics.margins,[18,18,18,18,18,18]);
+ assert(metrics.heights.every(h=>h%metrics.step===0));
+ assert.deepEqual(metrics.heights.slice(-2),[27,27]);
+ assert.equal(metrics.height,metrics.step);
+ assert.equal(metrics.offset,0);
+ assert.equal(metrics.underline,'none');
+}
+
 test('counters require navigation data and only a deliberate hello sends a POST',optional,async()=>{
  const {chromium,webkit}=await import(module);
  for(const engine of [chromium,webkit]) {
@@ -294,15 +312,24 @@ test('counters require navigation data and only a deliberate hello sends a POST'
     }
     assert.equal(posts,0);
     if(enabled){
+     for(const width of [768,320]){
+      await tab.setViewportSize({width,height:840});
+      await checkRows(tab);
+     }
+     await tab.keyboard.press('Tab');
+     await button.focus();
+     assert(await button.evaluate(el=>el.matches(':focus-visible')&&getComputedStyle(el).outlineStyle!=='none'));
      for(let i=1;i<=2;i++){
       await button.press('Enter');
       await tab.waitForFunction(()=>s.textContent==='Try again'&&!s.disabled);
+      await checkRows(tab);
       assert.equal(posts,i);
       assert.equal(await outputs.last().textContent(),'7');
      }
      await button.evaluate(b=>{b.click();b.click();});
      await tab.waitForFunction(()=>s.textContent==='Hi back!'&&s.disabled);
      assert.deepEqual(await outputs.allTextContents(),['123456789','8']);
+     await checkRows(tab);
      assert.equal(posts,3);
     }
     await tab.close();

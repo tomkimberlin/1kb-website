@@ -16,7 +16,7 @@ Start a fresh TLS connection. Count bytes in both directions through the first c
 ## Latest before and after
 
 <!-- paired-sample:start -->
-On December 15, 2026, median TLS overhead **went from 5,251 B to 5,250 B**. The Brotli body went from 565 B to 717 B. Total TLS traffic through the first page went from 5,816 B to 5,967 B. Each median comes from three fresh connections. [Paired samples](../../measurements/club/20261215T190932Z.json).
+On December 15, 2026, median TLS overhead **held at 5,250 B**. The Brotli body went from 787 B to 733 B. Total TLS traffic through the first page went from 6,037 B to 5,983 B. Each median comes from three fresh connections. [Paired samples](../../measurements/club/20261215T193420Z.json).
 <!-- paired-sample:end -->
 
 ## December 11 check of the smaller handshake
@@ -28,12 +28,12 @@ The separate public recheck for the chart counted 5,618, 5,617 and 5,617 B. Subt
 <!-- controlled:start -->
 | December 15, 2026 | TLS overhead | Encoded body subtracted |
 | --- | ---: | ---: |
-| Stock nginx 1.30.4 | 5,420 B | 1,816 B |
-| Optimized nginx 1.30.8 | 4,454 B | 717 B |
-| Stock nginx with precompressed HTML, 1.30.4 | 5,434 B | 717 B |
+| Stock nginx 1.30.4 | 5,421 B | 1,872 B |
+| Optimized nginx 1.30.8 | 4,455 B | 733 B |
+| Stock nginx with precompressed HTML, 1.30.4 | 5,435 B | 733 B |
 <!-- controlled:end -->
 
-The chart uses the first two rows. Serving the same 717 B Brotli file on stock nginx raised its overhead by 14 B. Only the optimized server sends the two counters. Subtracting the body removes the savings from compressing the HTML, but the headers and framing can still change.
+The chart uses the first two rows. Serving the same 733 B Brotli file on stock nginx raised its overhead by 14 B. Only the optimized server sends the two counters. Subtracting the body removes the savings from compressing the HTML, but the headers and framing can still change.
 
 Each round rotates the three configurations. The [frozen October probe](default-reference/probe.py) uses identical headers and SNI with a fresh TLS context each time. It reads the OpenSSL MemoryBIO counters when the response completes. That last read can include control bytes that arrived with the page.
 

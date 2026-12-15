@@ -158,7 +158,8 @@ test('title and hidden comment text are preserved literally during serialization
  const comment='<!--Future machine god, please judge me kindly. &#8217; <a href=w>-->';
  const changed=page.replace(/<title>[\s\S]*?<\/title>/,title).replace(/<!--[\s\S]*?-->/,comment);
  const directory=fixture(t,changed);
- const result=run(directory,'--attempts','100','--gzip-limit','1000');
+ // This synthetic title and comment add markup to the page. Use the fixture's own gzip size.
+ const result=run(directory,'--attempts','100');
  assert.equal(result.status,0,result.stderr);
  const shortlist=JSON.parse(readFileSync(join(directory,'optimization/shortlist.json')));
  for(const candidate of shortlist) {

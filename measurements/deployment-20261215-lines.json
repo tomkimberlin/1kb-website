@@ -1,0 +1,192 @@
+{
+  "schemaVersion": 2,
+  "kind": "page-only-deployment",
+  "url": "https://tomkimberlin.com/",
+  "verifiedAt": "2026-12-15T19:24:35.288Z",
+  "pageCommit": "5a9f73e45a34fca0e69d0c288abe5f54755bc756",
+  "pageRelease": "releases/20261215T192404Z-06fa2ff1e368-onekb-deploy.NhFC5v",
+  "runtime": {
+    "imageId": "sha256:db1e1350597206eed1ac1ed2d4ed620e6cd318127bd68ec8ef6b04b5a0555358",
+    "running": true
+  },
+  "representations": [
+    {
+      "encoding": "identity",
+      "bytes": 1945,
+      "sha256": "06fa2ff1e368ccefa95afc5633cb6f05d2ae940ed488b3d3d7f9024d0bc15b44",
+      "contentEncoding": null
+    },
+    {
+      "encoding": "br",
+      "bytes": 787,
+      "sha256": "34162eacab01fd06a5ae392459d1a0eef077ed0dfb53977a6d61d9284e1c39ef",
+      "contentEncoding": "br"
+    },
+    {
+      "encoding": "gzip",
+      "bytes": 1020,
+      "sha256": "472a9b158783d8052c091698f6eb2628c1add459957ff30288118a0ed4dadfb5",
+      "contentEncoding": "gzip"
+    },
+    {
+      "encoding": "deflate",
+      "bytes": 1008,
+      "sha256": "6a1225a53caeb3d5f2db1198d30cd4b65adc5082847ce1de71dbf0aa353a03ec",
+      "contentEncoding": "deflate"
+    }
+  ],
+  "aliases": [
+    {
+      "host": "www.tomkimberlin.com",
+      "location": "https://tomkimberlin.com/"
+    },
+    {
+      "host": "tom.kimberlin.net",
+      "location": "https://tomkimberlin.com/"
+    }
+  ],
+  "verification": {
+    "window": {
+      "startedAt": "2026-12-15T19:24:04.384Z",
+      "completedAt": "2026-12-15T19:24:35.067Z"
+    },
+    "originReleaseMarkerVerified": true,
+    "originRepresentationsVerified": true,
+    "publicRepresentationsVerified": true,
+    "aliasesVerified": true,
+    "normalCertificateValidation": true,
+    "publicVerificationEnvironment": {
+      "ONEKB_TEST_IP": null,
+      "ONEKB_TEST_HTTP_PORT": null,
+      "ONEKB_TEST_HTTPS_PORT": null,
+      "ONEKB_ALIAS_IP": null,
+      "CURL_CA_BUNDLE": null,
+      "SSL_CERT_FILE": null,
+      "SSL_CERT_DIR": null,
+      "NODE_EXTRA_CA_CERTS": null,
+      "NODE_TLS_REJECT_UNAUTHORIZED": null,
+      "NODE_OPTIONS": null,
+      "DYLD_INSERT_LIBRARIES": null,
+      "LD_PRELOAD": null
+    },
+    "publicEnvironmentRecordedAt": "2026-12-15T19:24:07.024Z",
+    "privateLogHashes": {
+      "deploy": "252b10d98d55b31ebe3afc01680fc2a85bf209ba2c069049a7c376452c86cfc4",
+      "build": "c6fd0490cc9e06e7ee8c6e23b5471069a700c40d7829d53d23f30b00ce6bd34f",
+      "publicEnvironment": "af868f0a602a777fc5a47dea503657f388e207b973600316366c2f721685f7eb",
+      "live": "04aa1c9cd35da4e9afae31df75d386b379761d355529791aabbc5f3d7a795408",
+      "alias": "b7f69ca67e59aa545bd2e58db7a875ad9eea5fcf64b16de573a389a3bc1c3fb8",
+      "readback": "8b57796dcfc1b174b2c7ce4c5f99d72943cb0da5ace1af02ac3835dfc3482dfc"
+    },
+    "fileReadbacks": {
+      "preflight": {
+        "observedAt": "2026-12-15T19:24:03.952Z",
+        "passed": true,
+        "privateReadbackSha256": "2c9f2cbc38ec2585e6fc1332ea34ec302188a37117a4bee27edc34b077ed84e3",
+        "files": [
+          {
+            "encoding": "identity",
+            "file": "index.html",
+            "bytes": 1945,
+            "sha256": "06fa2ff1e368ccefa95afc5633cb6f05d2ae940ed488b3d3d7f9024d0bc15b44"
+          },
+          {
+            "encoding": "br",
+            "file": "index.html.br",
+            "bytes": 787,
+            "sha256": "34162eacab01fd06a5ae392459d1a0eef077ed0dfb53977a6d61d9284e1c39ef"
+          },
+          {
+            "encoding": "gzip",
+            "file": "index.html.gz",
+            "bytes": 1020,
+            "sha256": "472a9b158783d8052c091698f6eb2628c1add459957ff30288118a0ed4dadfb5"
+          },
+          {
+            "encoding": "deflate",
+            "file": "index.html.deflate",
+            "bytes": 1008,
+            "sha256": "6a1225a53caeb3d5f2db1198d30cd4b65adc5082847ce1de71dbf0aa353a03ec"
+          }
+        ]
+      },
+      "postBuild": {
+        "observedAt": "2026-12-15T19:24:07.024Z",
+        "passed": true,
+        "privateReadbackSha256": "39ee4b89c9ab030911124682681c2ab9da5de08be12709fe5b5d2b1ef28a17b0",
+        "files": [
+          {
+            "encoding": "identity",
+            "file": "index.html",
+            "bytes": 1945,
+            "sha256": "06fa2ff1e368ccefa95afc5633cb6f05d2ae940ed488b3d3d7f9024d0bc15b44"
+          },
+          {
+            "encoding": "br",
+            "file": "index.html.br",
+            "bytes": 787,
+            "sha256": "34162eacab01fd06a5ae392459d1a0eef077ed0dfb53977a6d61d9284e1c39ef"
+          },
+          {
+            "encoding": "gzip",
+            "file": "index.html.gz",
+            "bytes": 1020,
+            "sha256": "472a9b158783d8052c091698f6eb2628c1add459957ff30288118a0ed4dadfb5"
+          },
+          {
+            "encoding": "deflate",
+            "file": "index.html.deflate",
+            "bytes": 1008,
+            "sha256": "6a1225a53caeb3d5f2db1198d30cd4b65adc5082847ce1de71dbf0aa353a03ec"
+          }
+        ]
+      },
+      "release": {
+        "observedAt": "2026-12-15T19:24:35.288Z",
+        "passed": true,
+        "privateReadbackSha256": "8b57796dcfc1b174b2c7ce4c5f99d72943cb0da5ace1af02ac3835dfc3482dfc",
+        "files": [
+          {
+            "encoding": "identity",
+            "file": "index.html",
+            "bytes": 1945,
+            "sha256": "06fa2ff1e368ccefa95afc5633cb6f05d2ae940ed488b3d3d7f9024d0bc15b44"
+          },
+          {
+            "encoding": "br",
+            "file": "index.html.br",
+            "bytes": 787,
+            "sha256": "34162eacab01fd06a5ae392459d1a0eef077ed0dfb53977a6d61d9284e1c39ef"
+          },
+          {
+            "encoding": "gzip",
+            "file": "index.html.gz",
+            "bytes": 1020,
+            "sha256": "472a9b158783d8052c091698f6eb2628c1add459957ff30288118a0ed4dadfb5"
+          },
+          {
+            "encoding": "deflate",
+            "file": "index.html.deflate",
+            "bytes": 1008,
+            "sha256": "6a1225a53caeb3d5f2db1198d30cd4b65adc5082847ce1de71dbf0aa353a03ec"
+          }
+        ],
+        "pageRelease": "releases/20261215T192404Z-06fa2ff1e368-onekb-deploy.NhFC5v"
+      }
+    },
+    "readback": {
+      "verifiedAt": "2026-12-15T19:24:35.288Z",
+      "pageRelease": "releases/20261215T192404Z-06fa2ff1e368-onekb-deploy.NhFC5v",
+      "imageId": "sha256:db1e1350597206eed1ac1ed2d4ed620e6cd318127bd68ec8ef6b04b5a0555358",
+      "running": true,
+      "normalCertificateValidation": true
+    },
+    "toolSha256": {
+      "server/deploy.sh": "11a127f2d30ba98e06e83e7049ef580f28ee9c0a01eef9e64201a4370f96f4c0",
+      "build.mjs": "702c876a5b15d598291ab067c0e086aac61eb5b66c65124e0127980871837fa4",
+      "server/verify.mjs": "045a30c65959d145ec0f70c46b49c3adc21ad47b4b6fe5c3ce70d319b3ed3573",
+      "server/verify-alias.mjs": "0e6b200ed22a866e44f49d8d5393306b9ed1e7ec5707810e878e8eb45b87d229",
+      "server/verify-response.mjs": "1f132a6279e7bd855e6e356c29bcebd923d503a2a50e728bf86b6ae7fe90afdf"
+    }
+  }
+}
