@@ -13,20 +13,20 @@ You can reuse my original HTML, CSS and tooling under the [MIT License](LICENSE)
 The chart counts TLS traffic in both directions through the first complete HTTP/2 response, minus the encoded page body. The two nginx configurations served the same HTML with the same test certificates.
 
 <!-- delivery-chart:start -->
-The page is **565 B with Brotli**. In the [December 15, 2026 live recheck](docs/delivery-overhead/verified.json), the median was **5,250 B of TLS overhead** through the first response on three fresh connections. The estimated wire overhead through close, including DNS, was 6,890 B. Both figures exclude the encoded page body.
+The page is **717 B with Brotli**. In the [December 15, 2026 live recheck](docs/delivery-overhead/verified.json), the median was **5,249 B of TLS overhead** through the first response on three fresh connections. The estimated wire overhead through close, including DNS, was 6,993 B. Both figures exclude the encoded page body.
 
-![Cold HTTP/2 TLS overhead. The September Cloudflare Worker hosting test measured 6,203 B. A separate December 15, 2026 comparison measured 5,421 B for stock nginx and 4,454 B for optimized nginx.](docs/delivery-overhead/delivery-overhead.svg#gh-light-mode-only) ![Cold HTTP/2 TLS overhead. The September Cloudflare Worker hosting test measured 6,203 B. A separate December 15, 2026 comparison measured 5,421 B for stock nginx and 4,454 B for optimized nginx.](docs/delivery-overhead/delivery-overhead-dark.svg#gh-dark-mode-only)
+![Cold HTTP/2 TLS overhead. The September Cloudflare Worker hosting test measured 6,203 B. A separate December 15, 2026 comparison measured 5,420 B for stock nginx and 4,454 B for optimized nginx.](docs/delivery-overhead/delivery-overhead.svg#gh-light-mode-only) ![Cold HTTP/2 TLS overhead. The September Cloudflare Worker hosting test measured 6,203 B. A separate December 15, 2026 comparison measured 5,420 B for stock nginx and 4,454 B for optimized nginx.](docs/delivery-overhead/delivery-overhead-dark.svg#gh-dark-mode-only)
 
-The optimized server used **967 B (18%)** less TLS overhead in this [controlled test](docs/delivery-overhead/). The Cloudflare bar comes from a separate September hosting test.
+The optimized server used **966 B (18%)** less TLS overhead in this [controlled test](docs/delivery-overhead/). The Cloudflare bar comes from a separate September hosting test.
 <!-- delivery-chart:end -->
 
 [Reproduce the chart](docs/delivery-overhead/README.md#refresh-after-every-optimization) · [Repeat the six-site comparison](COMPARISON.md#reproduce-a-new-sample)
 
 ## A cold browser visit
 
-The [page-view counter](COMPARISON.md#page-views-in-one-request) brought the document from 565 B to **668 B** in Brave DevTools on December 15, 2026. nginx sends the count with the page. A cached return took **0 B** and showed the same number.
+The page shows two numbers. Page views count fresh loads, including reloads and some bots. Hellos count taps on **Say hi!**. Both arrive with the HTML. The only extra request happens when you say hi.
 
-It counts fresh page loads, including reloads and some bots. There are no cookies, visitor IDs or extra requests. Without JavaScript, only the count disappears.
+On December 15, 2026, [Brave DevTools](COMPARISON.md#say-hi) measured **820 B** for the first visit and **0 B** for a cached return. A cached page keeps its last snapshot. Without JavaScript, the counters and button stay hidden.
 
 The [December 11 packet count](COMPARISON.md#a-smaller-handshake-for-the-same-page) followed the earlier page through connection close. The median was **6,936 B** in both directions, plus 508 B for DNS. [Repacking the certificates](OPTIMIZATION.md#the-certificate-was-bigger-than-the-page) saved 35 B in the handshake.
 
@@ -36,12 +36,12 @@ The [December 11 packet count](COMPARISON.md#a-smaller-handshake-for-the-same-pa
 [1KB Club’s scanner](https://1kb.club/submit/) measured **472 B** on October 5, 2026. That [DebugBear result](https://www.debugbear.com/test/website-speed/Gv3z2tDz/overview) belongs to the October page. [Saved scan](measurements/debugbear-20261005.json).
 
 <!-- page-sizes:start -->
-| Measurement | Scope | Verified live December 15, 2026 | [Local candidate](measurements/page-20261215-hi-local.json) |
-| --- | --- | ---: | ---: |
-| Brotli response body | Encoded page body | 565 B | 717 B |
-| Gzip response body | Encoded page body | 770 B | 948 B |
-| Deflate response body | Encoded page body | 758 B | 936 B |
-| Raw HTML | Decoded page | 1,509 B | 1,816 B |
+| Measurement | Scope | Verified live December 15, 2026 |
+| --- | --- | ---: |
+| Brotli response body | Encoded page body | 717 B |
+| Gzip response body | Encoded page body | 948 B |
+| Deflate response body | Encoded page body | 936 B |
+| Raw HTML | Decoded page | 1,816 B |
 <!-- page-sizes:end -->
 
 </details>
@@ -73,7 +73,7 @@ npm run test:browser:guards
 
 On December 11, the [large-text fix](OPTIMIZATION.md#the-most-expensive-word-on-the-page), language declaration and main landmark added 15 Brotli bytes. A [Brotli encoding change](OPTIMIZATION.md#i-kept-the-slash) saved two bytes without changing the HTML. The page passed [all 64 layout checks](measurements/audit-20261211-local.json), up from 52.
 
-[December 15 browser results](measurements/page-20261215-views-local.json) · [Live verification](measurements/deployment-20261215-views.json)
+[December 15 browser results](measurements/page-20261215-hi-local.json) · [Live verification](measurements/deployment-20261215-hi.json)
 
 The optional optimizer tests (`npm run test:optimizers`) need Python 3.
 

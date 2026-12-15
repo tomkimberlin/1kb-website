@@ -133,11 +133,13 @@ Under the base directory, `nginx/nginx.conf` is active configuration. `site/rele
 
 Forward public 80 to host TCP 8080 and 443 to TCP/UDP 8443. Keep listener 9443 internal and DNS unproxied. Site/configuration/TLS mounts are read-only. ACME state is writable. Unraid autostart is separate from Docker's `restart=unless-stopped`.
 
-## Page views
+## Page views and hellos
 
-The [counter release](../measurements/deployment-20261215-views.json) uses one numeric njs shared dictionary. Workers share the total across reloads. The existing private writable mount holds the state file at `/acme/page-views.json` (host `acme/page-views.json`). Keep that file with the volume during migrations. A clean stop saves the count. An abrupt shutdown can lose increments since the last save.
+The [view counter](../measurements/deployment-20261215-views.json) and [hello button](../measurements/deployment-20261215-hi.json) share one numeric njs dictionary. Keep the existing zone name and the keys `total` and `hi` across reloads. The existing private writable mount holds the state file at `/acme/page-views.json` (host `acme/page-views.json`). Keep that file with the volume during migrations. A clean stop saves both totals. An abrupt shutdown can lose increments since the last save.
 
 In an isolated copy of the deployed image, the first navigation returned 1. After a weighted encoding request and 20 concurrent loads, the next view after reload was 23. Repeating the batch and restarting cleanly gave 45. HEAD, prefetch, missing destinations, images and 404s did not increment it.
+
+The isolated hello test sent ten concurrent POSTs per batch. The first navigation after reload showed 23 views and 10 hellos. After a clean restart it showed 45 and 20. GETs and cross-origin POSTs to `/hi` left the totals alone. Use a disposable state directory for this test.
 
 ## Deployment records
 

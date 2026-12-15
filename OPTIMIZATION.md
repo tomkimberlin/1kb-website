@@ -18,6 +18,12 @@ Putting a number in the HTML would change the bytes on every visit. I wanted to 
 
 The [counter](COMPARISON.md#page-views-in-one-request) cost 81 B of Brotli and another 22 B in the first browser measurements. The number is a snapshot. Reloading gets a new one. Leaving a tab open costs nothing.
 
+## A one-byte hello
+
+The [Say hi button](COMPARISON.md#say-hi) shares the view counter’s header. One dot separates the two numbers. The browser can still reuse the whole page, and an open tab never polls.
+
+A tap sends an empty POST. The server increments a shared number and returns just its digits. The first reply was `1`. The button disables immediately and offers a retry if the request fails. Matching its font to the page made it easier to tap for five extra Brotli bytes.
+
 ## First, decide what “small” means
 
 There are three different sizes worth keeping separate:
