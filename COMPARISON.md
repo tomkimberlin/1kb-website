@@ -6,6 +6,12 @@
 On 2026-12-14, the [live responses](measurements/deployment-20261214-garden.json) matched the [local build](measurements/page-20261214-garden-local.json) byte for byte. The bodies measured **1,334 B HTML, 484 B Brotli, 653 B gzip and 641 B deflate**. The transfer measurements below also account for delivery overhead.
 <!-- comparison:current:end -->
 
+<!-- comparison:candidate:start -->
+## Local page build awaiting verification
+
+The [local build](measurements/page-20261215-views-local.json) measures **1,509 B HTML, 565 B Brotli, 770 B gzip and 758 B deflate**. Live verification and transfer measurements are pending.
+<!-- comparison:candidate:end -->
+
 ## Algorithmic Garden
 
 On December 14, 2026, I added a fifth project. [Algorithmic Garden](https://tomkimberlin.github.io/algorithmic-garden/) opens directly from the homepage. The link added 23 B with Brotli and no extra request on page load.

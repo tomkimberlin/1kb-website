@@ -81,7 +81,11 @@ const main=/<main>(?=(?:<!--[\s\S]*?-->)?\s*$)/;
 if(reflow && (!main.test(prefix) || !suffix.endsWith('</main>')))
  throw Error('Expected one main landmark around the heading and paragraphs');
 const head=reflow ? prefix.replace(main,'') : prefix;
-const tail=reflow ? suffix.slice(0,-'</main>'.length) : suffix;
+// Preserve the exact counter as an opaque suffix. Other scripts remain invalid.
+const counter=`<p><script>for(let m of performance.getEntriesByType('navigation')[0]?.serverTiming||[])if(m.name=='views')document.currentScript.before('Page views: '+m.description)</script>`;
+const content=reflow ? suffix.slice(0,-'</main>'.length) : suffix;
+const footer=content.endsWith(counter)?counter:'';
+const tail=content.slice(0,content.length-footer.length);
 const title = head.match(/<title>[\s\S]*?<\/title>/)?.[0];
 const comments = head.match(/<!--[\s\S]*?-->/g) || [];
 const metas = head.match(/<meta[^>]*>/g) || [];
@@ -217,7 +221,7 @@ function render(state) {
   });
   return state.boundaryWs[i]+p+(state.pClose[i]?'</p>':'');
  }).join('')+state.boundaryWs[5];
- return html+(reflow?'</main>':'');
+ return html+footer+(reflow?'</main>':'');
 }
 function mutate(input,count) {
  const state=structuredClone(input);

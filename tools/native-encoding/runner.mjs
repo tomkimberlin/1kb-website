@@ -80,7 +80,7 @@ async function runNative({bodies, manifestSha256, playwright, playwrightVersion}
           if (coding === 'identity') reference = domJson;
           contentMatchesIdentityControl = domJson === reference;
           need(contentMatchesIdentityControl && dom.doctype === 'html' && dom.title === 'Tom Kimberlin'
-            && dom.scripts === 0 && dom.links.length === 12, `E_DOCUMENT:${engine}:${coding}`);
+            && dom.scripts === 1 && dom.links.length === 12, `E_DOCUMENT:${engine}:${coding}`);
         } finally {
           await context.close();
           context = undefined;
