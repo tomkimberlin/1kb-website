@@ -59,6 +59,8 @@ http {
 (out/'stock-brotli.conf').write_text(stock_global.replace('LOCATION','location = / { root /fixture/public; try_files /index.html.br =404; default_type text/html; add_header Content-Encoding br; }'))
 production=(root/'server/nginx.conf').read_text();common=production.split('http {\n',1)[1].split('\n    acme_issuer ',1)[0]
 common=common.replace('/srv/current/','/fixture/public/')
+# The isolated fixture has no production state mount.
+common=common.replace('state=/acme/page-views.json;', 'state=/tmp/page-views.json;')
 locations=production.split('ssl_certificate_compression_brotli_cache /tls/compressed;',1)[1].split('\n    }',1)[0]
 locations=locations.replace('/srv/current/', '/fixture/public/')
 assert 'try_files $page_file @page_handler;' in locations and 'listen ' not in locations

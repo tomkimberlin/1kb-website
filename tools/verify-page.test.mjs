@@ -101,7 +101,7 @@ test('removing keyboard outlines fails even while :focus-visible remains true',o
  assert.match(result.stderr,/focused appearance changed|focused pixels changed/);
 });
 
-test('an inline click blocker cannot pass as a script-free page',optional,async t=>{
+test('an inline click blocker is rejected even with the counter present',optional,async t=>{
  const candidate=page.replace(anchorOpen,'<a href=$1 onclick="return false">');
  const result=await compare(t,candidate);
  assert.notEqual(result.code,0);
@@ -199,17 +199,19 @@ test('semantic attributes reject invisible accessibility regressions',optional,a
 });
 
 test('the reflow comparison accepts only the intended accessibility changes',optional,async t=>{
- const old=page.replace(' lang="en"','').replace('word-wrap:anywhere;','').replace('<main>','').replace('</main>','');
+ // Exercise the earlier five-paragraph layout without the later counter.
+ const original=page.replace(/<p><script>.*?<\/script>/,'');
+ const old=original.replace(' lang="en"','').replace('word-wrap:anywhere;','').replace('<main>','').replace('</main>','');
  const prepare=directory=>{
   writeFileSync(join(directory,'baseline.html'),old);
   return {flags:['--add-reflow']};
  };
- const approved=await compare(t,page,prepare);
+ const approved=await compare(t,original,prepare);
  assert.equal(approved.code,0,approved.stderr);
  for(const [candidate,error] of [
-  [page.replace('<main>','<main aria-hidden=true>'),/accessibility attributes changed/],
-  [page.replace('word-wrap:anywhere;',''),/content or layout changed/],
-  [page.replace('<main>','').replace('</main>',''),/main landmark changed/],
+  [original.replace('<main>','<main aria-hidden=true>'),/accessibility attributes changed/],
+  [original.replace('word-wrap:anywhere;',''),/content or layout changed/],
+  [original.replace('<main>','').replace('</main>',''),/main landmark changed/],
  ]) {
   const rejected=await compare(t,candidate,prepare);
   assert.notEqual(rejected.code,0);
@@ -259,4 +261,31 @@ test('accessibility labels remain bound to the same paragraph',optional,async t=
  });
  assert.notEqual(result.code,0);
  assert.match(result.stderr,/accessibility attributes changed/);
+});
+
+test('counter is optional and uses the views description as plain text',optional,async t=>{
+ const {chromium,webkit}=await import(module);
+ for(const engine of [chromium,webkit]) {
+  const browser=await engine.launch();
+  try {
+   for(const enabled of [true,false]) {
+    const tab=await browser.newPage({javaScriptEnabled:enabled,viewport:{width:320,height:840}});
+    let metric,requests=0;
+    await tab.route('**/*',route=>{
+     requests++;
+     return route.fulfill({contentType:'text/html',headers:metric?{'Server-Timing':metric}:{},body:page});
+    });
+    for(const [header,text] of [['',''],['other;desc=1',''],['other;desc=2, views;desc=123456789','Page views: 123456789'],['views;desc="<b>1</b>"','Page views: <b>1</b>']]) {
+     metric=header;
+     const before=requests;
+     await tab.goto('https://example.test/');
+     assert.equal(await tab.locator('main p:last-child').innerText(),enabled?text:'');
+     assert.equal(await tab.locator('b').count(),0);
+     assert.equal(await tab.locator('a').count(),12);
+     assert.equal(requests-before,1);
+    }
+    await tab.close();
+   }
+  } finally {await browser.close();}
+ }
 });

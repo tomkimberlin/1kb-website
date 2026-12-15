@@ -133,6 +133,12 @@ Under the base directory, `nginx/nginx.conf` is active configuration. `site/rele
 
 Forward public 80 to host TCP 8080 and 443 to TCP/UDP 8443. Keep listener 9443 internal and DNS unproxied. Site/configuration/TLS mounts are read-only. ACME state is writable. Unraid autostart is separate from Docker's `restart=unless-stopped`.
 
+## Page views
+
+The [counter release](../measurements/deployment-20261215-views.json) uses one numeric njs shared dictionary. Workers share the total across reloads. The existing private writable mount holds the state file at `/acme/page-views.json` (host `acme/page-views.json`). Keep that file with the volume during migrations. A clean stop saves the count. An abrupt shutdown can lose increments since the last save.
+
+In an isolated copy of the deployed image, the first navigation returned 1. After a weighted encoding request and 20 concurrent loads, the next view after reload was 23. Repeating the batch and restarting cleanly gave 45. HEAD, prefetch, missing destinations, images and 404s did not increment it.
+
 ## Deployment records
 
 The [Algorithmic Garden release](../measurements/deployment-20261214-garden.json) added the fifth project on December 14. The server image stayed the same.

@@ -409,3 +409,22 @@ test('ASCII character references and HTML whitespace survive every build represe
   for(const [suffix,decode] of [['',value=>value],['.br',brotliDecompressSync],['.gz',gunzipSync],['.deflate',inflateSync]])
     assert.deepEqual(decode(readFileSync(join(result.directory,'public/index.html'+suffix))),source);
 });
+
+test('only successful homepage document loads increment the shared total',()=>{
+ let count=0;
+ const pageViews={incr(key,delta,init){
+  assert.deepEqual([key,delta,init],['total',1,0]);
+  return ++count;
+ }};
+ const {viewMetric}=runInNewContext(code,{ngx:{shared:{pageViews}}});
+ const headersIn={'Sec-Fetch-Dest':'document'};
+ const load={method:'GET',status:200,variables:{request_uri:'/'},headersIn};
+ for(const override of [
+  {method:'HEAD'},{status:404},{variables:{request_uri:'/other'}},
+  {headersIn:{}},{headersIn:{'Sec-Fetch-Dest':'image'}},
+  {headersIn:{...headersIn,Purpose:'prefetch'}},
+  {headersIn:{...headersIn,'Sec-Purpose':'prefetch;prerender'}}
+ ])assert.equal(viewMetric({...load,...override}),'');
+ assert.equal(viewMetric(load),'views;desc=1');
+ assert.equal(viewMetric({...load,variables:{request_uri:'/?hello'}}),'views;desc=2');
+});

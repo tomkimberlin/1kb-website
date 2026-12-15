@@ -12,6 +12,12 @@ Every optimization had to preserve these minimum requirements:
 
 For a smaller file to win, it had to survive those checks. Occasionally the checks made a good case for a bigger file.
 
+## A counter without a second request
+
+Putting a number in the HTML would change the bytes on every visit. I wanted to keep the precompressed files and the one-day cache. The number travels in the description of a Server Timing entry instead. A few lines of inline JavaScript read it from the navigation that already happened.
+
+The [counter](COMPARISON.md#page-views-in-one-request) cost 81 B of Brotli and another 22 B in the first browser measurements. The number is a snapshot. Reloading gets a new one. Leaving a tab open costs nothing.
+
 ## First, decide what “small” means
 
 There are three different sizes worth keeping separate:

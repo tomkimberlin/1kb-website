@@ -65,4 +65,12 @@ function headers(r) {
   // HTTP/2 and HTTP/3 frame the body themselves; HTTP/1 needs the length for reuse.
   if (r.httpVersion === '2.0' || r.httpVersion === '3.0') delete r.headersOut['Content-Length'];
 }
-export default {serve, headers, alias};
+// The static handler rewrites r.uri to a filename, so use the original path.
+function viewMetric(r) {
+  if (r.method !== 'GET' || r.status !== 200 ||
+      r.variables.request_uri.split('?')[0] !== '/' ||
+      r.headersIn['Sec-Fetch-Dest'] !== 'document' ||
+      /prefetch/i.test((r.headersIn['Sec-Purpose'] || '') + (r.headersIn.Purpose || ''))) return '';
+  return 'views;desc=' + ngx.shared.pageViews.incr('total', 1, 0);
+}
+export default {serve, headers, alias, viewMetric};
