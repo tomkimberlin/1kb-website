@@ -15,6 +15,7 @@ const {values} = parseArgs({options: {
   // A single existing matrix case keeps adversarial regression fixtures focused.
   case: {type: 'string'},
   // Compare the original page directly with the intentional accessibility update.
+  'add-hi': {type: 'boolean', default: false},
   'add-counter': {type: 'boolean', default: false},
   'add-garden': {type: 'boolean', default: false},
   'update-projects': {type: 'boolean', default: false},
@@ -46,12 +47,18 @@ if(values['add-garden']) {
   assert(!updateProjects && baselineInput.includes(previous),'Expected the four-project page');
   sources.baseline=Buffer.from(baselineInput.toString().replace(previous,', <a href=https://github.com/tomkimberlin/stremio-enhanced>Stremio Enhanced</a>, and <a href=https://tomkimberlin.github.io/algorithmic-garden/>Algorithmic Garden</a>.'));
 }
-const counter=`<p><script>for(let m of performance.getEntriesByType('navigation')[0]?.serverTiming||[])if(m.name=='views')document.currentScript.before('Page views: '+m.description)</script>`;
+const counter=`<p hidden id=e>Page views: <output id=a></output><br>Hellos: <output id=b></output> <button style=font:inherit id=s>Say hi!</button><script>for(let m of performance.getEntriesByType('navigation')[0]?.serverTiming||[])if(m.name=='v'){[a.value,b.value]=m.description.split('.');e.hidden=0;s.onclick=async()=>{s.disabled=1;try{let r=await fetch('/hi',{method:'POST'});if(!r.ok)throw 0;b.value=await r.json();s.innerText='Hi back!'}catch{s.disabled=0;s.innerText='Try again'}}}</script>`;
+const views=`<p><script>for(let m of performance.getEntriesByType('navigation')[0]?.serverTiming||[])if(m.name=='views')document.currentScript.before('Page views: '+m.description)</script>`;
 if(values['add-counter']) {
   assert(!upgrade&&!updateProjects&&!values['add-garden']&&!baselineInput.includes('<script'));
-  sources.baseline=Buffer.from(baselineInput.toString().replace('</main>',counter+'</main>'));
+  sources.baseline=Buffer.from(baselineInput.toString().replace('</main>',views+'</main>'));
 }
-const hasCounter=sources.baseline.includes(counter);
+if(values['add-hi']) {
+  assert(!upgrade&&!updateProjects&&!values['add-garden']&&!values['add-counter']&&baselineInput.includes(views));
+  sources.baseline=Buffer.from(baselineInput.toString().replace(views,counter));
+}
+const hasHi=sources.baseline.includes(counter);
+const hasCounter=hasHi||sources.baseline.includes(views);
 const linkCount=[...sources.baseline.toString().matchAll(/<a\s+href=/gi)].length;
 const sha256=bytes=>createHash('sha256').update(bytes).digest('hex');
 const output=resolve(values.out);
@@ -113,7 +120,7 @@ const server=createServer((request,response)=>{
  const source=sources[url.searchParams.get('version')];
  if(url.pathname!=='/' || !source) {response.writeHead(404).end();return;}
  // Match HTTP/1 and HTTP/2's deployed charset behavior, including entities.
- response.writeHead(200,{'Content-Type':'text/html','Cache-Control':'no-store','Server-Timing':'views;desc=123456'}).end(source);
+ response.writeHead(200,{'Content-Type':'text/html','Cache-Control':'no-store','Server-Timing':hasHi?'v;desc=123456.789':'views;desc=123456'}).end(source);
 });
 const cases=[];
 
@@ -237,8 +244,8 @@ try {
       assert.equal(state.links.length,linkCount,name);
       assert.equal(state.scripts,hasCounter?1:0,name+' unexpected script elements');
       if(hasCounter) {
-       assert(sources[version].includes(counter),name+' counter changed');
-       assert(state.text.endsWith('Page views: 123456'),name+' missing page views');
+       assert(sources[version].includes(hasHi?counter:views),name+' counter changed');
+       assert(state.text.endsWith(hasHi?'Page views: 123456 Hellos: 789 Say hi!':'Page views: 123456'),name+' missing page views');
       }
       assert.deepEqual(state.inlineHandlers,[],name+' unexpected inline event handlers');
       assert.equal(state.embeddedContexts,0,name+' unexpected embedded browsing contexts');
@@ -260,8 +267,8 @@ try {
         assert.deepEqual(before.main,[],name+' baseline already has main');
         assert.equal(before.overflowWrap,'normal',name+' baseline wrapping changed');
        }
-       assert.deepEqual(state.accessibilityAttributes,expected.accessibilityAttributes,name+' accessibility attributes changed');
        assert.deepEqual(state.main,expected.main,name+' main landmark changed');
+       assert.deepEqual(state.accessibilityAttributes,expected.accessibilityAttributes,name+' accessibility attributes changed');
        assert.deepEqual(state,expected,name+' content or layout changed');
        assert(png.equals(results.baseline.png),name+' pixels changed');
       }
@@ -335,9 +342,9 @@ try {
    }
   } finally {await browser.close();}
  }
- const report={measuredAt:new Date().toISOString(),verifierSha256,handlerSha256,scope:(values['add-counter']?'Compared to the previous page with only the counter added. Both received a fixed six-digit view count. ':values['add-garden']?'Added the garden link to the reference paragraph. ':'')+(updateProjects?'Compared against the prior HTML with the approved four-project paragraph substituted. ':'')+(upgrade?'Added English, a main landmark and emergency wrapping. All other semantic attributes matched. ':'')+'Local browser comparison; all unexpected requests are blocked. HTTP Enter probes receive intercepted local 204 responses after verifying each destination; native mailto activation is intercepted synchronously and checked as a trusted keyboard click without launching a mail client. No public deployment or network-weight measurement.',
+ const report={measuredAt:new Date().toISOString(),verifierSha256,handlerSha256,scope:(values['add-hi']?'Replaced only the view counter with both totals and the button. Fixed counts of 123456 and 789. ':values['add-counter']?'Compared to the previous page with only the counter added. Both received a fixed six-digit view count. ':values['add-garden']?'Added the garden link to the reference paragraph. ':'')+(updateProjects?'Compared against the prior HTML with the approved four-project paragraph substituted. ':'')+(upgrade?'Added English, a main landmark and emergency wrapping. All other semantic attributes matched. ':'')+'Local browser comparison; all unexpected requests are blocked. HTTP Enter probes receive intercepted local 204 responses after verifying each destination; native mailto activation is intercepted synchronously and checked as a trusted keyboard click without launching a mail client. No public deployment or network-weight measurement.',
   baseline:{htmlBytes:baselineInput.length,htmlSha256:sha256(baselineInput)},
-  ...(values['add-counter']?{counterReferenceSha256:sha256(sources.baseline)}:{}),
+  ...(values['add-hi']||values['add-counter']?{counterReferenceSha256:sha256(sources.baseline)}:{}),
   ...(updateProjects||values['add-garden']?{projectReferenceSha256:sha256(sources.baseline)}:{}),
   candidate:{htmlBytes:sources.candidate.length,htmlSha256:sha256(sources.candidate)},cases};
  writeFileSync(join(output,'report.json'),JSON.stringify(report,null,2)+'\n');

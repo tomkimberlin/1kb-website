@@ -120,7 +120,7 @@ if(buildOnly) {
     assert.match(ref.sha256??'',/^[0-9a-f]{64}$/,'Invalid browser evidence hash');
     assert.equal(hash(ref.path),ref.sha256,'Stale browser evidence hash');
     const report=read(ref.path);
-    if(browser.publishedMeasurement==='measurements/page-20261214-garden-local.json')assert.equal(report.counterReferenceSha256,browser.htmlSha256,'Unexpected counter page changes');
+    if(['measurements/page-20261215-views-local.json','measurements/page-20261214-garden-local.json'].includes(browser.publishedMeasurement))assert.equal(report.counterReferenceSha256,browser.htmlSha256,'Unexpected counter page changes');
     if(projects)assert.equal(report.projectReferenceSha256,browser.htmlSha256,'Unexpected project page changes');
     assert.equal(report.verifierSha256,verification.browserVerifierSha256,'Browser report verifier mismatch');
     assert.equal(report.handlerSha256,verification.handlerSha256,'Browser report handler mismatch');

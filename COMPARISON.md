@@ -6,6 +6,12 @@
 On 2026-12-15, the [live responses](measurements/deployment-20261215-views.json) matched the [local build](measurements/page-20261215-views-local.json) byte for byte. The bodies measured **1,509 B HTML, 565 B Brotli, 770 B gzip and 758 B deflate**. The transfer measurements below also account for delivery overhead.
 <!-- comparison:current:end -->
 
+<!-- comparison:candidate:start -->
+## Local page build awaiting verification
+
+The [local build](measurements/page-20261215-hi-local.json) measures **1,816 B HTML, 717 B Brotli, 948 B gzip and 936 B deflate**. Live verification and transfer measurements are pending.
+<!-- comparison:candidate:end -->
+
 ## Page views in one request
 
 On December 15, 2026, I added a page-view counter. The Brotli body grew by 81 B. The first three [Brave visits](measurements/transfer-20261215-views.json) showed 1, 2 and 3. Each cached return kept its number and transferred 0 B.
