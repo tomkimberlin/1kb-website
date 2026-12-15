@@ -3,18 +3,27 @@
 <!-- comparison:current:start -->
 ## Latest verified page
 
-On 2026-12-15, the [live responses](measurements/deployment-20261215-lines.json) matched the [local build](measurements/page-20261215-lines-local.json) byte for byte. The bodies measured **1,945 B HTML, 787 B Brotli, 1,020 B gzip and 1,008 B deflate**. The transfer measurements below also account for delivery overhead.
+On 2026-12-15, the [live responses](measurements/deployment-20261215-regular.json) matched the [local build](measurements/page-20261215-regular-local.json) byte for byte. The bodies measured **1,872 B HTML, 733 B Brotli, 978 B gzip and 966 B deflate**. The transfer measurements below also account for delivery overhead.
 <!-- comparison:current:end -->
 
-<!-- comparison:candidate:start -->
-## Local page build awaiting verification
+## A button one line high
 
-The [local build](measurements/page-20261215-regular-local.json) measures **1,872 B HTML, 733 B Brotli, 978 B gzip and 966 B deflate**. Live verification and transfer measurements are pending.
-<!-- comparison:candidate:end -->
+On December 15, 2026, I restored the original paragraph margins. The email address, page views and hellos sit 45 px apart. Wrapped lines stay 27 px apart. At 320 px wide, [Chromium and WebKit](measurements/transfer-20261215-regular.json) both measured a 27 px native button.
+
+| Median bytes including the page | Link styling | Native button |
+| --- | ---: | ---: |
+| Brotli body | 787 B | 733 B |
+| Brave DevTools document | 890 B | 836 B |
+| TLS through the first response | 6,037 B | 5,983 B |
+| Estimated IPv4/TCP through close plus DNS | 7,781 B | 7,675 B |
+
+The [paired HTTP/2 measurements](measurements/club/20261215T193420Z.json) used three fresh connections per version. Brave transferred 836 B on all three fresh visits and 0 B on each cached return. Navigation Timing includes a 300 B allowance and reported 1,033 B in Chromium and 1,042 B in WebKit.
+
+To repeat the visual check, save [the previous HTML](https://github.com/tomkimberlin/1kb-website/blob/5a9f73e45a34fca0e69d0c288abe5f54755bc756/index.html) as `before.html` and run `npm run test:browser -- --baseline before.html --regular-button`. The browser guards check the paragraph margins and button height before a tap, on retry and after a reply.
 
 ## Even line spacing
 
-On December 15, 2026, I removed the paragraph gaps and restyled the hello button. At 390 px wide, Brave had shown 45 px above the view count and 30 px between counters. Now every body line sits 27 px below the previous one. At 320 px, Chromium and WebKit each measured [14 gaps of 27 px](measurements/transfer-20261215-lines.json).
+On December 15, 2026, I removed the paragraph gaps and restyled the hello button. At 390 px wide, Brave had shown 45 px above the view count and 30 px between counters. In that version every body line sat 27 px below the previous one. At 320 px, Chromium and WebKit each measured [14 gaps of 27 px](measurements/transfer-20261215-lines.json).
 
 | Median bytes including the page | Before | After |
 | --- | ---: | ---: |
@@ -227,14 +236,14 @@ Our probe tried three fresh connections per site on 2026-12-15. This is separate
 
 | Website | TLS through first page | Estimated TCP/IP + DNS through close |
 | --- | ---: | ---: |
-| [This website](https://tomkimberlin.com/) | 5,251 (5,249–5,251) | 6,941 (6,891–6,943) |
+| [This website](https://tomkimberlin.com/) | 5,250 (5,249–5,250) | 6,942 (6,890–6,993) |
 | [pba.im/200B](https://pba.im/200B) | 3/3 failed (Certificate check failed) | — |
-| [cv.btxx.org](https://cv.btxx.org/) | 7,641 (7,641–7,641) | 9,957 (9,917–9,969) |
-| [5.vg](https://5.vg/) | 7,251 (7,251–7,251) | 9,100 (9,100–9,100) |
-| [1k.lom.me](https://1k.lom.me/) | 8,895 (8,893–8,895) | 10,995 (10,893–11,101) |
-| [hi.mrkrk.me](https://hi.mrkrk.me/) | 6,773 (6,773–6,774) | 8,713 (8,662–8,773) |
+| [cv.btxx.org](https://cv.btxx.org/) | 7,642 (7,641–7,671) | 9,958 (9,957–9,999) |
+| [5.vg](https://5.vg/) | 7,251 (7,251–7,251) | 9,048 (8,996–9,100) |
+| [1k.lom.me](https://1k.lom.me/) | 8,894 (8,894–8,895) | 11,049 (11,048–11,100) |
+| [hi.mrkrk.me](https://hi.mrkrk.me/) | 6,773 (6,772–6,773) | 8,712 (8,649–8,773) |
 
-[Samples and client image](measurements/club/20261215T192455Z.json). Earlier tables below retain their original measurements.
+[Samples and client image](measurements/club/20261215T193420Z.json). Earlier tables below retain their original measurements.
 <!-- club:latest:end -->
 
 ## What a visit cost on December 11, 2026

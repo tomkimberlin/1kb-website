@@ -24,7 +24,7 @@ The [Say hi button](COMPARISON.md#say-hi) shares the view counter’s header. On
 
 A tap sends an empty POST. The server increments a shared number and returns just its digits. The first reply was `1`. The button disables immediately and offers a retry if the request fails. Matching its font to the page made it easier to tap for five extra Brotli bytes.
 
-The native button made its line taller. I kept the button and its keyboard focus ring, gave it the same type and color as the links and removed the default paragraph margins. [Even spacing](COMPARISON.md#even-line-spacing) cost 70 B with Brotli. The JavaScript stayed the same.
+The first button was taller than its line. I tried [styling it like a link](COMPARISON.md#even-line-spacing), then went back to a [native button](COMPARISON.md#a-button-one-line-high) with its height set to 1.5 em, the same as the surrounding line. Each counter gets its own paragraph. That saved 54 B of Brotli over the link styling and kept the original spacing.
 
 ## First, decide what “small” means
 
