@@ -1,0 +1,286 @@
+{
+  "url": "https://tomkimberlin.com/",
+  "pageCommit": "951158f3a36f2b8884dc9d69c70dc6f8cc9587b6",
+  "beforeCommit": "ae65961d8e5db0d8d798ee3286ae0cb71cc5f86b",
+  "browserMethod": "Brave Origin, 390 × 844, QUIC disabled and JavaScript enabled, service workers blocked. For each version open three fresh contexts. Load the homepage, visit about:blank, then return. Compare the decoded response with the HTML on both visits. No subresources.",
+  "counters": "bytes is the DevTools Network.loadingFinished encodedDataLength for the document. transfer is Navigation Timing transferSize. encoded and decoded count the document body only.",
+  "before": {
+    "version": "158.0.8127.92",
+    "rows": [
+      {
+        "at": "2026-12-15T18:45:06.572Z",
+        "cached": false,
+        "bytes": 565,
+        "counter": null,
+        "transfer": 784,
+        "encoded": 484,
+        "decoded": 1334,
+        "protocol": "h2",
+        "resources": 0,
+        "links": 12,
+        "overflow": false
+      },
+      {
+        "at": "2026-12-15T18:45:06.631Z",
+        "cached": true,
+        "bytes": 0,
+        "counter": null,
+        "transfer": 0,
+        "encoded": 484,
+        "decoded": 1334,
+        "protocol": "h2",
+        "resources": 0,
+        "links": 12,
+        "overflow": false
+      },
+      {
+        "at": "2026-12-15T18:45:06.759Z",
+        "cached": false,
+        "bytes": 565,
+        "counter": null,
+        "transfer": 784,
+        "encoded": 484,
+        "decoded": 1334,
+        "protocol": "h2",
+        "resources": 0,
+        "links": 12,
+        "overflow": false
+      },
+      {
+        "at": "2026-12-15T18:45:06.774Z",
+        "cached": true,
+        "bytes": 0,
+        "counter": null,
+        "transfer": 0,
+        "encoded": 484,
+        "decoded": 1334,
+        "protocol": "h2",
+        "resources": 0,
+        "links": 12,
+        "overflow": false
+      },
+      {
+        "at": "2026-12-15T18:45:06.898Z",
+        "cached": false,
+        "bytes": 565,
+        "counter": null,
+        "transfer": 784,
+        "encoded": 484,
+        "decoded": 1334,
+        "protocol": "h2",
+        "resources": 0,
+        "links": 12,
+        "overflow": false
+      },
+      {
+        "at": "2026-12-15T18:45:06.914Z",
+        "cached": true,
+        "bytes": 0,
+        "counter": null,
+        "transfer": 0,
+        "encoded": 484,
+        "decoded": 1334,
+        "protocol": "h2",
+        "resources": 0,
+        "links": 12,
+        "overflow": false
+      }
+    ]
+  },
+  "after": {
+    "version": "158.0.8127.92",
+    "rows": [
+      {
+        "at": "2026-12-15T18:46:30.628Z",
+        "cached": false,
+        "bytes": 668,
+        "counter": "1",
+        "transfer": 865,
+        "encoded": 565,
+        "decoded": 1509,
+        "protocol": "h2",
+        "resources": 0,
+        "links": 12,
+        "overflow": false
+      },
+      {
+        "at": "2026-12-15T18:46:30.673Z",
+        "cached": true,
+        "bytes": 0,
+        "counter": "1",
+        "transfer": 0,
+        "encoded": 565,
+        "decoded": 1509,
+        "protocol": "h2",
+        "resources": 0,
+        "links": 12,
+        "overflow": false
+      },
+      {
+        "at": "2026-12-15T18:46:30.771Z",
+        "cached": false,
+        "bytes": 668,
+        "counter": "2",
+        "transfer": 865,
+        "encoded": 565,
+        "decoded": 1509,
+        "protocol": "h2",
+        "resources": 0,
+        "links": 12,
+        "overflow": false
+      },
+      {
+        "at": "2026-12-15T18:46:30.782Z",
+        "cached": true,
+        "bytes": 0,
+        "counter": "2",
+        "transfer": 0,
+        "encoded": 565,
+        "decoded": 1509,
+        "protocol": "h2",
+        "resources": 0,
+        "links": 12,
+        "overflow": false
+      },
+      {
+        "at": "2026-12-15T18:46:30.883Z",
+        "cached": false,
+        "bytes": 668,
+        "counter": "3",
+        "transfer": 865,
+        "encoded": 565,
+        "decoded": 1509,
+        "protocol": "h2",
+        "resources": 0,
+        "links": 12,
+        "overflow": false
+      },
+      {
+        "at": "2026-12-15T18:46:30.897Z",
+        "cached": true,
+        "bytes": 0,
+        "counter": "3",
+        "transfer": 0,
+        "encoded": 565,
+        "decoded": 1509,
+        "protocol": "h2",
+        "resources": 0,
+        "links": 12,
+        "overflow": false
+      }
+    ]
+  },
+  "desktopMethod": "After deployment, three runs of python3 tools/measure-transport.py --out FILE with the default representative headers. Each fresh and resumed connection makes two GETs. Counts include TLS in both directions through response completion. The paired 1KB Club comparison uses a different client and also estimates IP and DNS.",
+  "tool": {
+    "path": "tools/measure-transport.py",
+    "sha256": "4f1e9f97290ab2c62d63d349642c563745556ba5a59a0b60f9d27fcad9155e77"
+  },
+  "desktop": [
+    {
+      "rawSha256": "d19c973cce9ee7f579a4b36323faef0ad93df7135c28814ce1de57efaa66c76b",
+      "connections": [
+        {
+          "at": "2026-12-15T18:46:40.992Z",
+          "openssl": "OpenSSL 3.5.10 1 Dec 2026",
+          "tls": "TLSv1.3",
+          "sessionReused": false,
+          "throughFirstResponse": 6525,
+          "secondResponseIncrement": 739
+        },
+        {
+          "at": "2026-12-15T18:46:41.122Z",
+          "openssl": "OpenSSL 3.5.10 1 Dec 2026",
+          "tls": "TLSv1.3",
+          "sessionReused": true,
+          "throughFirstResponse": 4312,
+          "secondResponseIncrement": 739
+        }
+      ]
+    },
+    {
+      "rawSha256": "9a0f8a5187fcd4d2cc71a787cede6ab1be3cb97ca6d82aec309b303f88d2fc0f",
+      "connections": [
+        {
+          "at": "2026-12-15T18:46:41.328Z",
+          "openssl": "OpenSSL 3.5.10 1 Dec 2026",
+          "tls": "TLSv1.3",
+          "sessionReused": false,
+          "throughFirstResponse": 6526,
+          "secondResponseIncrement": 739
+        },
+        {
+          "at": "2026-12-15T18:46:41.461Z",
+          "openssl": "OpenSSL 3.5.10 1 Dec 2026",
+          "tls": "TLSv1.3",
+          "sessionReused": true,
+          "throughFirstResponse": 4312,
+          "secondResponseIncrement": 739
+        }
+      ]
+    },
+    {
+      "rawSha256": "f08f5b4be5da5a4931601bbf262e78fa2337c403cd031029a9beaad5077099fd",
+      "connections": [
+        {
+          "at": "2026-12-15T18:46:41.673Z",
+          "openssl": "OpenSSL 3.5.10 1 Dec 2026",
+          "tls": "TLSv1.3",
+          "sessionReused": false,
+          "throughFirstResponse": 6526,
+          "secondResponseIncrement": 739
+        },
+        {
+          "at": "2026-12-15T18:46:41.806Z",
+          "openssl": "OpenSSL 3.5.10 1 Dec 2026",
+          "tls": "TLSv1.3",
+          "sessionReused": true,
+          "throughFirstResponse": 4312,
+          "secondResponseIncrement": 739
+        }
+      ]
+    }
+  ],
+  "mobileMethod": "One navigation and one reload per engine on the public homepage at 320 px. Checked one request, decoded HTML, visible count against Server-Timing, twelve links and no horizontal overflow. body and transfer are browser Navigation Timing values. A separate HTTP/2 GET with Sec-Fetch-Dest document and Accept-Encoding br matched the 565-byte build exactly.",
+  "mobile": [
+    {
+      "engine": "chromium",
+      "version": "153.0.8010.12",
+      "body": 565,
+      "transfer": 865,
+      "metric": "7",
+      "display": "Page views: 7",
+      "links": 12,
+      "overflow": false
+    },
+    {
+      "engine": "chromium",
+      "version": "153.0.8010.12",
+      "body": 565,
+      "transfer": 865,
+      "metric": "8",
+      "display": "Page views: 8",
+      "links": 12,
+      "overflow": false
+    },
+    {
+      "engine": "webkit",
+      "version": "26.6",
+      "body": 574,
+      "transfer": 874,
+      "metric": "9",
+      "display": "Page views: 9",
+      "links": 12,
+      "overflow": false
+    },
+    {
+      "engine": "webkit",
+      "version": "26.6",
+      "body": 574,
+      "transfer": 874,
+      "metric": "10",
+      "display": "Page views: 10",
+      "links": 12,
+      "overflow": false
+    }
+  ]
+}

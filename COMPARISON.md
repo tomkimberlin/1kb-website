@@ -3,14 +3,25 @@
 <!-- comparison:current:start -->
 ## Latest verified page
 
-On 2026-12-14, the [live responses](measurements/deployment-20261214-garden.json) matched the [local build](measurements/page-20261214-garden-local.json) byte for byte. The bodies measured **1,334 B HTML, 484 B Brotli, 653 B gzip and 641 B deflate**. The transfer measurements below also account for delivery overhead.
+On 2026-12-15, the [live responses](measurements/deployment-20261215-views.json) matched the [local build](measurements/page-20261215-views-local.json) byte for byte. The bodies measured **1,509 B HTML, 565 B Brotli, 770 B gzip and 758 B deflate**. The transfer measurements below also account for delivery overhead.
 <!-- comparison:current:end -->
 
-<!-- comparison:candidate:start -->
-## Local page build awaiting verification
+## Page views in one request
 
-The [local build](measurements/page-20261215-views-local.json) measures **1,509 B HTML, 565 B Brotli, 770 B gzip and 758 B deflate**. Live verification and transfer measurements are pending.
-<!-- comparison:candidate:end -->
+On December 15, 2026, I added a page-view counter. The Brotli body grew by 81 B. The first three [Brave visits](measurements/transfer-20261215-views.json) showed 1, 2 and 3. Each cached return kept its number and transferred 0 B.
+
+| Median bytes including the page | Before | With counter |
+| --- | ---: | ---: |
+| Brotli body | 484 B | 565 B |
+| Brave DevTools document | 565 B | 668 B |
+| TLS through the first response | 5,711 B | 5,816 B |
+| Estimated IPv4/TCP through close plus DNS | 7,403 B | 7,508 B |
+
+The last two rows use the [same HTTP/2 probe](measurements/club/20261215T184712Z.json) on three fresh connections per version, counting both directions. The chart uses a separate recheck. Header size can vary as the count grows.
+
+At 320 px, Chromium showed 7 and then 8 on reload. WebKit showed 9 and then 10. Both matched the response header and loaded a single document. WebKit reported 574 B for the encoded body in Navigation Timing. The raw HTTP/2 Brotli response matched the 565 B build exactly.
+
+To repeat the layout check, save [the prior page](https://github.com/tomkimberlin/1kb-website/blob/ae65961d8e5db0d8d798ee3286ae0cb71cc5f86b/index.html) as `before.html`. Run `npm run test:browser -- --baseline before.html --add-counter`. The reference adds only the counter. Both pages receive the same six-digit value.
 
 ## Algorithmic Garden
 
@@ -172,18 +183,18 @@ In [24 paired browser trials per profile](measurements/audit-20261211-brotli-loc
 <!-- club:latest:start -->
 ## Latest 1KB Club comparison
 
-Our probe tried three fresh connections per site on 2026-12-14. This is separate from the 1KB Club scanner. Both columns subtract the full encoded body and show the median and range in bytes.
+Our probe tried three fresh connections per site on 2026-12-15. This is separate from the 1KB Club scanner. Both columns subtract the full encoded body and show the median and range in bytes.
 
 | Website | TLS through first page | Estimated TCP/IP + DNS through close |
 | --- | ---: | ---: |
-| [This website](https://tomkimberlin.com/) | 5,228 (5,228–5,229) | 6,920 (6,920–6,973) |
+| [This website](https://tomkimberlin.com/) | 5,251 (5,251–5,251) | 6,943 (6,943–6,995) |
 | [pba.im/200B](https://pba.im/200B) | 3/3 failed (Certificate check failed) | — |
-| [cv.btxx.org](https://cv.btxx.org/) | 7,641 (7,640–7,670) | 9,981 (9,904–9,998) |
-| [5.vg](https://5.vg/) | 7,251 (7,251–7,251) | 9,100 (9,100–9,152) |
-| [1k.lom.me](https://1k.lom.me/) | 8,895 (8,894–8,895) | 11,049 (10,892–11,113) |
-| [hi.mrkrk.me](https://hi.mrkrk.me/) | 6,772 (6,772–6,774) | 8,712 (8,648–8,774) |
+| [cv.btxx.org](https://cv.btxx.org/) | 7,640 (7,640–7,671) | 10,020 (9,968–10,063) |
+| [5.vg](https://5.vg/) | 7,251 (7,251–7,251) | 9,100 (9,048–9,100) |
+| [1k.lom.me](https://1k.lom.me/) | 8,895 (8,894–8,895) | 11,061 (10,997–11,112) |
+| [hi.mrkrk.me](https://hi.mrkrk.me/) | 6,773 (6,772–6,773) | 8,713 (8,596–8,761) |
 
-[Samples and client image](measurements/club/20261214T215014Z.json). Earlier tables below retain their original measurements.
+[Samples and client image](measurements/club/20261215T184712Z.json). Earlier tables below retain their original measurements.
 <!-- club:latest:end -->
 
 ## What a visit cost on December 11, 2026
