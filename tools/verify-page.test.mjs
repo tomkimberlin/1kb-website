@@ -68,7 +68,7 @@ test('equivalent aliases preserve focused pixels and all twelve native Enter des
 });
 
 test('canonical host-root URL spellings preserve destinations and native Enter activation',optional,async t=>{
- const candidate=page.replace(anchorOpen,'<a href=https://EUTHENICS.com>').replace('href="mailto:','href="MAILTO:');
+ const candidate=page.replace(anchorOpen,'<a href=https://EUTHENICS.com>').replace('href=mailto:','href=MAILTO:');
  assert.notEqual(candidate,page);
  const result=await compare(t,candidate);
  assert.equal(result.code,0,result.stderr);
@@ -263,6 +263,29 @@ test('accessibility labels remain bound to the same paragraph',optional,async t=
  assert.match(result.stderr,/accessibility attributes changed/);
 });
 
+function measureRows(){
+ const range=document.createRange(),tops=new Set();
+ for(const p of document.querySelectorAll('main p')){
+  const walker=document.createTreeWalker(p,NodeFilter.SHOW_TEXT);
+  while(walker.nextNode()){
+   const text=walker.currentNode;
+   if(!text.data.trim()||text.parentElement.tagName==='SCRIPT')continue;
+   range.selectNodeContents(text);
+   for(const rect of range.getClientRects())if(rect.width)tops.add(rect.top);
+  }
+ }
+ const rows=[...tops].sort((a,b)=>a-b);
+ const step=parseFloat(getComputedStyle(document.querySelector('p')).lineHeight);
+ return {step,gaps:rows.slice(1).map((y,i)=>y-rows[i])};
+}
+
+async function checkRows(tab){
+ const {gaps,step}=await tab.evaluate(measureRows);
+ assert.equal(step,27);
+ assert(gaps.length>=7);
+ for(const gap of gaps)assert(Math.abs(gap-step)<1,JSON.stringify(gaps));
+}
+
 test('counters require navigation data and only a deliberate hello sends a POST',optional,async()=>{
  const {chromium,webkit}=await import(module);
  for(const engine of [chromium,webkit]) {
@@ -294,15 +317,24 @@ test('counters require navigation data and only a deliberate hello sends a POST'
     }
     assert.equal(posts,0);
     if(enabled){
+     for(const width of [768,320]){
+      await tab.setViewportSize({width,height:840});
+      await checkRows(tab);
+     }
+     await tab.keyboard.press('Tab');
+     await button.focus();
+     assert(await button.evaluate(el=>el.matches(':focus-visible')&&getComputedStyle(el).outlineStyle!=='none'));
      for(let i=1;i<=2;i++){
       await button.press('Enter');
       await tab.waitForFunction(()=>s.textContent==='Try again'&&!s.disabled);
+      await checkRows(tab);
       assert.equal(posts,i);
       assert.equal(await outputs.last().textContent(),'7');
      }
      await button.evaluate(b=>{b.click();b.click();});
      await tab.waitForFunction(()=>s.textContent==='Hi back!'&&s.disabled);
      assert.deepEqual(await outputs.allTextContents(),['123456789','8']);
+     await checkRows(tab);
      assert.equal(posts,3);
     }
     await tab.close();

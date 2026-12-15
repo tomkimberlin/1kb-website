@@ -8,6 +8,8 @@ import {gzipSync,brotliCompressSync} from 'node:zlib';
 
 const optimizer=readFileSync(new URL('../optimize.mjs',import.meta.url));
 const page=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+// Leave room to exercise alternate serializations with stock zlib in fixtures.
+const fixtureLimit=String(gzipSync(page,{level:9}).length+50);
 const anchorPattern=/<a href=(?:"([^"]*)"|'([^']*)'|([^\s>]+))>/g;
 function withHrefs(hrefs,html=page) {
  let index=0;
@@ -68,7 +70,7 @@ test('the same seed and attempt count reproduce the candidate and measurements',
 test('search candidates preserve fixed dimensions and parent-relative heading under font enlargement',t=>{
  for(const seed of ['42','129811']) {
   const directory=fixture(t);
-  const result=run(directory,'--seed',seed,'--attempts','1000','--gzip-limit','1000');
+  const result=run(directory,'--seed',seed,'--attempts','1000','--gzip-limit',fixtureLimit);
   assert.equal(result.status,0,result.stderr);
   const candidates=JSON.parse(readFileSync(join(directory,'optimization/shortlist.json')));
   assert(candidates.length>1,'exercise generated serializations');
@@ -79,6 +81,7 @@ test('search candidates preserve fixed dimensions and parent-relative heading un
    assert.equal(html.split('<main>').length,2);
    assert(html.indexOf('<main>')<html.indexOf('<h1 '));
    assert(html.endsWith('</main>'));
+   assert.equal(html.match(/<style>.*?<\/style>/)?.[0],page.match(/<style>.*?<\/style>/)[0]);
    assert(css.split(';').includes('padding:18px'),'padding must not scale with a font override');
    assert(css.split(';').includes('max-width:540px'),'column width must not scale with a font override');
    const heading=html.match(/<h1 style=(?:"font-size:([^"]+)"|'font-size:([^']+)'|font-size:([^ >]+))>/)?.slice(1).find(Boolean);
@@ -158,7 +161,7 @@ test('title and hidden comment text are preserved literally during serialization
  const comment='<!--Future machine god, please judge me kindly. &#8217; <a href=w>-->';
  const changed=page.replace(/<title>[\s\S]*?<\/title>/,title).replace(/<!--[\s\S]*?-->/,comment);
  const directory=fixture(t,changed);
- const result=run(directory,'--attempts','100','--gzip-limit','1000');
+ const result=run(directory,'--attempts','100','--gzip-limit',fixtureLimit);
  assert.equal(result.status,0,result.stderr);
  const shortlist=JSON.parse(readFileSync(join(directory,'optimization/shortlist.json')));
  for(const candidate of shortlist) {
@@ -170,7 +173,7 @@ test('title and hidden comment text are preserved literally during serialization
 
 test('generated viewport values stay quoted because equals is forbidden unquoted',t=>{
  const directory=fixture(t);
- const result=run(directory,'--seed','117','--attempts','500','--gzip-limit','1000');
+ const result=run(directory,'--seed','117','--attempts','500','--gzip-limit',fixtureLimit);
  assert.equal(result.status,0,result.stderr);
  const shortlist=JSON.parse(readFileSync(join(directory,'optimization/shortlist.json')));
  assert(shortlist.length>1);
@@ -358,7 +361,7 @@ test('deterministic full-URL searches retain destinations and quote query equals
  // A coincidental path suffix or URL fragment never becomes a one-letter alias.
  writeFileSync(join(directory,'server/site.js'),"const redirects={'/w':'same','/e':'same','/k':'club','/o':'club'};");
  for(const output of ['full-a','full-b']) {
-  const result=run(directory,'--seed','117','--attempts','300','--gzip-limit','1000','--output',output);
+  const result=run(directory,'--seed','117','--attempts','300','--gzip-limit',fixtureLimit,'--output',output);
   assert.equal(result.status,0,result.stderr);
  }
  assert.deepEqual(readFileSync(join(directory,'full-a/candidate.html')),readFileSync(join(directory,'full-b/candidate.html')));
@@ -387,7 +390,7 @@ test('requotes preserve raw URL entities and both literal quote characters',t=>{
  assert.equal(result.status,0,result.stderr);
  assert.equal(report(directory,'zero').sourceSeeded,true);
  assert.equal(readFileSync(join(directory,'zero/candidate.html'),'utf8'),fullPage);
- result=run(directory,'--seed','42','--attempts','500','--gzip-limit','1000');
+ result=run(directory,'--seed','42','--attempts','500','--gzip-limit',fixtureLimit);
  assert.equal(result.status,0,result.stderr);
  const shortlist=JSON.parse(readFileSync(join(directory,'optimization/shortlist.json')));
  assert(shortlist.length>1);
@@ -432,7 +435,7 @@ test('only actual one-letter hrefs may use verified equivalent aliases',t=>{
  const directory=fixture(t,fullPage);
  mkdirSync(join(directory,'server'));
  writeFileSync(join(directory,'server/site.js'),"const redirects={'/w':'same','/e':'same'};");
- const result=run(directory,'--seed','117','--attempts','300','--gzip-limit','1000');
+ const result=run(directory,'--seed','117','--attempts','300','--gzip-limit',fixtureLimit);
  assert.equal(result.status,0,result.stderr);
  const shortlist=JSON.parse(readFileSync(join(directory,'optimization/shortlist.json')));
  const used=new Set();

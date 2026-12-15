@@ -32,5 +32,11 @@
   "coldHttp2": {
     "path": "measurements/cold-http2-20261201.json",
     "sha256": "59885b69b313268924cea374fb8129fe0d5334064ac81fa566aed993a205c7af"
+  },
+  "candidate": {
+    "page": {
+      "path": "measurements/page-20261215-lines-local.json",
+      "sha256": "c4297fe31f9f203d1c2825a89e22afb4806b268cbfaa4309b5517c0df41ef0b8"
+    }
   }
 }

@@ -6,6 +6,12 @@
 On 2026-12-15, the [live responses](measurements/deployment-20261215-hi.json) matched the [local build](measurements/page-20261215-hi-local.json) byte for byte. The bodies measured **1,816 B HTML, 717 B Brotli, 948 B gzip and 936 B deflate**. The transfer measurements below also account for delivery overhead.
 <!-- comparison:current:end -->
 
+<!-- comparison:candidate:start -->
+## Local page build awaiting verification
+
+The [local build](measurements/page-20261215-lines-local.json) measures **1,945 B HTML, 787 B Brotli, 1,020 B gzip and 1,008 B deflate**. Live verification and transfer measurements are pending.
+<!-- comparison:candidate:end -->
+
 ## Say hi
 
 On December 15, 2026, the button and hello total added 152 B of Brotli. [Brave DevTools](measurements/transfer-20261215-hi.json) recorded one document at 819, 820 and 820 B. All three cached returns transferred 0 B.
