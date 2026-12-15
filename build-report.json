@@ -1,19 +1,19 @@
 {
-  "html": 1945,
-  "brotli": 787,
-  "gzip": 1020,
-  "deflate": 1008,
+  "html": 1872,
+  "brotli": 733,
+  "gzip": 978,
+  "deflate": 966,
   "attempts": 5988,
   "brotliParams": {
     "0": 0,
     "1": 11,
-    "2": 11,
+    "2": 16,
     "5": 0
   },
   "brotliSource": "node:zlib",
   "budget": {
     "limit": 1024,
     "overheadAllowance": 128,
-    "brotliWithAllowance": 915
+    "brotliWithAllowance": 861
   }
 }

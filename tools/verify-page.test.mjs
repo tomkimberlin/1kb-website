@@ -68,7 +68,7 @@ test('equivalent aliases preserve focused pixels and all twelve native Enter des
 });
 
 test('canonical host-root URL spellings preserve destinations and native Enter activation',optional,async t=>{
- const candidate=page.replace(anchorOpen,'<a href=https://EUTHENICS.com>').replace('href=mailto:','href=MAILTO:');
+ const candidate=page.replace(anchorOpen,'<a href=https://EUTHENICS.com>').replace('href="mailto:','href="MAILTO:');
  assert.notEqual(candidate,page);
  const result=await compare(t,candidate);
  assert.equal(result.code,0,result.stderr);
@@ -200,7 +200,7 @@ test('semantic attributes reject invisible accessibility regressions',optional,a
 
 test('the reflow comparison accepts only the intended accessibility changes',optional,async t=>{
  // Exercise the earlier five-paragraph layout without the later counter.
- const original=page.replace(/<p hidden id=e>.*?<\/script>/,'');
+ const original=page.replace(/<div hidden id=e>.*?<\/div>/,'');
  const old=original.replace(' lang="en"','').replace('word-wrap:anywhere;','').replace('<main>','').replace('</main>','');
  const prepare=directory=>{
   writeFileSync(join(directory,'baseline.html'),old);
@@ -263,27 +263,22 @@ test('accessibility labels remain bound to the same paragraph',optional,async t=
  assert.match(result.stderr,/accessibility attributes changed/);
 });
 
-function measureRows(){
- const range=document.createRange(),tops=new Set();
- for(const p of document.querySelectorAll('main p')){
-  const walker=document.createTreeWalker(p,NodeFilter.SHOW_TEXT);
-  while(walker.nextNode()){
-   const text=walker.currentNode;
-   if(!text.data.trim()||text.parentElement.tagName==='SCRIPT')continue;
-   range.selectNodeContents(text);
-   for(const rect of range.getClientRects())if(rect.width)tops.add(rect.top);
-  }
- }
- const rows=[...tops].sort((a,b)=>a-b);
- const step=parseFloat(getComputedStyle(document.querySelector('p')).lineHeight);
- return {step,gaps:rows.slice(1).map((y,i)=>y-rows[i])};
-}
-
 async function checkRows(tab){
- const {gaps,step}=await tab.evaluate(measureRows);
- assert.equal(step,27);
- assert(gaps.length>=7);
- for(const gap of gaps)assert(Math.abs(gap-step)<1,JSON.stringify(gaps));
+ const metrics=await tab.evaluate(()=>{
+  const rows=[...document.querySelectorAll('main p')].map(p=>p.getBoundingClientRect());
+  const step=parseFloat(getComputedStyle(document.querySelector('p')).lineHeight);
+  const button=document.querySelector('button'),box=button.getBoundingClientRect();
+  return {step,margins:rows.slice(1).map((r,i)=>r.top-rows[i].bottom),
+    heights:rows.map(r=>r.height),height:box.height,offset:box.top-rows.at(-1).top,
+    underline:getComputedStyle(button).textDecorationLine};
+ });
+ assert.equal(metrics.step,27);
+ assert.deepEqual(metrics.margins,[18,18,18,18,18,18]);
+ assert(metrics.heights.every(h=>h%metrics.step===0));
+ assert.deepEqual(metrics.heights.slice(-2),[27,27]);
+ assert.equal(metrics.height,metrics.step);
+ assert.equal(metrics.offset,0);
+ assert.equal(metrics.underline,'none');
 }
 
 test('counters require navigation data and only a deliberate hello sends a POST',optional,async()=>{

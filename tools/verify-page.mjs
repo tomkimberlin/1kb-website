@@ -15,6 +15,7 @@ const {values} = parseArgs({options: {
   // A single existing matrix case keeps adversarial regression fixtures focused.
   case: {type: 'string'},
   // Compare the original page directly with the intentional accessibility update.
+  'regular-button': {type: 'boolean', default: false},
   'even-lines': {type: 'boolean', default: false},
   'add-hi': {type: 'boolean', default: false},
   'add-counter': {type: 'boolean', default: false},
@@ -59,17 +60,29 @@ if(values['add-hi']) {
   sources.baseline=Buffer.from(baselineInput.toString().replace(views,counter));
 }
 const styledCounter=counter.replace(' <button style=font:inherit id=s>',' &middot; <button id=s>');
+const style='<style>:enabled{cursor:pointer;text-decoration:underline;color:LinkText}button{all:unset;outline:revert}h1{line-height:1.2}p,h1{margin:0}</style>';
 if(values['even-lines']) {
   assert(!upgrade&&!updateProjects&&!values['add-garden']&&!values['add-counter']&&!values['add-hi']&&baselineInput.includes(counter));
-  const style='<style>:enabled{cursor:pointer;text-decoration:underline;color:LinkText}button{all:unset;outline:revert}h1{line-height:1.2}p,h1{margin:0}</style>';
   sources.baseline=Buffer.from(baselineInput.toString()
     .replace('DOCTYPE','doctype').replace('rel="icon"','rel=icon')
     .replace('href="https://euthenics.com"','href=https://euthenics.com')
     .replace('href="mailto:tomkimberlin@gmail.com"','href=mailto:tomkimberlin@gmail.com')
     .replace('<main>',style+'<main>').replace(counter,styledCounter));
 }
+const regularCounter=counter.replace('<p hidden id=e>','<div hidden id=e><p>').replace('<br>','<p>')
+  .replace('style=font:inherit','style=height:1.5em;font:inherit;line-height:1;vertical-align:top')+'</div>';
+if(values['regular-button']) {
+  assert(!upgrade&&!updateProjects&&!values['add-garden']&&!values['add-counter']&&!values['add-hi']&&!values['even-lines']);
+  assert(baselineInput.includes(styledCounter)&&baselineInput.includes(style));
+  sources.baseline=Buffer.from(baselineInput.toString().replace(style,'')
+    .replace('<!doctype','<!DOCTYPE').replace('rel=icon','rel="icon"')
+    .replace('href=https://euthenics.com','href="https://euthenics.com"')
+    .replace('href=mailto:tomkimberlin@gmail.com','href="mailto:tomkimberlin@gmail.com"')
+    .replace(styledCounter,regularCounter));
+}
+const regular=sources.baseline.includes(regularCounter);
 const styled=sources.baseline.includes(styledCounter);
-const hasHi=styled||sources.baseline.includes(counter);
+const hasHi=regular||styled||sources.baseline.includes(counter);
 const hasCounter=hasHi||sources.baseline.includes(views);
 const linkCount=[...sources.baseline.toString().matchAll(/<a\s+href=/gi)].length;
 const sha256=bytes=>createHash('sha256').update(bytes).digest('hex');
@@ -256,7 +269,7 @@ try {
       assert.equal(state.links.length,linkCount,name);
       assert.equal(state.scripts,hasCounter?1:0,name+' unexpected script elements');
       if(hasCounter) {
-       assert(sources[version].includes(styled?styledCounter:hasHi?counter:views),name+' counter changed');
+       assert(sources[version].includes(regular?regularCounter:styled?styledCounter:hasHi?counter:views),name+' counter changed');
        assert(state.text.endsWith(styled?'Page views: 123456 Hellos: 789 · Say hi!':hasHi?'Page views: 123456 Hellos: 789 Say hi!':'Page views: 123456'),name+' missing page views');
       }
       assert.deepEqual(state.inlineHandlers,[],name+' unexpected inline event handlers');
@@ -354,9 +367,9 @@ try {
    }
   } finally {await browser.close();}
  }
- const report={measuredAt:new Date().toISOString(),verifierSha256,handlerSha256,scope:(values['even-lines']?'Applied the line and button styles, separator, doctype case and optional quote changes to the prior page. ':values['add-hi']?'Replaced only the view counter with both totals and the button. Fixed counts of 123456 and 789. ':values['add-counter']?'Compared to the previous page with only the counter added. Both received a fixed six-digit view count. ':values['add-garden']?'Added the garden link to the reference paragraph. ':'')+(updateProjects?'Compared against the prior HTML with the approved four-project paragraph substituted. ':'')+(upgrade?'Added English, a main landmark and emergency wrapping. All other semantic attributes matched. ':'')+'Local browser comparison; all unexpected requests are blocked. HTTP Enter probes receive intercepted local 204 responses after verifying each destination; native mailto activation is intercepted synchronously and checked as a trusted keyboard click without launching a mail client. No public deployment or network-weight measurement.',
+ const report={measuredAt:new Date().toISOString(),verifierSha256,handlerSha256,scope:(values['regular-button']?'Restored original spacing and equivalent serialization. Each counter occupies one paragraph, with a native button one line high. ':values['even-lines']?'Applied the line and button styles, separator, doctype case and optional quote changes to the prior page. ':values['add-hi']?'Replaced only the view counter with both totals and the button. Fixed counts of 123456 and 789. ':values['add-counter']?'Compared to the previous page with only the counter added. Both received a fixed six-digit view count. ':values['add-garden']?'Added the garden link to the reference paragraph. ':'')+(updateProjects?'Compared against the prior HTML with the approved four-project paragraph substituted. ':'')+(upgrade?'Added English, a main landmark and emergency wrapping. All other semantic attributes matched. ':'')+'Local browser comparison; all unexpected requests are blocked. HTTP Enter probes receive intercepted local 204 responses after verifying each destination; native mailto activation is intercepted synchronously and checked as a trusted keyboard click without launching a mail client. No public deployment or network-weight measurement.',
   baseline:{htmlBytes:baselineInput.length,htmlSha256:sha256(baselineInput)},
-  ...(values['even-lines']||values['add-hi']||values['add-counter']?{counterReferenceSha256:sha256(sources.baseline)}:{}),
+  ...(values['regular-button']||values['even-lines']||values['add-hi']||values['add-counter']?{counterReferenceSha256:sha256(sources.baseline)}:{}),
   ...(updateProjects||values['add-garden']?{projectReferenceSha256:sha256(sources.baseline)}:{}),
   candidate:{htmlBytes:sources.candidate.length,htmlSha256:sha256(sources.candidate)},cases};
  writeFileSync(join(output,'report.json'),JSON.stringify(report,null,2)+'\n');

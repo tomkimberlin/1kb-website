@@ -82,12 +82,11 @@ if(reflow && (!main.test(prefix) || !suffix.endsWith('</main>')))
  throw Error('Expected one main landmark around the heading and paragraphs');
 const head=reflow ? prefix.replace(main,'') : prefix;
 // Preserve the exact counter as an opaque suffix. Other scripts remain invalid.
-const counter=`<p hidden id=e>Page views: <output id=a></output><br>Hellos: <output id=b></output> &middot; <button id=s>Say hi!</button><script>for(let m of performance.getEntriesByType('navigation')[0]?.serverTiming||[])if(m.name=='v'){[a.value,b.value]=m.description.split('.');e.hidden=0;s.onclick=async()=>{s.disabled=1;try{let r=await fetch('/hi',{method:'POST'});if(!r.ok)throw 0;b.value=await r.json();s.innerText='Hi back!'}catch{s.disabled=0;s.innerText='Try again'}}}</script>`;
+const counter=`<div hidden id=e><p>Page views: <output id=a></output><p>Hellos: <output id=b></output> <button style=height:1.5em;font:inherit;line-height:1;vertical-align:top id=s>Say hi!</button><script>for(let m of performance.getEntriesByType('navigation')[0]?.serverTiming||[])if(m.name=='v'){[a.value,b.value]=m.description.split('.');e.hidden=0;s.onclick=async()=>{s.disabled=1;try{let r=await fetch('/hi',{method:'POST'});if(!r.ok)throw 0;b.value=await r.json();s.innerText='Hi back!'}catch{s.disabled=0;s.innerText='Try again'}}}</script></div>`;
 const content=reflow ? suffix.slice(0,-'</main>'.length) : suffix;
 const footer=content.endsWith(counter)?counter:'';
 const tail=content.slice(0,content.length-footer.length);
-// Keep the title and adjacent stylesheet together when reordering metadata.
-const title = head.match(/<title>[\s\S]*?<\/title>(?:<style>[^<]*<\/style>)?/)?.[0];
+const title = head.match(/<title>[\s\S]*?<\/title>/)?.[0];
 const comments = head.match(/<!--[\s\S]*?-->/g) || [];
 const metas = head.match(/<meta[^>]*>/g) || [];
 const icons = head.match(/<link[^>]*>/g) || [];

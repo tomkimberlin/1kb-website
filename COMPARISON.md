@@ -6,6 +6,12 @@
 On 2026-12-15, the [live responses](measurements/deployment-20261215-lines.json) matched the [local build](measurements/page-20261215-lines-local.json) byte for byte. The bodies measured **1,945 B HTML, 787 B Brotli, 1,020 B gzip and 1,008 B deflate**. The transfer measurements below also account for delivery overhead.
 <!-- comparison:current:end -->
 
+<!-- comparison:candidate:start -->
+## Local page build awaiting verification
+
+The [local build](measurements/page-20261215-regular-local.json) measures **1,872 B HTML, 733 B Brotli, 978 B gzip and 966 B deflate**. Live verification and transfer measurements are pending.
+<!-- comparison:candidate:end -->
+
 ## Even line spacing
 
 On December 15, 2026, I removed the paragraph gaps and restyled the hello button. At 390 px wide, Brave had shown 45 px above the view count and 30 px between counters. Now every body line sits 27 px below the previous one. At 320 px, Chromium and WebKit each measured [14 gaps of 27 px](measurements/transfer-20261215-lines.json).
