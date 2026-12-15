@@ -3,8 +3,27 @@
 <!-- comparison:current:start -->
 ## Latest verified page
 
-On 2026-12-15, the [live responses](measurements/deployment-20261215-views.json) matched the [local build](measurements/page-20261215-views-local.json) byte for byte. The bodies measured **1,509 B HTML, 565 B Brotli, 770 B gzip and 758 B deflate**. The transfer measurements below also account for delivery overhead.
+On 2026-12-15, the [live responses](measurements/deployment-20261215-hi.json) matched the [local build](measurements/page-20261215-hi-local.json) byte for byte. The bodies measured **1,816 B HTML, 717 B Brotli, 948 B gzip and 936 B deflate**. The transfer measurements below also account for delivery overhead.
 <!-- comparison:current:end -->
+
+## Say hi
+
+On December 15, 2026, the button and hello total added 152 B of Brotli. [Brave DevTools](measurements/transfer-20261215-hi.json) recorded one document at 819, 820 and 820 B. All three cached returns transferred 0 B.
+
+| Median bytes including the page | Views only | Views and hellos |
+| --- | ---: | ---: |
+| Brotli body | 565 B | 717 B |
+| Brave DevTools document | 669 B | 820 B |
+| TLS through the first response | 5,816 B | 5,967 B |
+| Estimated IPv4/TCP through close plus DNS | 7,509 B | 7,659 B |
+
+The [paired HTTP/2 sample](measurements/club/20261215T190932Z.json) used three fresh connections per version for the last two rows. The README chart subtracts the body and uses a separate recheck.
+
+At 320 px, a single test tap in Chromium changed the button to “Hi back!” and returned one byte of JSON (`1`). A reload and a new WebKit visit both showed one hello. The tap is separate from the page load.
+
+Navigation Timing reported 1,017 B in Chromium and 1,026 B in WebKit. Both figures include a 300 B allowance. WebKit counted 726 B for the encoded body. The raw Brotli response matched the 717 B build.
+
+For the layout check, save [the views-only page](https://github.com/tomkimberlin/1kb-website/blob/a11f2605a62a057995610307e525752325062a00/index.html) as `before.html` and run `npm run test:browser -- --baseline before.html --add-hi`. Both pages get the same fixed totals. The reference changes only the counter paragraph.
 
 ## Page views in one request
 
@@ -187,14 +206,14 @@ Our probe tried three fresh connections per site on 2026-12-15. This is separate
 
 | Website | TLS through first page | Estimated TCP/IP + DNS through close |
 | --- | ---: | ---: |
-| [This website](https://tomkimberlin.com/) | 5,251 (5,251–5,251) | 6,943 (6,943–6,995) |
+| [This website](https://tomkimberlin.com/) | 5,250 (5,249–5,250) | 6,942 (6,941–6,994) |
 | [pba.im/200B](https://pba.im/200B) | 3/3 failed (Certificate check failed) | — |
-| [cv.btxx.org](https://cv.btxx.org/) | 7,640 (7,640–7,671) | 10,020 (9,968–10,063) |
-| [5.vg](https://5.vg/) | 7,251 (7,251–7,251) | 9,100 (9,048–9,100) |
-| [1k.lom.me](https://1k.lom.me/) | 8,895 (8,894–8,895) | 11,061 (10,997–11,112) |
-| [hi.mrkrk.me](https://hi.mrkrk.me/) | 6,773 (6,772–6,773) | 8,713 (8,596–8,761) |
+| [cv.btxx.org](https://cv.btxx.org/) | 7,641 (7,641–7,642) | 9,957 (9,918–10,021) |
+| [5.vg](https://5.vg/) | 7,251 (7,251–7,251) | 9,100 (9,100–9,152) |
+| [1k.lom.me](https://1k.lom.me/) | 8,895 (8,893–8,895) | 10,997 (10,995–11,049) |
+| [hi.mrkrk.me](https://hi.mrkrk.me/) | 6,773 (6,772–6,774) | 8,660 (8,610–8,761) |
 
-[Samples and client image](measurements/club/20261215T184712Z.json). Earlier tables below retain their original measurements.
+[Samples and client image](measurements/club/20261215T190932Z.json). Earlier tables below retain their original measurements.
 <!-- club:latest:end -->
 
 ## What a visit cost on December 11, 2026

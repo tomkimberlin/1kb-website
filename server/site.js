@@ -71,6 +71,17 @@ function viewMetric(r) {
       r.variables.request_uri.split('?')[0] !== '/' ||
       r.headersIn['Sec-Fetch-Dest'] !== 'document' ||
       /prefetch/i.test((r.headersIn['Sec-Purpose'] || '') + (r.headersIn.Purpose || ''))) return '';
-  return 'views;desc=' + ngx.shared.pageViews.incr('total', 1, 0);
+  const counts = ngx.shared.pageViews;
+  return 'v;desc=' + counts.incr('total', 1, 0) + '.' + (counts.get('hi') || 0);
 }
-export default {serve, headers, alias, viewMetric};
+function hi(r) {
+  if (r.method !== 'POST') {
+    r.headersOut.Allow = 'POST';
+    return empty(r,405);
+  }
+  if (r.headersIn.Origin !== 'https://tomkimberlin.com') return empty(r,403);
+  r.headersOut['Content-Type'] = 'application/json';
+  r.headersOut['Cache-Control'] = 'no-store';
+  r.return(200,String(ngx.shared.pageViews.incr('hi', 1, 0)));
+}
+export default {serve, headers, alias, viewMetric, hi};

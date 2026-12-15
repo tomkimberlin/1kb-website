@@ -412,7 +412,7 @@ test('ASCII character references and HTML whitespace survive every build represe
 
 test('only successful homepage document loads increment the shared total',()=>{
  let count=0;
- const pageViews={incr(key,delta,init){
+ const pageViews={get(key){assert.equal(key,'hi');return count===1?undefined:7;},incr(key,delta,init){
   assert.deepEqual([key,delta,init],['total',1,0]);
   return ++count;
  }};
@@ -425,6 +425,28 @@ test('only successful homepage document loads increment the shared total',()=>{
   {headersIn:{...headersIn,Purpose:'prefetch'}},
   {headersIn:{...headersIn,'Sec-Purpose':'prefetch;prerender'}}
  ])assert.equal(viewMetric({...load,...override}),'');
- assert.equal(viewMetric(load),'views;desc=1');
- assert.equal(viewMetric({...load,variables:{request_uri:'/?hello'}}),'views;desc=2');
+ assert.equal(viewMetric(load),'v;desc=1.0');
+ assert.equal(viewMetric({...load,variables:{request_uri:'/?hello'}}),'v;desc=2.7');
+});
+
+test('only same-origin POSTs increment hellos and return the shared number',()=>{
+ let count=0;
+ const pageViews={incr(key,delta,init){
+  assert.deepEqual([key,delta,init],['hi',1,0]);
+  return ++count;
+ }};
+ const {hi}=runInNewContext(code,{ngx:{shared:{pageViews}}});
+ const origin='https://tomkimberlin.com';
+ for(const [method,Origin,status] of [['GET',origin,405],['POST',undefined,403],['POST','https://example.org',403],['POST',origin,200],['POST',origin,200]]) {
+  const r={method,headersIn:{Origin},headersOut:{},sendHeader(){},finish(){},
+   return(status,body){this.status=status;this.body=body;}};
+  hi(r);
+  assert.equal(r.status,status);
+  if(status===200){
+   assert.equal(r.headersOut['Cache-Control'],'no-store');
+   assert.equal(r.headersOut['Content-Type'],'application/json');
+   assert.equal(JSON.parse(r.body),count);
+  } else assert.equal(count,0);
+ }
+ assert.equal(count,2);
 });

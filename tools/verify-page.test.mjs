@@ -200,7 +200,7 @@ test('semantic attributes reject invisible accessibility regressions',optional,a
 
 test('the reflow comparison accepts only the intended accessibility changes',optional,async t=>{
  // Exercise the earlier five-paragraph layout without the later counter.
- const original=page.replace(/<p><script>.*?<\/script>/,'');
+ const original=page.replace(/<p hidden id=e>.*?<\/script>/,'');
  const old=original.replace(' lang="en"','').replace('word-wrap:anywhere;','').replace('<main>','').replace('</main>','');
  const prepare=directory=>{
   writeFileSync(join(directory,'baseline.html'),old);
@@ -263,26 +263,47 @@ test('accessibility labels remain bound to the same paragraph',optional,async t=
  assert.match(result.stderr,/accessibility attributes changed/);
 });
 
-test('counter is optional and uses the views description as plain text',optional,async t=>{
+test('counters require navigation data and only a deliberate hello sends a POST',optional,async()=>{
  const {chromium,webkit}=await import(module);
  for(const engine of [chromium,webkit]) {
   const browser=await engine.launch();
   try {
    for(const enabled of [true,false]) {
     const tab=await browser.newPage({javaScriptEnabled:enabled,viewport:{width:320,height:840}});
-    let metric,requests=0;
+    let metric,requests=0,posts=0;
     await tab.route('**/*',route=>{
      requests++;
+     if(route.request().url()==='https://example.test/hi'){
+      assert.equal(route.request().method(),'POST');
+      posts++;
+      return route.fulfill({status:posts===1?503:200,body:posts===2?'invalid':'8'});
+     }
      return route.fulfill({contentType:'text/html',headers:metric?{'Server-Timing':metric}:{},body:page});
     });
-    for(const [header,text] of [['',''],['other;desc=1',''],['other;desc=2, views;desc=123456789','Page views: 123456789'],['views;desc="<b>1</b>"','Page views: <b>1</b>']]) {
+    const button=tab.locator('button'),outputs=tab.locator('output');
+    for(const [header,values] of [['',null],['other;desc=1',null],['v;desc="<b>1</b>.2"',['<b>1</b>','2']],['other;desc=2, v;desc=123456789.7',['123456789','7']]]) {
      metric=header;
      const before=requests;
      await tab.goto('https://example.test/');
-     assert.equal(await tab.locator('main p:last-child').innerText(),enabled?text:'');
+     assert.equal(await button.isVisible(),enabled&&!!values);
+     if(enabled&&values)assert((await button.boundingBox()).height>=24);
+     if(enabled&&values)assert.deepEqual(await outputs.allTextContents(),values);
      assert.equal(await tab.locator('b').count(),0);
      assert.equal(await tab.locator('a').count(),12);
      assert.equal(requests-before,1);
+    }
+    assert.equal(posts,0);
+    if(enabled){
+     for(let i=1;i<=2;i++){
+      await button.press('Enter');
+      await tab.waitForFunction(()=>s.textContent==='Try again'&&!s.disabled);
+      assert.equal(posts,i);
+      assert.equal(await outputs.last().textContent(),'7');
+     }
+     await button.evaluate(b=>{b.click();b.click();});
+     await tab.waitForFunction(()=>s.textContent==='Hi back!'&&s.disabled);
+     assert.deepEqual(await outputs.allTextContents(),['123456789','8']);
+     assert.equal(posts,3);
     }
     await tab.close();
    }
