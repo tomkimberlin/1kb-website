@@ -62,6 +62,8 @@ COPY server/quic-packet-end-len.patch /build/quic-packet-end-len.patch
 RUN patch --fuzz=0 -p1 < /build/quic-packet-end-len.patch
 COPY server/quic-adjacent-stream.patch /build/quic-adjacent-stream.patch
 RUN patch --fuzz=0 -p1 < /build/quic-adjacent-stream.patch
+COPY server/quic-initial-probe.patch /build/quic-initial-probe.patch
+RUN patch --fuzz=0 -p1 < /build/quic-initial-probe.patch
 COPY server/certificate-cache.patch /build/certificate-cache.patch
 RUN patch --fuzz=0 -p1 < /build/certificate-cache.patch
 COPY server/zstd-certificate.patch /build/zstd-certificate.patch
