@@ -71,6 +71,12 @@ bash tools/run-transfer-fixture.sh "$work/input" "$work/reports" "$SERVER" "$H2_
 
 Only the test containers share the isolated network. Neither listener publishes a port. The HTTP/2 packet counter uses `NET_RAW` there. The credit test includes canceled streams, loss and bursts up to 300 requests. Delete the disposable fixture after saving the reports.
 
+## Fewer HTTP/3 frame headers
+
+nginx queued the server’s handshake in four writes. Splitting the certificate across two packets produced a fifth CRYPTO frame. The [queue change](server/quic-join-handshake.patch) joins up to four adjacent, unsent buffers at the same Handshake level before the ordinary packet split. It stops at 4,096 B. The TLS messages and their order are unchanged.
+
+On December 25 the [isolated test](measurements/handshake-20261225-local.json) and [live browser](measurements/wire-20261225-frames.json) both went from five frame headers to two, saving 14 B. The isolated full visits took nine datagrams in both cases. The Docker build runs the [split, release and retransmission checks](tools/verify-quic-handshake.c). The [runtime report](measurements/deployment-20261225-frame-runtime.json) records the image and protocol checks.
+
 ## TLS handshake records
 
 The runtime includes the [TLS flight patch](server/tls-flight.patch). The patch combines the server's encrypted TLS 1.3 handshake messages into fewer records. With the tested AES-128-GCM cipher and no padding, each record adds 22 bytes: a five-byte header, one inner content-type byte and a 16-byte authentication tag.

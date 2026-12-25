@@ -1,0 +1,263 @@
+{
+  "scope": "Isolated Linux Docker loopback with the same 694 B page and disposable certificate for both images. Only the frame join differs. Extra test DNS names in the certificate force a multi-packet flight. No live counters or production keys.",
+  "completedAt": "2026-12-25T23:02:06.818065+00:00",
+  "images": {
+    "before": "sha256:d838b345e13cf7821b7f39885cb9f38cb5c5cda2339516f396ce6d9d6ad2e1f8",
+    "after": "sha256:6ee798ba59d1e6ca012ce77d41c6ceac0e70656451082816aaae0702696d6120"
+  },
+  "buildCommit": "47f5caef24fbe1cc579cb52e27857662ff9cd0b1",
+  "pageBrotliSha256": "b9b89ef2db033919fd04d286e282c25359cfb503e5399c24f5148848269033ab",
+  "fixture": {
+    "probeSha256": "4fe974ecaf58d723d7e0ac30ee736bcbc34bf27393a46f3a9ca83048fd66e7f9",
+    "certificateDERBytes": {
+      "leaf": 1148,
+      "intermediate": 442,
+      "root": 433
+    },
+    "certificateChainSha256": "0887b6b38f46a5b65252839956575bec29b5f637d9f74758be68b4f7d3e0ca36",
+    "testOnlyCA": true,
+    "productionKeysAccessed": false,
+    "optimizedCache": "Empty fixture cache; normal certificate compression fallback, no production cache copied."
+  },
+  "component": {
+    "scope": "nginx 1.30.8 QUIC frame component. Synthetic data under ASan and UBSan on macOS. No network, TLS handshake or packet-count assertion.",
+    "beforeBrowserHandshakeFramePayloads": [
+      [110, 951, 523, 79, 36],
+      [110, 951, 523, 79, 36],
+      [110, 951, 523, 80, 36]
+    ],
+    "modeledHandshakeInputChunks": [
+      [110, 1474, 79, 36],
+      [110, 1474, 80, 36]
+    ],
+    "firstFrameBudgetBytes": 1070,
+    "beforeHeaderBytes": 23,
+    "afterHeaderBytes": 9,
+    "savedHeaderBytes": 14,
+    "afterFramePayloads": [
+      [1066, 633],
+      [1066, 634]
+    ],
+    "test": "tools/verify-quic-handshake.c",
+    "run": "Use the FIN makefile with the handshake test source and FIN extractor. Invoke the control binary with --baseline against the original source. Invoke the candidate with no flags.",
+    "control": "Handshake headers: 23 B. Split/release matrix: 0. Guards: 0. Revert/loss: 0.",
+    "candidate": "Handshake headers: 9 B. Split/release matrix: 4780. Guards: 20. Revert/loss: 2.",
+    "sha256": {
+      "patch": "baf45e94853f25ed9e5f539811d80695ca78e707021e5aac462cca0d7bf0ae4c",
+      "test": "5a63904fc25a9249da9cea1f30a0a5b5f7ca46f18db6b6a066a17d0f7f7b196a",
+      "framesBefore": "aeae39ebe24fc2a73158ddfa2ebafb33b2f053e270271a908b4bec0abbe8c53f",
+      "framesAfter": "7014720cb4743779f4b64250139924d4ed357acfcdd7757a9e25b8aabaec6b38"
+    }
+  },
+  "columns": [
+    "RTT ms",
+    "datagrams",
+    "IPv4 B",
+    "UDP B",
+    "Handshake CRYPTO headers B",
+    "Handshake CRYPTO frame payloads B"
+  ],
+  "method": "aioquic 1.3.0, fresh unless tickets. Both directions through close, including 220 ms idle and 1 s observation. IPv4 adds 28 B per datagram. Frame header sizes calculated from observed offsets and lengths. A 1-byte type plus two shortest QUIC variable integers. Parse the same page after dropping a datagram during initial setup, later in the handshake or during the response. Move changes the client port. The trusted control supplies an unrelated CA.",
+  "visits": [
+    {
+      "before": [
+        20,
+        9,
+        6205,
+        5953,
+        23,
+        [132, 851, 757, 80, 36]
+      ],
+      "after": [
+        20,
+        9,
+        6191,
+        5939,
+        9,
+        [988, 868]
+      ]
+    },
+    {
+      "before": [
+        0,
+        10,
+        6545,
+        6265,
+        23,
+        [132, 851, 757, 80, 36]
+      ],
+      "after": [
+        0,
+        10,
+        6530,
+        6250,
+        9,
+        [988, 867]
+      ]
+    },
+    {
+      "before": [
+        40,
+        9,
+        6204,
+        5952,
+        23,
+        [132, 851, 757, 79, 36]
+      ],
+      "after": [
+        40,
+        9,
+        6190,
+        5938,
+        9,
+        [988, 867]
+      ]
+    },
+    {
+      "before": [
+        20,
+        9,
+        6204,
+        5952,
+        23,
+        [132, 851, 757, 79, 36]
+      ],
+      "after": [
+        20,
+        9,
+        6191,
+        5939,
+        9,
+        [988, 868]
+      ]
+    },
+    {
+      "before": [
+        40,
+        9,
+        6204,
+        5952,
+        23,
+        [132, 851, 757, 79, 36]
+      ],
+      "after": [
+        40,
+        9,
+        6191,
+        5939,
+        9,
+        [988, 868]
+      ]
+    },
+    {
+      "before": [
+        20,
+        9,
+        6204,
+        5952,
+        23,
+        [132, 851, 757, 79, 36]
+      ],
+      "after": [
+        20,
+        9,
+        6189,
+        5937,
+        9,
+        [988, 866]
+      ]
+    },
+    {
+      "before": [
+        0,
+        10,
+        6545,
+        6265,
+        23,
+        [132, 851, 757, 79, 36]
+      ],
+      "after": [
+        0,
+        10,
+        6530,
+        6250,
+        9,
+        [988, 866]
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "case": "hi",
+      "responsesPerArm": 2,
+      "beforeIPv4": 6583,
+      "afterIPv4": 6571,
+      "droppedPerArm": [0, 0]
+    },
+    {
+      "case": "burst",
+      "responsesPerArm": 16,
+      "beforeIPv4": 19276,
+      "afterIPv4": 19261,
+      "droppedPerArm": [0, 0]
+    },
+    {
+      "case": "ceiling",
+      "responsesPerArm": 1,
+      "beforeIPv4": 6105,
+      "afterIPv4": 6090,
+      "droppedPerArm": [0, 0]
+    },
+    {
+      "case": "lower",
+      "responsesPerArm": 1,
+      "beforeIPv4": 6204,
+      "afterIPv4": 6190,
+      "droppedPerArm": [0, 0]
+    },
+    {
+      "case": "later-loss",
+      "responsesPerArm": 1,
+      "beforeIPv4": 7943,
+      "afterIPv4": 7913,
+      "droppedPerArm": [1, 1]
+    },
+    {
+      "case": "loss",
+      "responsesPerArm": 1,
+      "beforeIPv4": 7691,
+      "afterIPv4": 7675,
+      "droppedPerArm": [1, 1]
+    },
+    {
+      "case": "initial-loss",
+      "responsesPerArm": 1,
+      "beforeIPv4": 9676,
+      "afterIPv4": 9650,
+      "droppedPerArm": [1, 1]
+    },
+    {
+      "case": "move",
+      "responsesPerArm": 2,
+      "beforeIPv4": 9310,
+      "afterIPv4": 9298,
+      "droppedPerArm": [0, 0]
+    },
+    {
+      "case": "unrelated CA rejected",
+      "before": 298,
+      "after": 298
+    },
+    {
+      "case": "tickets",
+      "responsesPerArm": 1,
+      "beforeIPv4": 5236,
+      "afterIPv4": 5236,
+      "droppedPerArm": [0, 0]
+    }
+  ],
+  "median": {
+    "before": [20, 9, 6204, 5952, 23],
+    "after": [20, 9, 6191, 5939, 9]
+  }
+}

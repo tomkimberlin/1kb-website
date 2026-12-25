@@ -25,6 +25,12 @@ git show 80978a10d5713abe9245ebccd0f9d20c0c9e96dc:index.html > dec25.html
 python3 tools/reproduce-page-parse.py dec25-encodings --input dec25.html --plan measurements/encoding-plan-20261225-transfer.json
 ```
 
+One more byte came from how Brotli remembers distances. Six times the encoder could say “same distance again” instead of spelling it out. The [final plan](measurements/encoding-plan-20261225-frames.json) uses 5,543 bits, or **693 B**. To replay it, use the same `dec25.html` above with a fresh output directory.
+
+```sh
+python3 tools/reproduce-page-parse.py dec25-final --input dec25.html --plan measurements/encoding-plan-20261225-frames.json
+```
+
 ## A counter without a second request
 
 Putting a number in the HTML would change the bytes on every visit. I wanted to keep the precompressed files and the one-day cache. The number travels in the description of a Server Timing entry instead. A few lines of inline JavaScript read it from the navigation that already happened.
