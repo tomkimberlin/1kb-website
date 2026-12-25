@@ -22,6 +22,7 @@ const legacyDeployment={path:'measurements/maintenance-20261025-intune-name.json
 const legacyPage={path:'measurements/page-20261025-intune-name-local.json',sha256:'1d02f588491896b4edfc116519889adb96b1da237fb9ba05e26d4cb83525d135'};
 const beforeReflow={path:'measurements/page-20261201-alias-local.json',sha256:'66c5a6c2dfd57de88d4c1c6b61c3463ea3aee4fedf95b31568d37782fdc0b622'};
 const beforeBrotli={path:'measurements/page-20261211-reflow-local.json',sha256:'bbda42d3a444bfabe4f04642f096b79598e704846cc28e591ff913236d47c111'};
+const beforeTransfer={path:'measurements/page-20261215-regular-local.json',sha256:'a2e9f70b41ca3466d0cecd900897b05aea1c69ebb9996582b8ea8382741dc07d'};
 const beforeRegular={path:'measurements/page-20261215-lines-local.json',sha256:'c4297fe31f9f203d1c2825a89e22afb4806b268cbfaa4309b5517c0df41ef0b8'};
 const beforeLines={path:'measurements/page-20261215-hi-local.json',sha256:'8fb4fa2c1936656648feeb6928e142e50386f5a25ecc568926e95dbbe93161bc'};
 const beforeHi={path:'measurements/page-20261215-views-local.json',sha256:'815dccce8b45ae8f787b3b50b9dc9758c6bab44f51005818f527aa81689c73e1'};
@@ -155,16 +156,18 @@ function validateBrowser(page,{root,record,immutableSource,source,sourceCommit,l
  const reflow=!legacy&&page.publishedMeasurement===beforeReflow.path;
  const hi=page.publishedMeasurement===beforeHi.path;
  const lines=page.publishedMeasurement===beforeLines.path;
+ const transfer=page.publishedMeasurement===beforeTransfer.path;
  const regular=page.publishedMeasurement===beforeRegular.path;
  const counter=regular||lines||hi||page.publishedMeasurement===beforeViews.path;
  const garden=page.publishedMeasurement===beforeGarden.path;
  const projects=garden||page.publishedMeasurement===beforeProjects.path;
- const priorRef=regular?beforeRegular:lines?beforeLines:hi?beforeHi:counter?beforeViews:garden?beforeGarden:projects?beforeProjects:reflow?beforeReflow:page.publishedMeasurement===beforeBrotli.path?beforeBrotli:legacyPage;
+ const priorRef=transfer?beforeTransfer:regular?beforeRegular:lines?beforeLines:hi?beforeHi:counter?beforeViews:garden?beforeGarden:projects?beforeProjects:reflow?beforeReflow:page.publishedMeasurement===beforeBrotli.path?beforeBrotli:legacyPage;
  const baseline=JSON.parse(readFileSync(baselinePath,'utf8')),prior=record(priorRef);
  need(baseline.htmlSha256===v.browserBaselineSha256&&baseline.htmlSha256===prior.htmlSha256&&baseline.html===prior.html
   &&(legacy||page.publishedMeasurement===priorRef.path&&page.publishedMeasurement!==latestPageRef.path),'Page browser baseline is not the prior verified page');
  browserMatrix(v.browserComparisons,source,'Page',reflow);
  const report=record(page.browserEvidence);
+ if(transfer)need(report.counterReferenceSha256===prior.htmlSha256,'Expected unmodified previous counter as reference');
  if(counter)need(report.counterReferenceSha256===page.htmlSha256,'Unexpected counter page changes');
  if(projects)need(report.projectReferenceSha256===page.htmlSha256,'Unexpected project page changes');
  need(report.verifierSha256===v.browserVerifierSha256&&report.handlerSha256===v.handlerSha256

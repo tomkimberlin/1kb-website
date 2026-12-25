@@ -82,7 +82,7 @@ if(reflow && (!main.test(prefix) || !suffix.endsWith('</main>')))
  throw Error('Expected one main landmark around the heading and paragraphs');
 const head=reflow ? prefix.replace(main,'') : prefix;
 // Preserve the exact counter as an opaque suffix. Other scripts remain invalid.
-const counter=`<div hidden id=e><p>Page views: <output id=a></output><p>Hellos: <output id=b></output> <button style=height:1.5em;font:inherit;line-height:1;vertical-align:top id=s>Say hi!</button><script>for(let m of performance.getEntriesByType('navigation')[0]?.serverTiming||[])if(m.name=='v'){[a.value,b.value]=m.description.split('.');e.hidden=0;s.onclick=async()=>{s.disabled=1;try{let r=await fetch('/hi',{method:'POST'});if(!r.ok)throw 0;b.value=await r.json();s.innerText='Hi back!'}catch{s.disabled=0;s.innerText='Try again'}}}</script></div>`;
+const counter=`<div id=e hidden><p>Page views: <output id=a></output><p>Hellos: <output id=b></output> <button style=font:inherit;height:1.5em;vertical-align:top;line-height:1 id=s>Say hi!</button><script>performance.getEntriesByType("navigation")[0]?.serverTiming?.forEach(r=>r.name=="v"&&(s.onclick=r=>(s.disabled=1,fetch("/hi",{method:"POST"}).then(r=>r.ok?r.json():Promise.reject()).then(r=>(s.textContent="Hi back!",b.value=r)).catch(r=>(s.disabled=0,s.textContent="Try again"))),e.hidden=0,[a.value,b.value]=r.description.split(".")))</script></div>`;
 const content=reflow ? suffix.slice(0,-'</main>'.length) : suffix;
 const footer=content.endsWith(counter)?counter:'';
 const tail=content.slice(0,content.length-footer.length);

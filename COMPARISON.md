@@ -6,6 +6,12 @@
 On 2026-12-15, the [live responses](measurements/deployment-20261215-regular.json) matched the [local build](measurements/page-20261215-regular-local.json) byte for byte. The bodies measured **1,872 B HTML, 733 B Brotli, 978 B gzip and 966 B deflate**. The transfer measurements below also account for delivery overhead.
 <!-- comparison:current:end -->
 
+<!-- comparison:candidate:start -->
+## Local page build awaiting verification
+
+The [local build](measurements/page-20261225-transfer-local.json) measures **1,872 B HTML, 694 B Brotli, 951 B gzip and 939 B deflate**. Live verification and transfer measurements are pending.
+<!-- comparison:candidate:end -->
+
 ## A button one line high
 
 On December 15, 2026, I restored the original paragraph margins. The email address, page views and hellos sit 45 px apart. Wrapped lines stay 27 px apart. At 320 px wide, [Chromium and WebKit](measurements/transfer-20261215-regular.json) both measured a 27 px native button.
