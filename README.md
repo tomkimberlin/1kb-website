@@ -73,7 +73,7 @@ npm run test:browser:guards
 
 On December 11, the [large-text fix](OPTIMIZATION.md#the-most-expensive-word-on-the-page), language declaration and main landmark added 15 Brotli bytes. A [Brotli encoding change](OPTIMIZATION.md#i-kept-the-slash) saved two bytes without changing the HTML. The page passed [all 64 layout checks](measurements/audit-20261211-local.json), up from 52.
 
-[December 15 browser results](measurements/page-20261215-regular-local.json) · [Live verification](measurements/deployment-20261215-regular.json)
+[December 25 browser results](measurements/page-20261225-transfer-local.json) · [Live verification](measurements/deployment-20261225-transfer.json)
 
 The optional optimizer tests (`npm run test:optimizers`) need Python 3.
 

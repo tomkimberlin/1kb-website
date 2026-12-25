@@ -29,7 +29,7 @@ The HTTP/2 packet result varied. Five direct Brave visits per version used a med
 
 ## A button one line high
 
-On December 15, 2026, I restored the original paragraph margins. The email address, page views and hellos sit 45 px apart. Wrapped lines stay 27 px apart. At 320 px wide, [Chromium and WebKit](measurements/transfer-20261215-regular.json) both measured a 27 px native button.
+On December 15, 2026, I restored the original paragraph margins. The [local build](measurements/page-20261215-regular-local.json) matched the [live page](measurements/deployment-20261215-regular.json). The email address, page views and hellos sit 45 px apart. Wrapped lines stay 27 px apart. At 320 px wide, [Chromium and WebKit](measurements/transfer-20261215-regular.json) both measured a 27 px native button.
 
 | Median bytes including the page | Link styling | Native button |
 | --- | ---: | ---: |
