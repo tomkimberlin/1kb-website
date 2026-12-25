@@ -4,7 +4,7 @@ set -eu
 stage=$1
 run=$2
 stock=sha256:1ae82dcc4a34bcd976195b3c4c5a6b7e569505527a1e2a28c2101e032159a5c7
-optimized=sha256:d838b345e13cf7821b7f39885cb9f38cb5c5cda2339516f396ce6d9d6ad2e1f8
+optimized=sha256:6ee798ba59d1e6ca012ce77d41c6ceac0e70656451082816aaae0702696d6120
 client=sha256:597ef273b8ca5b3abb5710801fb111005c53374718952191940af032b9424ac9
 case "$stage" in /tmp/onekb-default-reference-*) ;; *) exit 2;; esac
 case "$run" in *[!a-z0-9-]*|'') exit 2;; esac

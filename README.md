@@ -36,12 +36,12 @@ In a separate [HTTP/3 test](measurements/wire-20261225-transfer.json), a visit t
 [1KB Club’s scanner](https://1kb.club/submit/) measured **472 B** on October 5, 2026. That [DebugBear result](https://www.debugbear.com/test/website-speed/Gv3z2tDz/overview) belongs to the October page. [Saved scan](measurements/debugbear-20261005.json).
 
 <!-- page-sizes:start -->
-| Measurement | Scope | Verified live December 25, 2026 |
-| --- | --- | ---: |
-| Brotli response body | Encoded page body | 694 B |
-| Gzip response body | Encoded page body | 951 B |
-| Deflate response body | Encoded page body | 939 B |
-| Raw HTML | Decoded page | 1,872 B |
+| Measurement | Scope | Verified live December 25, 2026 | [Local candidate](measurements/page-20261225-frames-local.json) |
+| --- | --- | ---: | ---: |
+| Brotli response body | Encoded page body | 694 B | 693 B |
+| Gzip response body | Encoded page body | 951 B | 951 B |
+| Deflate response body | Encoded page body | 939 B | 939 B |
+| Raw HTML | Decoded page | 1,872 B | 1,872 B |
 <!-- page-sizes:end -->
 
 </details>

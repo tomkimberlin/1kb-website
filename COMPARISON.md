@@ -6,6 +6,12 @@
 On 2026-12-25, the [live responses](measurements/deployment-20261225-transfer.json) matched the [local build](measurements/page-20261225-transfer-local.json) byte for byte. The bodies measured **1,872 B HTML, 694 B Brotli, 951 B gzip and 939 B deflate**. The transfer measurements below also account for delivery overhead.
 <!-- comparison:current:end -->
 
+<!-- comparison:candidate:start -->
+## Local page build awaiting verification
+
+The [local build](measurements/page-20261225-frames-local.json) measures **1,872 B HTML, 693 B Brotli, 951 B gzip and 939 B deflate**. Live verification and transfer measurements are pending.
+<!-- comparison:candidate:end -->
+
 ## Fewer packets for the same page
 
 On December 25, 2026, all three forced HTTP/3 visits finished in 14 datagrams. Previously they took 29, 27 and 29. The median saving through close was 2,398 B (21%). By the last byte of the page, the saving was 271 B.

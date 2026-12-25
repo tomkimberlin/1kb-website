@@ -6,11 +6,11 @@ import {brotliDecompressSync, gunzipSync, inflateSync} from 'node:zlib';
 // Exact inputs for the native browser decoding checks.
 export const EXPECTED = Object.freeze({
   identity: {file: 'index.html', bytes: 1872, sha256: 'a5c0bc188b8c2156170247fe1098f4925767eb31ee77edf092bcd95b5f191134'},
-  br: {file: 'index.html.br', bytes: 694, sha256: 'b9b89ef2db033919fd04d286e282c25359cfb503e5399c24f5148848269033ab'},
+  br: {file: 'index.html.br', bytes: 693, sha256: 'a1cfd7bc14fda32793bdc945f208e5a8187f53ded99b796717f8e92f47f96692'},
   gzip: {file: 'index.html.gz', bytes: 951, sha256: '70e9f105f6befe23f5625ba9cd5428d6a0241678db7d0681a1d5b4c79e82e149'},
   deflate: {file: 'index.html.deflate', bytes: 939, sha256: '40550916d4817bc02c58aca5a6724a454505cb47a73bec946d870e21b766e528'},
 });
-export const MANIFEST_SHA256 = 'b794040fee2ad0705bc2fdbd8d2672eb9e575cff92fcfee1b5dafe76b7ab81ba';
+export const MANIFEST_SHA256 = 'c422ce0f3b72d2c41c33a196ec676f3090f64d32f6fb5ef128ee0796edd2f093';
 export const CODINGS = Object.freeze(Object.keys(EXPECTED));
 export const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
 export function need(condition, message) {

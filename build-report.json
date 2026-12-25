@@ -1,6 +1,6 @@
 {
   "html": 1872,
-  "brotli": 694,
+  "brotli": 693,
   "gzip": 951,
   "deflate": 939,
   "attempts": 5988,
@@ -9,6 +9,6 @@
   "budget": {
     "limit": 1024,
     "overheadAllowance": 128,
-    "brotliWithAllowance": 822
+    "brotliWithAllowance": 821
   }
 }
