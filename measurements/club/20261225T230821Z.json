@@ -1,0 +1,245 @@
+{
+  "startedAt": "2026-12-25T23:08:04Z",
+  "probeSha256": "d12ef64b189665916b6cd59973bc25327d61893e183e1616ab2412a04f7ef1be",
+  "clientImage": "sha256:597ef273b8ca5b3abb5710801fb111005c53374718952191940af032b9424ac9",
+  "serverImage": "sha256:6ee798ba59d1e6ca012ce77d41c6ceac0e70656451082816aaae0702696d6120",
+  "rounds": [
+    {
+      "completedAt": "2026-12-25T23:08:09Z",
+      "rawSha256": "740566d2b33a26d37946cee44c9db2e29ec4b337cc405cecffd7fc532aa4567a",
+      "sites": [
+        {
+          "url": "https://tomkimberlin.com/",
+          "http": "h2",
+          "body": 693,
+          "bodySha256": "a1cfd7bc14fda32793bdc945f208e5a8187f53ded99b796717f8e92f47f96692",
+          "tlsSent": 2157,
+          "tlsReceived": 3786,
+          "ipv4": 7075,
+          "dns": 508
+        },
+        {
+          "url": "https://pba.im/200B",
+          "error": "Certificate check failed"
+        },
+        {
+          "url": "https://cv.btxx.org/",
+          "http": "h2",
+          "body": 234,
+          "bodySha256": "b862f2105f644f9e4be8a9121b40766d15e770185b4267ffa602d65ed4512ae0",
+          "tlsSent": 2149,
+          "tlsReceived": 4733,
+          "ipv4": 8222,
+          "dns": 443
+        },
+        {
+          "url": "https://5.vg/",
+          "http": "h2",
+          "body": 555,
+          "bodySha256": "74f2c05285d40a6a5a5948763004deea28bb023ead8f296ed7af0da158b51b9b",
+          "tlsSent": 2221,
+          "tlsReceived": 5586,
+          "ipv4": 9198,
+          "dns": 406
+        },
+        {
+          "url": "https://1k.lom.me/",
+          "http": "h2",
+          "body": 306,
+          "bodySha256": "291cd6761db2c73332d6a9651238a2e3be04153552119ae7aa2b5daad43c91f4",
+          "tlsSent": 2161,
+          "tlsReceived": 7284,
+          "ipv4": 11045,
+          "dns": 502
+        },
+        {
+          "url": "https://hi.mrkrk.me/",
+          "http": "h2",
+          "body": 529,
+          "bodySha256": "7f2fd783b6bf9019e9328e679f8d98bf9575bbed780f0b020f52ab018057821a",
+          "tlsSent": 2165,
+          "tlsReceived": 5135,
+          "ipv4": 8640,
+          "dns": 484
+        }
+      ]
+    },
+    {
+      "completedAt": "2026-12-25T23:08:15Z",
+      "rawSha256": "694db46c76782432269052833ca3541fa7b8703b785d6761c879cf084e266085",
+      "sites": [
+        {
+          "url": "https://tomkimberlin.com/",
+          "http": "h2",
+          "body": 693,
+          "bodySha256": "a1cfd7bc14fda32793bdc945f208e5a8187f53ded99b796717f8e92f47f96692",
+          "tlsSent": 2157,
+          "tlsReceived": 3786,
+          "ipv4": 7075,
+          "dns": 508
+        },
+        {
+          "url": "https://pba.im/200B",
+          "error": "Certificate check failed"
+        },
+        {
+          "url": "https://cv.btxx.org/",
+          "http": "h2",
+          "body": 234,
+          "bodySha256": "b862f2105f644f9e4be8a9121b40766d15e770185b4267ffa602d65ed4512ae0",
+          "tlsSent": 2149,
+          "tlsReceived": 4755,
+          "ipv4": 8244,
+          "dns": 443
+        },
+        {
+          "url": "https://5.vg/",
+          "http": "h2",
+          "body": 555,
+          "bodySha256": "74f2c05285d40a6a5a5948763004deea28bb023ead8f296ed7af0da158b51b9b",
+          "tlsSent": 2221,
+          "tlsReceived": 5586,
+          "ipv4": 9250,
+          "dns": 406
+        },
+        {
+          "url": "https://1k.lom.me/",
+          "http": "h2",
+          "body": 306,
+          "bodySha256": "291cd6761db2c73332d6a9651238a2e3be04153552119ae7aa2b5daad43c91f4",
+          "tlsSent": 2161,
+          "tlsReceived": 7285,
+          "ipv4": 10994,
+          "dns": 502
+        },
+        {
+          "url": "https://hi.mrkrk.me/",
+          "http": "h2",
+          "body": 529,
+          "bodySha256": "7f2fd783b6bf9019e9328e679f8d98bf9575bbed780f0b020f52ab018057821a",
+          "tlsSent": 2165,
+          "tlsReceived": 5135,
+          "ipv4": 8640,
+          "dns": 484
+        }
+      ]
+    },
+    {
+      "completedAt": "2026-12-25T23:08:21Z",
+      "rawSha256": "f881a819e3059c15cb22ee1e0f984821878775f5f3fd2b2671cd7e5f955bb174",
+      "sites": [
+        {
+          "url": "https://tomkimberlin.com/",
+          "http": "h2",
+          "body": 693,
+          "bodySha256": "a1cfd7bc14fda32793bdc945f208e5a8187f53ded99b796717f8e92f47f96692",
+          "tlsSent": 2157,
+          "tlsReceived": 3787,
+          "ipv4": 7076,
+          "dns": 508
+        },
+        {
+          "url": "https://pba.im/200B",
+          "error": "Certificate check failed"
+        },
+        {
+          "url": "https://cv.btxx.org/",
+          "http": "h2",
+          "body": 234,
+          "bodySha256": "b862f2105f644f9e4be8a9121b40766d15e770185b4267ffa602d65ed4512ae0",
+          "tlsSent": 2149,
+          "tlsReceived": 4755,
+          "ipv4": 8296,
+          "dns": 443
+        },
+        {
+          "url": "https://5.vg/",
+          "http": "h2",
+          "body": 555,
+          "bodySha256": "74f2c05285d40a6a5a5948763004deea28bb023ead8f296ed7af0da158b51b9b",
+          "tlsSent": 2221,
+          "tlsReceived": 5586,
+          "ipv4": 9250,
+          "dns": 406
+        },
+        {
+          "url": "https://1k.lom.me/",
+          "http": "h2",
+          "body": 306,
+          "bodySha256": "291cd6761db2c73332d6a9651238a2e3be04153552119ae7aa2b5daad43c91f4",
+          "tlsSent": 2161,
+          "tlsReceived": 7283,
+          "ipv4": 11044,
+          "dns": 502
+        },
+        {
+          "url": "https://hi.mrkrk.me/",
+          "http": "h2",
+          "body": 529,
+          "bodySha256": "7f2fd783b6bf9019e9328e679f8d98bf9575bbed780f0b020f52ab018057821a",
+          "tlsSent": 2165,
+          "tlsReceived": 5136,
+          "ipv4": 8693,
+          "dns": 484
+        }
+      ]
+    }
+  ],
+  "publishedEvidenceSha256": "e19f22f5f21f3e44800043bd588d360d604d4ff471590e478dc8e486fd6fc4a2",
+  "baseline": {
+    "startedAt": "2026-12-25T23:03:01Z",
+    "probeSha256": "d12ef64b189665916b6cd59973bc25327d61893e183e1616ab2412a04f7ef1be",
+    "clientImage": "sha256:597ef273b8ca5b3abb5710801fb111005c53374718952191940af032b9424ac9",
+    "serverImage": "sha256:d838b345e13cf7821b7f39885cb9f38cb5c5cda2339516f396ce6d9d6ad2e1f8",
+    "rounds": [
+      {
+        "completedAt": "2026-12-25T23:03:02Z",
+        "rawSha256": "52bfbbf2608028776b5d167373bda7185239efe10107e57e1fa57696bfd6f633",
+        "sites": [
+          {
+            "url": "https://tomkimberlin.com/",
+            "http": "h2",
+            "body": 694,
+            "bodySha256": "b9b89ef2db033919fd04d286e282c25359cfb503e5399c24f5148848269033ab",
+            "tlsSent": 2157,
+            "tlsReceived": 3787,
+            "ipv4": 7076,
+            "dns": 508
+          }
+        ]
+      },
+      {
+        "completedAt": "2026-12-25T23:03:04Z",
+        "rawSha256": "7a60f84b550d49cda3f77c5b0dd680aafab8066e54b22b4f451e1d09d924881d",
+        "sites": [
+          {
+            "url": "https://tomkimberlin.com/",
+            "http": "h2",
+            "body": 694,
+            "bodySha256": "b9b89ef2db033919fd04d286e282c25359cfb503e5399c24f5148848269033ab",
+            "tlsSent": 2157,
+            "tlsReceived": 3788,
+            "ipv4": 7129,
+            "dns": 508
+          }
+        ]
+      },
+      {
+        "completedAt": "2026-12-25T23:03:06Z",
+        "rawSha256": "9eb6911f2e1c8a3734a4ccb2a9262e1d8ed79abbc08ed8b0fca8009ca8f99d5a",
+        "sites": [
+          {
+            "url": "https://tomkimberlin.com/",
+            "http": "h2",
+            "body": 694,
+            "bodySha256": "b9b89ef2db033919fd04d286e282c25359cfb503e5399c24f5148848269033ab",
+            "tlsSent": 2157,
+            "tlsReceived": 3787,
+            "ipv4": 7076,
+            "dns": 508
+          }
+        ]
+      }
+    ]
+  }
+}

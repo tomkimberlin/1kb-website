@@ -145,6 +145,8 @@ The isolated hello test sent ten concurrent POSTs per batch. The first navigatio
 
 ## Deployment records
 
+The final December 25 [image switch](../measurements/deployment-20261225-frame-runtime.json) installed `onekb-nginx:20261225-frames` with the same page and certificate cache. The [page release](../measurements/deployment-20261225-frames.json) then changed only the Brotli file and its preload entry.
+
 The December 25 [runtime and certificate checks](../measurements/deployment-20261225-transport.json) cover the switch to `onekb-nginx:20261225-timing`, both persistent totals and the new compressed messages. The [page deployment](../measurements/deployment-20261225-transfer.json) then enabled the [packet settings](../TRANSPORT.md#small-page-packet-tests) and served the 694 B body.
 
 The [Algorithmic Garden release](../measurements/deployment-20261214-garden.json) added the fifth project on December 14. The server image stayed the same.

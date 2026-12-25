@@ -3,14 +3,23 @@
 <!-- comparison:current:start -->
 ## Latest verified page
 
-On 2026-12-25, the [live responses](measurements/deployment-20261225-transfer.json) matched the [local build](measurements/page-20261225-transfer-local.json) byte for byte. The bodies measured **1,872 B HTML, 694 B Brotli, 951 B gzip and 939 B deflate**. The transfer measurements below also account for delivery overhead.
+On 2026-12-25, the [live responses](measurements/deployment-20261225-frames.json) matched the [local build](measurements/page-20261225-frames-local.json) byte for byte. The bodies measured **1,872 B HTML, 693 B Brotli, 951 B gzip and 939 B deflate**. The transfer measurements below also account for delivery overhead.
 <!-- comparison:current:end -->
 
-<!-- comparison:candidate:start -->
-## Local page build awaiting verification
+## The last byte
 
-The [local build](measurements/page-20261225-frames-local.json) measures **1,872 B HTML, 693 B Brotli, 951 B gzip and 939 B deflate**. Live verification and transfer measurements are pending.
-<!-- comparison:candidate:end -->
+The second December 25 release kept every byte of the [earlier HTML](measurements/page-20261225-transfer-local.json). Reusing the previous match distance six times trimmed the Brotli body from [694 B](measurements/deployment-20261225-transfer.json) to 693 B. Gzip and deflate were unchanged.
+
+| Median per visit | First release | Final release |
+| --- | ---: | ---: |
+| Brave HTTP/2 document response | 797 B | 796 B |
+| HTTP/3 Handshake CRYPTO frame headers | 5 frames · 23 B | 2 frames · 9 B |
+| Brave HTTP/3 through the page | 12 datagrams · 8,806 B | 12 datagrams · 8,794 B |
+| Brave HTTP/3 through close | 14 datagrams · 8,967 B | 14 datagrams · 8,955 B |
+| Club probe, HTTP/2 TLS through the page | 5,944 B | 5,943 B |
+| Club probe, estimated IPv4/TCP through close plus DNS | 7,584 B | 7,583 B |
+
+The [Brave visits](measurements/wire-20261225-frames.json) and [Club probe](measurements/club/20261225T230821Z.json) repeat the methods below with a fresh baseline. Joining adjacent writes saved 14 B of HTTP/3 handshake framing. Signatures, padding and ACKs can move the total independently. [Cached visits](measurements/browser-20261225-frames-live.json) still transferred 0 B.
 
 ## Fewer packets for the same page
 
@@ -263,14 +272,14 @@ Our probe tried three fresh connections per site on 2026-12-25. This is separate
 
 | Website | TLS through first page | Estimated TCP/IP + DNS through close |
 | --- | ---: | ---: |
-| [This website](https://tomkimberlin.com/) | 5,250 (5,250–5,250) | 6,890 (6,890–6,890) |
+| [This website](https://tomkimberlin.com/) | 5,250 (5,250–5,251) | 6,890 (6,890–6,891) |
 | [pba.im/200B](https://pba.im/200B) | 3/3 failed (Certificate check failed) | — |
-| [cv.btxx.org](https://cv.btxx.org/) | 6,671 (6,671–6,693) | 8,506 (8,506–8,632) |
+| [cv.btxx.org](https://cv.btxx.org/) | 6,670 (6,648–6,670) | 8,453 (8,431–8,505) |
 | [5.vg](https://5.vg/) | 7,252 (7,252–7,252) | 9,101 (9,049–9,101) |
-| [1k.lom.me](https://1k.lom.me/) | 9,140 (9,140–9,140) | 11,346 (11,346–11,346) |
-| [hi.mrkrk.me](https://hi.mrkrk.me/) | 6,771 (6,770–6,772) | 8,543 (8,542–8,596) |
+| [1k.lom.me](https://1k.lom.me/) | 9,139 (9,138–9,140) | 11,240 (11,190–11,241) |
+| [hi.mrkrk.me](https://hi.mrkrk.me/) | 6,771 (6,771–6,772) | 8,595 (8,595–8,648) |
 
-[Samples and client image](measurements/club/20261225T225553Z.json). Earlier tables below retain their original measurements.
+[Samples and client image](measurements/club/20261225T230821Z.json). Earlier tables below retain their original measurements.
 <!-- club:latest:end -->
 
 ## What a visit cost on December 11, 2026

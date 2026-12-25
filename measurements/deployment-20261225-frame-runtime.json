@@ -1,0 +1,198 @@
+{
+  "source": "47f5caef24fbe1cc579cb52e27857662ff9cd0b1",
+  "startedAt": "2026-12-25T23:06:24Z",
+  "verifiedAt": "2026-12-25T23:07:24Z",
+  "settingsEquivalent": true,
+  "running": true,
+  "originalImage": "sha256:d838b345e13cf7821b7f39885cb9f38cb5c5cda2339516f396ce6d9d6ad2e1f8",
+  "candidateImage": "sha256:6ee798ba59d1e6ca012ce77d41c6ceac0e70656451082816aaae0702696d6120",
+  "originalTag": "onekb-nginx:20261225-timing",
+  "candidateTag": "onekb-nginx:20261225-frames",
+  "counterContinuity": "Graceful stop saved both totals. Verified counter continuity after restart.",
+  "checks": "Before and after the image switch with the 694 B page. nginx -t, 24 HTTP/1.1 and HTTP/2 checks and four alias checks, both using --public-pages. Same page, configuration, host settings, chains and certificate encodings. The next deployment switched just the Brotli payload and corresponding preload entry.",
+  "certificateMessages": {
+    "tomkimberlin.com": {
+      "off": 2220,
+      "zlib": 1565,
+      "brotli": 1474,
+      "zstd": 1564
+    },
+    "www.tomkimberlin.com": {
+      "off": 2224,
+      "zlib": 1568,
+      "brotli": 1477,
+      "zstd": 1573
+    },
+    "tom.kimberlin.net": {
+      "off": 2222,
+      "zlib": 1563,
+      "brotli": 1475,
+      "zstd": 1565
+    }
+  },
+  "chainAndPayloadReferences": "deployment-20261225-transport.json, after",
+  "activePageBeforeSwitch": "releases/20261225T225332Z-a5c0bc188b8c-onekb-deploy.10yPDK",
+  "reportsSha256": {
+    "after-chains.jsonl": "68ce0cc639b4f3b7e3cd20ecbb1cc2120a03dff39d77b7119074d3e8854dd78c",
+    "after-codings.jsonl": "5142aaee2f5902e92ee68b79a397f4acecd1cb91dad81efeaf128b28f252ec74",
+    "before-chains.jsonl": "c08195d433f5a5772784a4b7ae8631fe1cb5c1d57d28eaf002cb26a8ef890728",
+    "before-codings.jsonl": "ffe273dd52bdc201ca1a6be1b0f1fe04317ed10b2f5785d4ca281c0a060ad8a9"
+  },
+  "isolatedAcceptance": {
+    "verifiedAt": "2026-12-25T23:06:23.263683+00:00",
+    "image": "sha256:6ee798ba59d1e6ca012ce77d41c6ceac0e70656451082816aaae0702696d6120",
+    "clients": [
+      "sha256:597ef273b8ca5b3abb5710801fb111005c53374718952191940af032b9424ac9",
+      "sha256:f3318da55445a0f69b27f8cd6f8b050a8c0e17eaaf7b728448f95638107c07ff"
+    ],
+    "source": "5caf935d2d388454d8097430d6ebc4e12ee7070a",
+    "brBytes": 693,
+    "brSha256": "a1cfd7bc14fda32793bdc945f208e5a8187f53ded99b796717f8e92f47f96692",
+    "checks": {
+      "8443": {
+        "http1": 21,
+        "http2": 17,
+        "http3": 36,
+        "counter": 62
+      },
+      "8444": {
+        "http1": 21,
+        "http2": 17,
+        "http3": 36,
+        "counter": 62
+      }
+    },
+    "streamCredit": {
+      "passed": true,
+      "brBytes": 693,
+      "brSha256": "a1cfd7bc14fda32793bdc945f208e5a8187f53ded99b796717f8e92f47f96692",
+      "waveFields": [
+        "requests",
+        "initiallyQueuedForCredit",
+        "idleCredit"
+      ],
+      "arms": [
+        {
+          "port": 8443,
+          "initial": 128,
+          "waves": [
+            [
+              1,
+              0,
+              128
+            ],
+            [
+              1,
+              0,
+              128
+            ],
+            [
+              2,
+              0,
+              128
+            ],
+            [
+              16,
+              0,
+              128
+            ],
+            [
+              127,
+              0,
+              128
+            ],
+            [
+              128,
+              0,
+              128
+            ],
+            [
+              129,
+              1,
+              128
+            ],
+            [
+              300,
+              172,
+              128
+            ],
+            [
+              129,
+              1,
+              128
+            ]
+          ],
+          "verified": 833,
+          "canceled": 4,
+          "droppedUdpBytes": 774,
+          "receivedMaxStreamsFrames": 837,
+          "finalLimit": 965
+        },
+        {
+          "port": 8444,
+          "initial": 129,
+          "waves": [
+            [
+              1,
+              0,
+              128
+            ],
+            [
+              1,
+              0,
+              128
+            ],
+            [
+              2,
+              0,
+              128
+            ],
+            [
+              16,
+              0,
+              128
+            ],
+            [
+              127,
+              0,
+              128
+            ],
+            [
+              128,
+              0,
+              128
+            ],
+            [
+              129,
+              1,
+              128
+            ],
+            [
+              300,
+              172,
+              128
+            ],
+            [
+              129,
+              0,
+              128
+            ]
+          ],
+          "verified": 833,
+          "canceled": 4,
+          "droppedUdpBytes": 777,
+          "receivedMaxStreamsFrames": 836,
+          "finalLimit": 965
+        }
+      ]
+    },
+    "tcp": {
+      "rows": 145,
+      "sha256": "bdf3122ef2e7224eb03615212867961ae58c9d5eb9b6a1ea05033bf87826c804"
+    },
+    "udp": {
+      "rows": 37,
+      "sha256": "455de3d31d0f663335599e96037062e0655d9108909f1e7b80cf357d2ba80f15"
+    }
+  }
+}
