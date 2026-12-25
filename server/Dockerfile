@@ -74,6 +74,8 @@ COPY server/zlib-certificate-cache.patch /build/zlib-certificate-cache.patch
 RUN patch --fuzz=0 -p1 < /build/zlib-certificate-cache.patch
 COPY server/http2-batch-ticket.patch /build/http2-batch-ticket.patch
 RUN patch --fuzz=0 -p1 < /build/http2-batch-ticket.patch
+COPY server/quic-batch-reads.patch /build/quic-batch-reads.patch
+RUN patch --fuzz=0 -p1 < /build/quic-batch-reads.patch
 RUN ./configure --prefix=/etc/nginx --sbin-path=/usr/sbin/nginx --modules-path=/usr/lib/nginx/modules --conf-path=/etc/nginx/nginx.conf --error-log-path=/dev/stderr --http-log-path=/dev/stdout --pid-path=/tmp/nginx.pid --lock-path=/tmp/nginx.lock --http-client-body-temp-path=/var/cache/nginx/client_temp --http-proxy-temp-path=/var/cache/nginx/proxy_temp --http-fastcgi-temp-path=/var/cache/nginx/fastcgi_temp --http-uwsgi-temp-path=/var/cache/nginx/uwsgi_temp --http-scgi-temp-path=/var/cache/nginx/scgi_temp --with-cc-opt="-DNGX_SSL_CERT_BROTLI_CACHE=1 -I/opt/openssl/include -Os -fstack-clash-protection -Wformat -Werror=format-security -fno-plt" --with-ld-opt="-L/opt/openssl/lib -lbrotlidec -lzstd -Wl,--as-needed,-O1,--sort-common -Wl,-z,pack-relative-relocs" --with-compat --with-http_ssl_module --with-http_v2_module --with-http_v3_module --add-dynamic-module=/build/headers-more-nginx-module-0.40 >/tmp/configure.log \
  && make -j4 >/tmp/modules.log
 FROM headers AS quic-transport-test
