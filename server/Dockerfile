@@ -94,6 +94,8 @@ RUN make -f objs/Makefile -f /build/tests/quic-stream-offset-test.mk verify-quic
 FROM quic-stream-test AS quic-fin-test
 COPY tools/verify-quic-fin.c tools/quic-fin-test.mk tools/extract-quic-fin-fixtures.sh /build/tests/
 RUN make -f objs/Makefile -f /build/tests/quic-fin-test.mk verify-quic-fin QUIC_FIN_TEST_SOURCE=/build/tests/verify-quic-fin.c QUIC_FIN_TEST_EXTRACTOR=/build/tests/extract-quic-fin-fixtures.sh QUIC_FIN_TEST_OUTPUT=/build/verify-quic-fin
+COPY tools/verify-quic-handshake.c /build/tests/
+RUN make -f objs/Makefile -f /build/tests/quic-fin-test.mk verify-quic-fin QUIC_FIN_TEST_SOURCE=/build/tests/verify-quic-handshake.c QUIC_FIN_TEST_EXTRACTOR=/build/tests/extract-quic-fin-fixtures.sh QUIC_FIN_TEST_OUTPUT=/build/verify-quic-handshake
 
 FROM compression-test AS certificate-cache-test
 COPY --from=headers /build/nginx-1.30.8/src/http/modules/ngx_http_ssl_brotli_cache.h /build/
