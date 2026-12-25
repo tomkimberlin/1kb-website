@@ -1,0 +1,162 @@
+--- a/src/event/quic/ngx_event_quic.h
++++ b/src/event/quic/ngx_event_quic.h
+@@ -101,6 +101,7 @@
+     u_char                         sr_token_key[NGX_QUIC_SR_KEY_LEN];
+ 
+     ngx_flag_t                     skip_initial_mtu_probe;
++    ngx_flag_t                     defer_idle_stream_credit;
+ } ngx_quic_conf_t;
+ 
+ 
+--- a/src/http/v3/ngx_http_v3_module.c
++++ b/src/http/v3/ngx_http_v3_module.c
+@@ -69,6 +69,13 @@
+       ngx_conf_set_flag_slot,
+       NGX_HTTP_SRV_CONF_OFFSET,
+       offsetof(ngx_http_v3_srv_conf_t, quic.skip_initial_mtu_probe),
++      NULL },
++
++    { ngx_string("quic_defer_idle_stream_credit"),
++      NGX_HTTP_MAIN_CONF|NGX_HTTP_SRV_CONF|NGX_CONF_FLAG,
++      ngx_conf_set_flag_slot,
++      NGX_HTTP_SRV_CONF_OFFSET,
++      offsetof(ngx_http_v3_srv_conf_t, quic.defer_idle_stream_credit),
+       NULL },
+ 
+     { ngx_string("quic_host_key"),
+@@ -214,6 +221,7 @@
+     h3scf->quic.retry = NGX_CONF_UNSET;
+     h3scf->quic.gso_enabled = NGX_CONF_UNSET;
+     h3scf->quic.skip_initial_mtu_probe = NGX_CONF_UNSET;
++    h3scf->quic.defer_idle_stream_credit = NGX_CONF_UNSET;
+     h3scf->quic.stream_close_code = NGX_HTTP_V3_ERR_NO_ERROR;
+     h3scf->quic.stream_reject_code_bidi = NGX_HTTP_V3_ERR_REQUEST_REJECTED;
+     h3scf->quic.active_connection_id_limit = NGX_CONF_UNSET_UINT;
+@@ -253,6 +261,8 @@
+     ngx_conf_merge_value(conf->quic.gso_enabled, prev->quic.gso_enabled, 0);
+     ngx_conf_merge_value(conf->quic.skip_initial_mtu_probe,
+                          prev->quic.skip_initial_mtu_probe, 0);
++    ngx_conf_merge_value(conf->quic.defer_idle_stream_credit,
++                         prev->quic.defer_idle_stream_credit, 0);
+ 
+     ngx_conf_merge_str_value(conf->quic.host_key, prev->quic.host_key, "");
+ 
+--- a/src/event/quic/ngx_event_quic_connection.h
++++ b/src/event/quic/ngx_event_quic_connection.h
+@@ -166,6 +166,7 @@
+     uint64_t                          client_streams_uni;
+     uint64_t                          client_streams_bidi;
+ 
++    ngx_uint_t                        pending_bidi_credit;
+     ngx_uint_t                        initialized;
+                                                  /* unsigned  initialized:1; */
+ } ngx_quic_streams_t;
+--- a/src/event/quic/ngx_event_quic_streams.c
++++ b/src/event/quic/ngx_event_quic_streams.c
+@@ -34,6 +34,7 @@
+ static ngx_int_t ngx_quic_stream_flush(ngx_quic_stream_t *qs);
+ static void ngx_quic_stream_cleanup_handler(void *data);
+ static ngx_int_t ngx_quic_close_stream(ngx_quic_stream_t *qs);
++static ngx_int_t ngx_quic_grant_stream(ngx_connection_t *c, ngx_uint_t bidi);
+ static ngx_int_t ngx_quic_can_shutdown(ngx_connection_t *c);
+ static ngx_int_t ngx_quic_control_flow(ngx_quic_stream_t *qs, uint64_t last);
+ static ngx_int_t ngx_quic_update_flow(ngx_quic_stream_t *qs, uint64_t last);
+@@ -443,6 +444,16 @@
+         if ((id >> 2) >= qc->streams.client_max_streams_bidi) {
+             qc->error = NGX_QUIC_ERR_STREAM_LIMIT_ERROR;
+             return NULL;
++        }
++
++        /* Validate the incoming ID against the advertised limit first.
++         * The posted stream handler can share a packet with this grant. */
++        if (qc->streams.pending_bidi_credit) {
++            if (ngx_quic_grant_stream(c, 1) != NGX_OK) {
++                return NULL;
++            }
++
++            qc->streams.pending_bidi_credit = 0;
+         }
+ 
+         min_id = (qc->streams.client_streams_bidi << 2);
+@@ -1209,7 +1220,6 @@
+ ngx_quic_close_stream(ngx_quic_stream_t *qs)
+ {
+     ngx_connection_t       *pc;
+-    ngx_quic_frame_t       *frame;
+     ngx_quic_connection_t  *qc;
+ 
+     pc = qs->parent;
+@@ -1253,26 +1263,53 @@
+         return NGX_OK;
+     }
+ 
+-    if ((qs->id & NGX_QUIC_STREAM_SERVER_INITIATED) == 0) {
+-        frame = ngx_quic_alloc_frame(pc);
+-        if (frame == NULL) {
+-            return NGX_ERROR;
+-        }
+-
+-        frame->level = NGX_QUIC_ENCRYPTION_APPLICATION;
+-        frame->type = NGX_QUIC_FT_MAX_STREAMS;
+-
+-        if (qs->id & NGX_QUIC_STREAM_UNIDIRECTIONAL) {
+-            frame->u.max_streams.limit = ++qc->streams.client_max_streams_uni;
+-            frame->u.max_streams.bidi = 0;
+-
+-        } else {
+-            frame->u.max_streams.limit = ++qc->streams.client_max_streams_bidi;
+-            frame->u.max_streams.bidi = 1;
+-        }
+-
+-        ngx_quic_queue_frame(qc, frame);
+-    }
++    if (qs->id & NGX_QUIC_STREAM_SERVER_INITIATED) {
++        return NGX_OK;
++    }
++
++    if (qs->id & NGX_QUIC_STREAM_UNIDIRECTIONAL) {
++        return ngx_quic_grant_stream(pc, 0);
++    }
++
++    /* Hold only the last normal bidirectional close. There are still
++     * at least 127 usable IDs, so a single request need not trigger
++     * a standalone MAX_STREAMS packet and its ACK (RFC 9000, 4.6). */
++    if (qc->conf->defer_idle_stream_credit
++        && qs->send_state == NGX_QUIC_STREAM_SEND_DATA_RECVD
++        && (qs->recv_state == NGX_QUIC_STREAM_RECV_DATA_RECVD
++            || qs->recv_state == NGX_QUIC_STREAM_RECV_DATA_READ)
++        && qc->tp.initial_max_streams_bidi >= 128
++        && qc->streams.client_max_streams_bidi - qc->streams.client_streams_bidi
++           == qc->tp.initial_max_streams_bidi - 1)
++    {
++        qc->streams.pending_bidi_credit = 1;
++        return NGX_OK;
++    }
++
++    return ngx_quic_grant_stream(pc, 1);
++}
++
++
++static ngx_int_t
++ngx_quic_grant_stream(ngx_connection_t *c, ngx_uint_t bidi)
++{
++    ngx_quic_frame_t       *frame;
++    ngx_quic_connection_t  *qc;
++
++    qc = ngx_quic_get_connection(c);
++
++    frame = ngx_quic_alloc_frame(c);
++    if (frame == NULL) {
++        return NGX_ERROR;
++    }
++
++    frame->level = NGX_QUIC_ENCRYPTION_APPLICATION;
++    frame->type = NGX_QUIC_FT_MAX_STREAMS;
++    frame->u.max_streams.bidi = bidi;
++    frame->u.max_streams.limit = bidi ? ++qc->streams.client_max_streams_bidi
++                                      : ++qc->streams.client_max_streams_uni;
++
++    ngx_quic_queue_frame(qc, frame);
+ 
+     return NGX_OK;
+ }
