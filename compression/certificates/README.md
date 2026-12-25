@@ -31,6 +31,12 @@ cmp "$pair.br" "$work/replay.br"
 
 This works offline. To install a pair, follow the [hosting guide](../../server/README.md#certificates-and-dns). Hold the certificate and optimizer locks, back up the selected pair, preserve ownership and modes, test nginx and verify the message served on a fresh connection.
 
+## December 25 encodings
+
+[Verified handshake messages](../../measurements/deployment-20261225-transport.json) include 12 B of framing. Brotli stayed at 1,474 B on the main host and fell from 1,507 to 1,477 B on `www` and from 1,510 to 1,475 B on `tom.kimberlin.net`. For clients negotiating zlib the savings were 15, 11 and 14 B respectively.
+
+`python3 tools/reproduce-certificate-zlib.py dec25-zlib` rebuilds all three payloads from the archived public bodies and [DEFLATE plans](../../measurements/certificate-zlib-20261225-local.json). A new certificate needs a new plan.
+
 ## December 11 renewal
 
 The [offline comparison](../../measurements/certificate-20261211-local.json) started with a 2,216 B Certificate body. Removing the last certificate broke validation for a client trusting ISRG Root X2. I kept all three certificates.

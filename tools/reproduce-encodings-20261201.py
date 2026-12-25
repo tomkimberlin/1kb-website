@@ -195,7 +195,8 @@ def gzip_member(source, plan):
     literal, distance = canonical(lengths[:boundary]), canonical(lengths[boundary:])
     prefix = plan['fixedPrefixBytes']
     fixed = canonical([8]*144 + [9]*112 + [7]*24 + [8]*8)
-    parts = ['010', *(fixed[byte] for byte in source[:prefix]), fixed[256]]
+    # A zero prefix starts directly with the dynamic block.
+    parts = ['010', *(fixed[byte] for byte in source[:prefix]), fixed[256]] if prefix else []
     end = max(4, 1+max(i for i, symbol in enumerate(DEFLATE_ORDER) if cl[symbol]))
     parts.extend(('101', numeric(boundary-257, 5), numeric(len(lengths)-boundary-1, 5), numeric(end-4, 4)))
     parts.extend(numeric(cl[symbol], 3) for symbol in DEFLATE_ORDER[:end])

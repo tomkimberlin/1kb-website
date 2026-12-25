@@ -11,6 +11,12 @@ import brotli
 ROOT = Path(__file__).resolve().parents[1]
 CACHE = ROOT / 'compression/certificates'
 SAVED = {
+    '1201def0cac0c200f75af1319bfb865d7b4e60622a0c9cecc0ac72c903e0f985':
+        ('686693a07158c330ad4945f41bfdca188b955ec9782c8395429f25ae9f74f293',
+         'aefcb1f26e20cb6a79eb3f3e7f1d2090b599498d8a110a257b0fefbdd5310f23'),
+    '3e07008329bce3f17405eba4ce091cb871dd29b17028bf8847b6d3cc702f5f37':
+        ('204da36c026f122c6b31c5621c7aee594c3f1b995f09cf719060ea20e1c0fbe6',
+         'a5a8caad759d34037c105a9e5889c3d11b230a5ca1707d49505e8437e04fb0ed'),
     '3c331afe67915f400ff96642ac459dbd2c7ba8446a51b76b4c06d442f7df9f16':
         ('4dda67fb1adb9600953026ef7fb353ff61d3cdc42ffc446aead6f9121fdae19e',
          '584d00d844f335e4aa297604c41584cb444f245f2a557af2e8d8b86c5fc520f2'),
@@ -51,6 +57,25 @@ def decode_complete(encoded, expected_length):
 
 
 class SavedCertificateTests(unittest.TestCase):
+    def test_zlib_recipes_match_the_archived_bodies_and_framing(self):
+        codec = runpy.run_path(str(ROOT / 'tools/reproduce-certificate-zlib.py'))
+        hosts = json.loads(codec['RECORD'].read_text())['hosts']
+        self.assertEqual({row['host'] for row in hosts},
+                         {'tomkimberlin.com', 'www.tomkimberlin.com', 'tom.kimberlin.net'})
+        for row in hosts:
+            with self.subTest(host=row['host']):
+                stream = CACHE / (row['inputSha256'] + '.br')
+                body = decode_complete(stream.read_bytes(), row['rawBytes'])
+                encoded = codec['replay'](body, row)
+                self.assertEqual(len(encoded) + 12, row['messageBytesAfter'])
+                self.assertEqual(row['payloadBytesBefore'] + 12, row['messageBytesBefore'])
+                self.assertEqual(row['payloadBytesBefore'] - len(encoded), row['savedBytes'])
+                self.assertGreater(row['savedBytes'], 0)
+                with self.assertRaisesRegex(ValueError, 'body differs'):
+                    codec['replay'](body[:-1], row)
+                with self.assertRaisesRegex(ValueError, 'Result differs'):
+                    codec['replay'](body, {**row, 'zlibSha256After': '0' * 64})
+
     def test_exact_saved_streams_and_provenance(self):
         self.assertEqual({p.stem for p in CACHE.glob('*.br')}, set(SAVED))
         self.assertEqual({p.stem for p in CACHE.glob('*.json')}, set(SAVED))

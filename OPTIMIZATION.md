@@ -12,6 +12,19 @@ Every optimization had to preserve these minimum requirements:
 
 For a smaller file to win, it had to survive those checks. Occasionally the checks made a good case for a bigger file.
 
+## The packet that arrived after the page
+
+The biggest saving on December 25 came after the browser had the whole page. nginx sent a padded 1,472 B ping to find out how large the next datagram could be. Every compressed version of the page already fit in 1,200 B.
+
+I turned off that first size probe on this site. nginx now waits until the next request to return the last spare stream credit. It can also acknowledge packets together when they’re already waiting. In [three Brave visits](COMPARISON.md#fewer-packets-for-the-same-page), the median went from 29 datagrams to 14. A large download could take more packets with this setup.
+
+The HTML stayed at 1,872 B. Changing the order of the CSS and rewriting the counter callbacks gave the compressor better matches. With the old HTML, a new Brotli encoding alone got down to 714 B. With the edits it reached **694 B**. The [saved encoding choices](measurements/encoding-plan-20261225-transfer.json) reproduce the three files without rerunning the search.
+
+```sh
+git show 80978a10d5713abe9245ebccd0f9d20c0c9e96dc:index.html > dec25.html
+python3 tools/reproduce-page-parse.py dec25-encodings --input dec25.html --plan measurements/encoding-plan-20261225-transfer.json
+```
+
 ## A counter without a second request
 
 Putting a number in the HTML would change the bytes on every visit. I wanted to keep the precompressed files and the one-day cache. The number travels in the description of a Server Timing entry instead. A few lines of inline JavaScript read it from the navigation that already happened.

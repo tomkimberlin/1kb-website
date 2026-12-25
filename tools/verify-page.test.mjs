@@ -68,7 +68,7 @@ test('equivalent aliases preserve focused pixels and all twelve native Enter des
 });
 
 test('canonical host-root URL spellings preserve destinations and native Enter activation',optional,async t=>{
- const candidate=page.replace(anchorOpen,'<a href=https://EUTHENICS.com>').replace('href="mailto:','href="MAILTO:');
+ const candidate=page.replace(anchorOpen,'<a href=https://EUTHENICS.com>').replace(/(href=["']?)mailto:/,'$1MAILTO:');
  assert.notEqual(candidate,page);
  const result=await compare(t,candidate);
  assert.equal(result.code,0,result.stderr);
@@ -200,7 +200,7 @@ test('semantic attributes reject invisible accessibility regressions',optional,a
 
 test('the reflow comparison accepts only the intended accessibility changes',optional,async t=>{
  // Exercise the earlier five-paragraph layout without the later counter.
- const original=page.replace(/<div hidden id=e>.*?<\/div>/,'');
+ const original=page.replace(/<div (?:hidden id=e|id=e hidden)>.*?<\/div>/,'');
  const old=original.replace(' lang="en"','').replace('word-wrap:anywhere;','').replace('<main>','').replace('</main>','');
  const prepare=directory=>{
   writeFileSync(join(directory,'baseline.html'),old);
@@ -294,7 +294,9 @@ test('counters require navigation data and only a deliberate hello sends a POST'
      if(route.request().url()==='https://example.test/hi'){
       assert.equal(route.request().method(),'POST');
       posts++;
-      return route.fulfill({status:posts===1?503:200,body:posts===2?'invalid':'8'});
+      if(posts===3)return route.abort('failed');
+      const body=posts===2?'invalid':posts===4?'{"toString":null}':'8';
+      return route.fulfill({status:posts===1?503:200,body});
      }
      return route.fulfill({contentType:'text/html',headers:metric?{'Server-Timing':metric}:{},body:page});
     });
@@ -319,7 +321,7 @@ test('counters require navigation data and only a deliberate hello sends a POST'
      await tab.keyboard.press('Tab');
      await button.focus();
      assert(await button.evaluate(el=>el.matches(':focus-visible')&&getComputedStyle(el).outlineStyle!=='none'));
-     for(let i=1;i<=2;i++){
+     for(let i=1;i<=4;i++){
       await button.press('Enter');
       await tab.waitForFunction(()=>s.textContent==='Try again'&&!s.disabled);
       await checkRows(tab);
@@ -330,7 +332,7 @@ test('counters require navigation data and only a deliberate hello sends a POST'
      await tab.waitForFunction(()=>s.textContent==='Hi back!'&&s.disabled);
      assert.deepEqual(await outputs.allTextContents(),['123456789','8']);
      await checkRows(tab);
-     assert.equal(posts,3);
+     assert.equal(posts,5);
     }
     await tab.close();
    }

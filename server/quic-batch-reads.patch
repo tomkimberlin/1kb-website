@@ -1,0 +1,79 @@
+--- a/src/event/ngx_event.h
++++ b/src/event/ngx_event.h
+@@ -440,6 +440,8 @@
+ #if (NGX_DEBUG)
+     ngx_array_t   debug_connection;
+ #endif
++
++    ngx_flag_t    quic_batch_reads;
+ } ngx_event_conf_t;
+ 
+ 
+--- a/src/event/ngx_event.c
++++ b/src/event/ngx_event.c
+@@ -141,6 +141,13 @@
+       offsetof(ngx_event_conf_t, multi_accept),
+       NULL },
+ 
++    { ngx_string("quic_batch_reads"),
++      NGX_EVENT_CONF|NGX_CONF_FLAG,
++      ngx_conf_set_flag_slot,
++      0,
++      offsetof(ngx_event_conf_t, quic_batch_reads),
++      NULL },
++
+     { ngx_string("accept_mutex"),
+       NGX_EVENT_CONF|NGX_CONF_FLAG,
+       ngx_conf_set_flag_slot,
+@@ -1267,6 +1274,7 @@
+     ecf->connections = NGX_CONF_UNSET_UINT;
+     ecf->use = NGX_CONF_UNSET_UINT;
+     ecf->multi_accept = NGX_CONF_UNSET;
++    ecf->quic_batch_reads = NGX_CONF_UNSET;
+     ecf->accept_mutex = NGX_CONF_UNSET;
+     ecf->accept_mutex_delay = NGX_CONF_UNSET_MSEC;
+     ecf->name = (void *) NGX_CONF_UNSET;
+@@ -1366,6 +1374,7 @@
+     ngx_conf_init_ptr_value(ecf->name, event_module->name->data);
+ 
+     ngx_conf_init_value(ecf->multi_accept, 0);
++    ngx_conf_init_value(ecf->quic_batch_reads, 0);
+     ngx_conf_init_value(ecf->accept_mutex, 0);
+     ngx_conf_init_msec_value(ecf->accept_mutex_delay, 500);
+ 
+--- a/src/event/quic/ngx_event_quic_udp.c
++++ b/src/event/quic/ngx_event_quic_udp.c
+@@ -32,6 +32,7 @@
+     struct sockaddr    *sockaddr, *local_sockaddr;
+     ngx_listening_t    *ls;
+     ngx_event_conf_t   *ecf;
++    ngx_uint_t          batch;
+     ngx_connection_t   *c, *lc;
+     ngx_quic_socket_t  *qsock;
+     static u_char       buffer[NGX_QUIC_MAX_UDP_PAYLOAD_SIZE];
+@@ -53,6 +54,15 @@
+     if (!(ngx_event_flags & NGX_USE_KQUEUE_EVENT)) {
+         ev->available = ecf->multi_accept;
+     }
++
++    /*
++     * On level-triggered epoll listeners, read at most three queued
++     * datagrams before servicing posted events. This lets a split Initial
++     * share an ACK and a request share the control packet. Never wait for
++     * another datagram. Explicit multi_accept and kqueue keep their loops.
++     */
++    batch = (ecf->quic_batch_reads && (ngx_event_flags & NGX_USE_EPOLL_EVENT))
++            ? 3 : 1;
+ 
+     lc = ev->data;
+     ls = lc->listening;
+@@ -344,8 +354,8 @@
+             ev->available -= n;
+         }
+ 
+-    } while (ev->available);
++    } while (ev->available || --batch);
+ }
+ 
+ 
+ static void

@@ -1,0 +1,136 @@
+--- a/src/http/v2/ngx_http_v2.h
++++ b/src/http/v2/ngx_http_v2.h
+@@ -74,6 +74,7 @@
+     ngx_uint_t                       concurrent_streams;
+     size_t                           preread_size;
+     ngx_uint_t                       streams_index_mask;
++    ngx_flag_t                       batch_ticket;
+ } ngx_http_v2_srv_conf_t;
+ 
+ 
+--- a/src/http/v2/ngx_http_v2_module.c
++++ b/src/http/v2/ngx_http_v2_module.c
+@@ -78,6 +78,13 @@
+       ngx_conf_set_flag_slot,
+       NGX_HTTP_SRV_CONF_OFFSET,
+       offsetof(ngx_http_v2_srv_conf_t, enable),
++      NULL },
++
++    { ngx_string("http2_batch_ticket"),
++      NGX_HTTP_MAIN_CONF|NGX_HTTP_SRV_CONF|NGX_CONF_FLAG,
++      ngx_conf_set_flag_slot,
++      NGX_HTTP_SRV_CONF_OFFSET,
++      offsetof(ngx_http_v2_srv_conf_t, batch_ticket),
+       NULL },
+ 
+     { ngx_string("http2_recv_buffer_size"),
+@@ -320,6 +327,7 @@
+     }
+ 
+     h2scf->enable = NGX_CONF_UNSET;
++    h2scf->batch_ticket = NGX_CONF_UNSET;
+ 
+     h2scf->pool_size = NGX_CONF_UNSET_SIZE;
+ 
+@@ -340,6 +348,7 @@
+     ngx_http_v2_srv_conf_t *conf = child;
+ 
+     ngx_conf_merge_value(conf->enable, prev->enable, 0);
++    ngx_conf_merge_value(conf->batch_ticket, prev->batch_ticket, 0);
+ 
+     ngx_conf_merge_size_value(conf->pool_size, prev->pool_size, 4096);
+ 
+--- a/src/event/ngx_event_openssl.h
++++ b/src/event/ngx_event_openssl.h
+@@ -149,6 +149,7 @@
+     unsigned                    early_preread:1;
+     unsigned                    write_blocked:1;
+     unsigned                    sni_accepted:1;
++    unsigned                    batch_ticket:1;
+ };
+ 
+ 
+--- a/src/http/modules/ngx_http_ssl_module.c
++++ b/src/http/modules/ngx_http_ssl_module.c
+@@ -548,6 +548,15 @@
+     {
+         return SSL_TLSEXT_ERR_ALERT_FATAL;
+     }
++
++#if (NGX_LINUX && NGX_HTTP_V2 && defined TLS1_3_VERSION)
++    if (*outlen == 2 && (*out)[0] == 'h' && (*out)[1] == '2'
++        && SSL_version(ssl_conn) == TLS1_3_VERSION)
++    {
++        h2scf = ngx_http_get_module_srv_conf(hc->conf_ctx, ngx_http_v2_module);
++        c->ssl->batch_ticket = h2scf->batch_ticket;
++    }
++#endif
+ 
+     ngx_log_debug2(NGX_LOG_DEBUG_HTTP, c->log, 0,
+                    "SSL ALPN selected: %*s", (size_t) *outlen, *out);
+--- a/src/event/ngx_event_openssl.c
++++ b/src/event/ngx_event_openssl.c
+@@ -2547,6 +2547,10 @@
+ ngx_ssl_handshake_handler(ngx_event_t *ev)
+ {
+     ngx_connection_t  *c;
++#if (NGX_LINUX)
++    ngx_socket_t       fd;
++    ngx_atomic_uint_t  number;
++#endif
+ 
+     c = ev->data;
+ 
+@@ -2558,12 +2562,47 @@
+         return;
+     }
+ 
+-    if (ngx_ssl_handshake(c) == NGX_AGAIN) {
+-        return;
+-    }
+-
+-    c->ssl->handler(c);
++#if (NGX_LINUX)
++    /*
++     * Only after ALPN selects h2. Let a TLS 1.3 ticket and any immediately
++     * available response share a TCP segment. Hold no cork across an event
++     * wait, even if the client sends a partial record or waits for SETTINGS.
++     * Keep this local: HTTP/2 copies the transport flags into each stream.
++     */
++    fd = (ngx_socket_t) -1;
++    number = c->number;
++
++    if (!ev->write && c->ssl->batch_ticket && !c->ssl->handshaked
++        && !c->ssl->try_early_data && !c->ssl->in_early && !c->ssl->in_ocsp
++        && c->type == SOCK_STREAM && !c->shared
++        && c->tcp_nodelay == NGX_TCP_NODELAY_SET
++        && c->tcp_nopush == NGX_TCP_NOPUSH_UNSET
++        && ngx_tcp_nopush(c->fd) == 0)
++    {
++        fd = c->fd;
++    }
++#endif
++
++    if (ngx_ssl_handshake(c) != NGX_AGAIN) {
++        c->ssl->handler(c);
++    }
++
++#if (NGX_LINUX)
++    /* The callback may close or recycle the accepted connection slot. */
++    if (fd != (ngx_socket_t) -1 && c->fd == fd && c->number == number) {
++        while (ngx_tcp_push(fd) == -1) {
++            if (ngx_socket_errno == NGX_EINTR) {
++                continue;
++            }
++
++            /* The HTTP/2 output path will retry the pending push. */
++            c->tcp_nopush = NGX_TCP_NOPUSH_SET;
++            ngx_connection_error(c, ngx_socket_errno, ngx_tcp_push_n " failed");
++            break;
++        }
++    }
++#endif
+ }
+ 
+ 
+ ssize_t

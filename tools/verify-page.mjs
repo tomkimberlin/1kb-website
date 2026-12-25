@@ -15,6 +15,7 @@ const {values} = parseArgs({options: {
   // A single existing matrix case keeps adversarial regression fixtures focused.
   case: {type: 'string'},
   // Compare the original page directly with the intentional accessibility update.
+  'compact-counter': {type: 'boolean', default: false},
   'regular-button': {type: 'boolean', default: false},
   'even-lines': {type: 'boolean', default: false},
   'add-hi': {type: 'boolean', default: false},
@@ -80,9 +81,17 @@ if(values['regular-button']) {
     .replace('href=mailto:tomkimberlin@gmail.com','href="mailto:tomkimberlin@gmail.com"')
     .replace(styledCounter,regularCounter));
 }
+// For the transfer-only update render both sources as served. Require
+// the exact reviewed script on each side before comparing their pixels.
+const compactCounter=`<div id=e hidden><p>Page views: <output id=a></output><p>Hellos: <output id=b></output> <button style=font:inherit;height:1.5em;vertical-align:top;line-height:1 id=s>Say hi!</button><script>performance.getEntriesByType("navigation")[0]?.serverTiming?.forEach(r=>r.name=="v"&&(s.onclick=r=>(s.disabled=1,fetch("/hi",{method:"POST"}).then(r=>r.ok?r.json():Promise.reject()).then(r=>(s.textContent="Hi back!",b.value=r)).catch(r=>(s.disabled=0,s.textContent="Try again"))),e.hidden=0,[a.value,b.value]=r.description.split(".")))</script></div>`;
+const compact=sources.baseline.includes(compactCounter);
 const regular=sources.baseline.includes(regularCounter);
+if(values['compact-counter']) {
+  assert(regular && sources.baseline===baselineInput && !upgrade,'Expected the previous native button');
+  assert(sources.candidate.includes(compactCounter),'Expected the compact counter');
+}
 const styled=sources.baseline.includes(styledCounter);
-const hasHi=regular||styled||sources.baseline.includes(counter);
+const hasHi=compact||regular||styled||sources.baseline.includes(counter);
 const hasCounter=hasHi||sources.baseline.includes(views);
 const linkCount=[...sources.baseline.toString().matchAll(/<a\s+href=/gi)].length;
 const sha256=bytes=>createHash('sha256').update(bytes).digest('hex');
@@ -269,7 +278,9 @@ try {
       assert.equal(state.links.length,linkCount,name);
       assert.equal(state.scripts,hasCounter?1:0,name+' unexpected script elements');
       if(hasCounter) {
-       assert(sources[version].includes(regular?regularCounter:styled?styledCounter:hasHi?counter:views),name+' counter changed');
+       const useCompact=compact || (version==='candidate' && values['compact-counter']);
+       const expected=useCompact?compactCounter:regular?regularCounter:styled?styledCounter:hasHi?counter:views;
+       assert(sources[version].includes(expected),name+' counter changed');
        assert(state.text.endsWith(styled?'Page views: 123456 Hellos: 789 · Say hi!':hasHi?'Page views: 123456 Hellos: 789 Say hi!':'Page views: 123456'),name+' missing page views');
       }
       assert.deepEqual(state.inlineHandlers,[],name+' unexpected inline event handlers');
@@ -369,7 +380,7 @@ try {
  }
  const report={measuredAt:new Date().toISOString(),verifierSha256,handlerSha256,scope:(values['regular-button']?'Restored original spacing and equivalent serialization. Each counter occupies one paragraph, with a native button one line high. ':values['even-lines']?'Applied the line and button styles, separator, doctype case and optional quote changes to the prior page. ':values['add-hi']?'Replaced only the view counter with both totals and the button. Fixed counts of 123456 and 789. ':values['add-counter']?'Compared to the previous page with only the counter added. Both received a fixed six-digit view count. ':values['add-garden']?'Added the garden link to the reference paragraph. ':'')+(updateProjects?'Compared against the prior HTML with the approved four-project paragraph substituted. ':'')+(upgrade?'Added English, a main landmark and emergency wrapping. All other semantic attributes matched. ':'')+'Local browser comparison; all unexpected requests are blocked. HTTP Enter probes receive intercepted local 204 responses after verifying each destination; native mailto activation is intercepted synchronously and checked as a trusted keyboard click without launching a mail client. No public deployment or network-weight measurement.',
   baseline:{htmlBytes:baselineInput.length,htmlSha256:sha256(baselineInput)},
-  ...(values['regular-button']||values['even-lines']||values['add-hi']||values['add-counter']?{counterReferenceSha256:sha256(sources.baseline)}:{}),
+  ...(values['compact-counter']||values['regular-button']||values['even-lines']||values['add-hi']||values['add-counter']?{counterReferenceSha256:sha256(sources.baseline)}:{}),
   ...(updateProjects||values['add-garden']?{projectReferenceSha256:sha256(sources.baseline)}:{}),
   candidate:{htmlBytes:sources.candidate.length,htmlSha256:sha256(sources.candidate)},cases};
  writeFileSync(join(output,'report.json'),JSON.stringify(report,null,2)+'\n');

@@ -1,0 +1,176 @@
+{
+  "url": "https://tomkimberlin.com/",
+  "method": {
+    "client": "Fresh Brave Origin 158, 390 × 844, JavaScript enabled, valid TLS, one uncached GET with counters and 12 links. No redirects, subrequests or taps. Routes rotated. Close 750 ms after Network.loadingFinished.",
+    "scope": "Each row is one visit. B denotes bytes. Totals include both directions. Each median uses its own column, including per-visit totals. Excludes DNS and link framing. CDP counts just the document response. Setup and ToDocument are cumulative NetLog counts, the latter through the final response data frame. Total includes visible shutdown traffic. Later peer packets can be missed.",
+    "direct": "HTTP/2 socket bytes from SSL_CONNECT start. TLS setup ends at SSL_CONNECT completion. TLS total includes setup, all HTTP/2 bytes, the session ticket and record overhead. No direct TCP capture.",
+    "hop": "Separate HTTP/2 visits via an opaque CONNECT relay. IPv4 counts only its public leg from SYN through shutdown plus 1 s observation, zero capture drops. TLS streams matched end to end. Relay timing and segmentation may differ. MTU 1500 estimates split large offloaded payloads, repeating IP and TCP headers. Neither count establishes physical packet boundaries. Post-handshake counts include server TCP segments with payload after the handshake. The first payload includes the TLS session ticket.",
+    "h3": "Forced HTTP/3, one datagram per UDP NetLog event. Add 28 B per datagram to estimate unfragmented IPv4. Setup ends at CRYPTO_HANDSHAKE_COMPLETE and may include stream traffic. Server PING counts exclude the 1,472 B probes listed separately."
+  },
+  "before": {
+    "direct": {
+      "columns": [
+        "cdpB",
+        "helloB",
+        "tlsSetupB",
+        "h2B",
+        "ticketAndRecordsB",
+        "tlsToDocumentB",
+        "tlsUpB",
+        "tlsDownB",
+        "tlsTotalB"
+      ],
+      "rows": [
+        [836, 1734, 4650, 1394, 203, 6247, 2398, 3849, 6247],
+        [836, 1766, 4680, 1394, 181, 6255, 2430, 3825, 6255],
+        [836, 1734, 4649, 1394, 181, 6224, 2398, 3826, 6224],
+        [836, 1830, 4745, 1394, 181, 6320, 2494, 3826, 6320],
+        [836, 1798, 4713, 1394, 181, 6288, 2462, 3826, 6288]
+      ],
+      "median": [836, 1766, 4680, 1394, 181, 6255, 2430, 3826, 6255]
+    },
+    "hop": {
+      "columns": [
+        "cdpB",
+        "helloB",
+        "tlsSetupB",
+        "h2B",
+        "ticketAndRecordsB",
+        "tlsToDocumentB",
+        "tlsUpB",
+        "tlsDownB",
+        "tlsTotalB",
+        "observedPackets",
+        "observedIpB",
+        "mtu1500Packets",
+        "mtu1500IpB",
+        "repeatDataB",
+        "firstPostHandshakeB",
+        "postHandshakePackets"
+      ],
+      "rows": [
+        [836, 1798, 4712, 1394, 159, 6234, 2462, 3803, 6265, 19, 7269, 20, 7321, 0, 71, 2],
+        [836, 1798, 4712, 1394, 159, 6234, 2462, 3803, 6265, 18, 7217, 19, 7269, 0, 71, 2],
+        [836, 1830, 4744, 1394, 181, 6319, 2494, 3825, 6319, 20, 7375, 21, 7427, 0, 71, 3],
+        [836, 1798, 4712, 1394, 159, 6234, 2462, 3803, 6265, 18, 7217, 19, 7269, 0, 71, 2],
+        [836, 1766, 4681, 1394, 181, 6225, 2430, 3826, 6256, 18, 7208, 20, 7312, 0, 71, 3]
+      ],
+      "median": [836, 1798, 4712, 1394, 159, 6234, 2462, 3803, 6265, 18, 7217, 20, 7312, 0, 71, 2]
+    },
+    "h3": {
+      "columns": [
+        "cdpB",
+        "datagramsSetup",
+        "udpSetupB",
+        "ipSetupB",
+        "datagramsToDocument",
+        "udpToDocumentB",
+        "ipToDocumentB",
+        "datagramsTotal",
+        "udpTotalB",
+        "ipTotalB",
+        "udpUpB",
+        "udpDownB",
+        "paddingB",
+        "serverPings",
+        "server1472Pings",
+        "lost",
+        "retransmissionSends"
+      ],
+      "rows": [
+        [804, 12, 7222, 7558, 15, 8661, 9081, 29, 10557, 11369, 4782, 5775, 3287, 6, 1, 0, 0],
+        [804, 12, 7217, 7553, 15, 8656, 9076, 27, 10512, 11268, 4779, 5733, 3317, 4, 1, 0, 0],
+        [804, 11, 7171, 7479, 15, 8662, 9082, 29, 10558, 11370, 4782, 5776, 3292, 6, 1, 0, 0]
+      ],
+      "median": [804, 12, 7217, 7553, 15, 8661, 9081, 29, 10557, 11369, 4782, 5775, 3292, 6, 1, 0, 0]
+    },
+    "datesUTC": [
+      "2026-12-25"
+    ],
+    "htmlB": 1872,
+    "brB": 733
+  },
+  "after": {
+    "direct": {
+      "columns": [
+        "cdpB",
+        "helloB",
+        "tlsSetupB",
+        "h2B",
+        "ticketAndRecordsB",
+        "tlsToDocumentB",
+        "tlsUpB",
+        "tlsDownB",
+        "tlsTotalB"
+      ],
+      "rows": [
+        [797, 1830, 4745, 1355, 181, 6281, 2494, 3787, 6281],
+        [797, 1830, 4744, 1355, 181, 6280, 2494, 3786, 6280],
+        [797, 1766, 4681, 1355, 181, 6217, 2430, 3787, 6217],
+        [797, 1766, 4681, 1355, 181, 6217, 2430, 3787, 6217],
+        [797, 1798, 4713, 1355, 181, 6249, 2462, 3787, 6249]
+      ],
+      "median": [797, 1798, 4713, 1355, 181, 6249, 2462, 3787, 6249]
+    },
+    "hop": {
+      "columns": [
+        "cdpB",
+        "helloB",
+        "tlsSetupB",
+        "h2B",
+        "ticketAndRecordsB",
+        "tlsToDocumentB",
+        "tlsUpB",
+        "tlsDownB",
+        "tlsTotalB",
+        "observedPackets",
+        "observedIpB",
+        "mtu1500Packets",
+        "mtu1500IpB",
+        "repeatDataB",
+        "firstPostHandshakeB",
+        "postHandshakePackets"
+      ],
+      "rows": [
+        [797, 1766, 4681, 1355, 181, 6217, 2430, 3787, 6217, 20, 7273, 21, 7325, 0, 108, 2],
+        [797, 1798, 4712, 1355, 181, 6248, 2462, 3786, 6248, 19, 7252, 20, 7304, 0, 108, 2],
+        [797, 1798, 4713, 1355, 181, 6249, 2462, 3787, 6249, 17, 7149, 19, 7253, 0, 108, 2],
+        [797, 1734, 4648, 1355, 159, 6131, 2398, 3764, 6162, 18, 7114, 19, 7166, 0, 914, 1],
+        [797, 1830, 4744, 1355, 181, 6280, 2494, 3786, 6280, 19, 7284, 20, 7336, 0, 108, 2]
+      ],
+      "median": [797, 1798, 4712, 1355, 181, 6248, 2462, 3786, 6248, 19, 7252, 20, 7304, 0, 108, 2]
+    },
+    "h3": {
+      "columns": [
+        "cdpB",
+        "datagramsSetup",
+        "udpSetupB",
+        "ipSetupB",
+        "datagramsToDocument",
+        "udpToDocumentB",
+        "ipToDocumentB",
+        "datagramsTotal",
+        "udpTotalB",
+        "ipTotalB",
+        "udpUpB",
+        "udpDownB",
+        "paddingB",
+        "serverPings",
+        "server1472Pings",
+        "lost",
+        "retransmissionSends"
+      ],
+      "rows": [
+        [765, 9, 7069, 7321, 12, 8474, 8810, 14, 8579, 8971, 4560, 4019, 1849, 0, 0, 0, 0],
+        [765, 9, 7071, 7323, 12, 8476, 8812, 14, 8581, 8973, 4561, 4020, 1924, 0, 0, 0, 0],
+        [765, 9, 7070, 7322, 12, 8470, 8806, 14, 8575, 8967, 4560, 4015, 1825, 0, 0, 0, 0]
+      ],
+      "median": [765, 9, 7070, 7322, 12, 8474, 8810, 14, 8579, 8971, 4560, 4019, 1849, 0, 0, 0, 0]
+    },
+    "datesUTC": [
+      "2026-12-25"
+    ],
+    "htmlB": 1872,
+    "brB": 694
+  }
+}

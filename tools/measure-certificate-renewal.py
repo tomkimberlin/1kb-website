@@ -53,6 +53,10 @@ def inside():
 def sources():
     import brotli
     cache = ROOT / 'compression/certificates'
+    # A renewed chain has a new identity and may postdate the reference.
+    archived = set(subprocess.check_output([
+        'git', '-C', ROOT, 'ls-tree', '-r', '--name-only', PREVIOUS_CACHE, 'compression/certificates',
+    ], text=True).splitlines())
     for file in sorted(cache.glob('*.br')):
         identity = file.stem
         body = brotli.decompress(file.read_bytes())
@@ -68,12 +72,14 @@ def sources():
             offset += 2
             blocks.append(ssl.DER_cert_to_PEM_cert(der))
         saved = {'repository': {'br': file.read_bytes(), 'json': file.with_suffix('.json').read_bytes()}}
-        previous = {}
-        for suffix in ('br', 'json'):
-            path = file.with_suffix('.' + suffix).relative_to(ROOT)
-            previous[suffix] = subprocess.check_output(['git', '-C', ROOT, 'show', f'{PREVIOUS_CACHE}:{path}'])
-        if previous['br'] != saved['repository']['br']:
-            saved['firstDecember'] = previous
+        paths = {ext: file.with_suffix('.' + ext).relative_to(ROOT).as_posix() for ext in ('br', 'json')}
+        if archived.intersection(paths.values()):
+            if not archived.issuperset(paths.values()):
+                raise ValueError(f'Incomplete reference pair for {identity}')
+            previous = {ext: subprocess.check_output(['git', '-C', ROOT, 'show', f'{PREVIOUS_CACHE}:{path}'])
+                        for ext, path in paths.items()}
+            if previous['br'] != saved['repository']['br']:
+                saved['firstDecember'] = previous
         yield identity, ''.join(blocks), body, saved
     for label, file in [('repositoryFixture', 'certificate-cache.pem'), ('syntheticChain', 'certificate-renewal-synthetic.pem')]:
         pem = (ROOT / 'tools/fixtures' / file).read_text()

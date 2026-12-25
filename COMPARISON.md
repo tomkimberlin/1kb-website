@@ -3,12 +3,33 @@
 <!-- comparison:current:start -->
 ## Latest verified page
 
-On 2026-12-15, the [live responses](measurements/deployment-20261215-regular.json) matched the [local build](measurements/page-20261215-regular-local.json) byte for byte. The bodies measured **1,872 B HTML, 733 B Brotli, 978 B gzip and 966 B deflate**. The transfer measurements below also account for delivery overhead.
+On 2026-12-25, the [live responses](measurements/deployment-20261225-transfer.json) matched the [local build](measurements/page-20261225-transfer-local.json) byte for byte. The bodies measured **1,872 B HTML, 694 B Brotli, 951 B gzip and 939 B deflate**. The transfer measurements below also account for delivery overhead.
 <!-- comparison:current:end -->
+
+## Fewer packets for the same page
+
+On December 25, 2026, all three forced HTTP/3 visits finished in 14 datagrams. Previously they took 29, 27 and 29. The median saving through close was 2,398 B (21%). By the last byte of the page, the saving was 271 B.
+
+| Median per visit | Before | After |
+| --- | ---: | ---: |
+| Brotli body | 733 B | 694 B |
+| Gzip body | 978 B | 951 B |
+| Deflate body | 966 B | 939 B |
+| Brave HTTP/2 document response | 836 B | 797 B |
+| Brave HTTP/3 through the page | 15 datagrams · 9,081 B | 12 datagrams · 8,810 B |
+| Brave HTTP/3 through close | 29 datagrams · 11,369 B | 14 datagrams · 8,971 B |
+| Club probe, HTTP/2 TLS through the page | 5,982 B | 5,944 B |
+| Club probe, estimated IPv4/TCP through close plus DNS | 7,726 B | 7,584 B |
+
+The [Brave 158 samples](measurements/wire-20261225-transfer.json) used fresh profiles and a 750 ms pause before close. HTTP/3 counts UDP in both directions plus 28 B per datagram for IPv4 and UDP, excluding DNS. No losses were reported. The [Club probe](measurements/club/20261225T225553Z.json) made three fresh connections per version. A separate three-run recheck supplies the README chart.
+
+The HTTP/2 packet result varied. Five direct Brave visits per version used a median 6,255 B and 6,249 B of TLS respectively. The median ClientHello grew by 32 B. Through a relay, the estimated packet count at a 1,500 B MTU stayed at 20. The [isolated test](measurements/transfer-20261225-isolated.json) shows when a ticket can share a packet with the page.
+
+[Three cached returns](measurements/transfer-20261225-transfer.json) transferred 0 B on each version. Chromium and WebKit kept the native 27 px button and 45 px paragraph spacing at 320 px. For the [pixel comparison](measurements/browser-20261225-transfer-local.json), save [the old page](https://github.com/tomkimberlin/1kb-website/blob/f55cadfee4bf38755d1938772baadfe090f8cce5/index.html) as `before.html` and run `npm run test:browser -- --baseline before.html --compact-counter`.
 
 ## A button one line high
 
-On December 15, 2026, I restored the original paragraph margins. The email address, page views and hellos sit 45 px apart. Wrapped lines stay 27 px apart. At 320 px wide, [Chromium and WebKit](measurements/transfer-20261215-regular.json) both measured a 27 px native button.
+On December 15, 2026, I restored the original paragraph margins. The [local build](measurements/page-20261215-regular-local.json) matched the [live page](measurements/deployment-20261215-regular.json). The email address, page views and hellos sit 45 px apart. Wrapped lines stay 27 px apart. At 320 px wide, [Chromium and WebKit](measurements/transfer-20261215-regular.json) both measured a 27 px native button.
 
 | Median bytes including the page | Link styling | Native button |
 | --- | ---: | ---: |
@@ -232,18 +253,18 @@ In [24 paired browser trials per profile](measurements/audit-20261211-brotli-loc
 <!-- club:latest:start -->
 ## Latest 1KB Club comparison
 
-Our probe tried three fresh connections per site on 2026-12-15. This is separate from the 1KB Club scanner. Both columns subtract the full encoded body and show the median and range in bytes.
+Our probe tried three fresh connections per site on 2026-12-25. This is separate from the 1KB Club scanner. Both columns subtract the full encoded body and show the median and range in bytes.
 
 | Website | TLS through first page | Estimated TCP/IP + DNS through close |
 | --- | ---: | ---: |
-| [This website](https://tomkimberlin.com/) | 5,250 (5,249–5,250) | 6,942 (6,890–6,993) |
+| [This website](https://tomkimberlin.com/) | 5,250 (5,250–5,250) | 6,890 (6,890–6,890) |
 | [pba.im/200B](https://pba.im/200B) | 3/3 failed (Certificate check failed) | — |
-| [cv.btxx.org](https://cv.btxx.org/) | 7,642 (7,641–7,671) | 9,958 (9,957–9,999) |
-| [5.vg](https://5.vg/) | 7,251 (7,251–7,251) | 9,048 (8,996–9,100) |
-| [1k.lom.me](https://1k.lom.me/) | 8,894 (8,894–8,895) | 11,049 (11,048–11,100) |
-| [hi.mrkrk.me](https://hi.mrkrk.me/) | 6,773 (6,772–6,773) | 8,712 (8,649–8,773) |
+| [cv.btxx.org](https://cv.btxx.org/) | 6,671 (6,671–6,693) | 8,506 (8,506–8,632) |
+| [5.vg](https://5.vg/) | 7,252 (7,252–7,252) | 9,101 (9,049–9,101) |
+| [1k.lom.me](https://1k.lom.me/) | 9,140 (9,140–9,140) | 11,346 (11,346–11,346) |
+| [hi.mrkrk.me](https://hi.mrkrk.me/) | 6,771 (6,770–6,772) | 8,543 (8,542–8,596) |
 
-[Samples and client image](measurements/club/20261215T193420Z.json). Earlier tables below retain their original measurements.
+[Samples and client image](measurements/club/20261225T225553Z.json). Earlier tables below retain their original measurements.
 <!-- club:latest:end -->
 
 ## What a visit cost on December 11, 2026
