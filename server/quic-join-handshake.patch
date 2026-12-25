@@ -1,0 +1,99 @@
+--- a/src/event/quic/ngx_event_quic_frames.c
++++ b/src/event/quic/ngx_event_quic_frames.c
+@@ -292,6 +292,76 @@
+ 
+         ngx_quic_free_frame(c, f);
+     } while (1);
++}
++
++
++/* Only join the first four fresh, independently owned Handshake buffers.
++ * Packet splitting, revert and loss still use the ordinary frame chains.
++ * Serialized frames retain pkt_need_ack, even after a failed send. */
++static ngx_uint_t
++ngx_quic_join_handshake(ngx_quic_send_ctx_t *ctx, ngx_quic_frame_t *frame)
++{
++    size_t             len;
++    ngx_uint_t         n;
++    ngx_buf_t         *b;
++    ngx_chain_t       *cl, **last;
++    ngx_quic_frame_t  *prev;
++
++    if (ngx_queue_empty(&ctx->frames) || frame->pkt_need_ack || frame->len
++        || frame->data == NULL || frame->data->next != NULL
++        || ctx->crypto_sent > NGX_QUIC_BUFFER_SIZE
++        || frame->u.crypto.offset >= ctx->crypto_sent
++        || frame->u.crypto.length != ctx->crypto_sent - frame->u.crypto.offset)
++    {
++        return 0;
++    }
++
++    prev = ngx_queue_data(ngx_queue_last(&ctx->frames), ngx_quic_frame_t, queue);
++
++    if (prev->type != NGX_QUIC_FT_CRYPTO || prev->level != frame->level
++        || prev->pkt_need_ack || prev->u.crypto.offset != 0
++        || prev->u.crypto.length != frame->u.crypto.offset || !prev->data)
++    {
++        return 0;
++    }
++
++    len = 0;
++    last = &prev->data;
++
++    for (n = 0; n < 4; n++) {
++        cl = *last ? *last : frame->data;
++        b = cl->buf;
++
++        if (b == NULL || b->tag != (ngx_buf_tag_t) &ngx_quic_alloc_buf
++            || b->shadow != b || b->num != 1 || b->sync
++            || b->pos != b->start || b->last <= b->pos || b->last > b->end)
++        {
++            return 0;
++        }
++
++        if (*last == NULL) {
++            if (len != prev->u.crypto.length
++                || (size_t) (b->last - b->pos) != frame->u.crypto.length)
++            {
++                return 0;
++            }
++
++            *last = cl;
++            frame->data = NULL;
++            prev->u.crypto.length = ctx->crypto_sent;
++            prev->len = ngx_quic_create_frame(NULL, prev);
++            return 1;
++        }
++
++        if (b == frame->data->buf) {
++            return 0;
++        }
++
++        len += b->last - b->pos;
++        last = &cl->next;
++    }
++
++    return 0;
+ }
+ 
+ 
+@@ -302,10 +372,16 @@
+ 
+     ctx = ngx_quic_get_send_ctx(qc, frame->level);
+ 
+-    ngx_queue_insert_tail(&ctx->frames, &frame->queue);
++    if (frame->type == NGX_QUIC_FT_CRYPTO
++        && frame->level == NGX_QUIC_ENCRYPTION_HANDSHAKE
++        && !qc->closing && ngx_quic_join_handshake(ctx, frame))
++    {
++        ngx_quic_free_frame(qc->push.data, frame);
+ 
+-    frame->len = ngx_quic_create_frame(NULL, frame);
+-    /* always succeeds */
++    } else {
++        ngx_queue_insert_tail(&ctx->frames, &frame->queue);
++        frame->len = ngx_quic_create_frame(NULL, frame);
++    }
+ 
+     if (qc->closing) {
+         return;
