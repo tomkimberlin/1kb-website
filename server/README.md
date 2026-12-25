@@ -27,6 +27,8 @@ npm run verify:alias -- --public-pages
 
 Run `python3 tools/test_deployment.py` for offline deployment regressions. Page deployment leaves images, host scripts and the Unraid template alone.
 
+The December 25 configuration needs the patched nginx image. Upgrade the image with the previous page active, then deploy the page. To roll back both, restore the previous page and configuration **before** starting the previous image. It cannot parse the new directives. Stop nginx gracefully with `QUIT` and confirm both counters persisted before switching containers.
+
 ## Recovery
 
 **After a timeout**, inspect the actual service state before retrying. Docker may still be completing a request after the client exits. Bound the normal operation, then let ownership checks, cleanup and rollback finish after TERM. An outer kill timer can interrupt recovery.
@@ -142,6 +144,8 @@ In an isolated copy of the deployed image, the first navigation returned 1. Afte
 The isolated hello test sent ten concurrent POSTs per batch. The first navigation after reload showed 23 views and 10 hellos. After a clean restart it showed 45 and 20. GETs and cross-origin POSTs to `/hi` left the totals alone. Use a disposable state directory for this test.
 
 ## Deployment records
+
+The December 25 [runtime and certificate checks](../measurements/deployment-20261225-transport.json) cover the switch to `onekb-nginx:20261225-timing`, both persistent totals and the new compressed messages. The [page deployment](../measurements/deployment-20261225-transfer.json) then enabled the [packet settings](../TRANSPORT.md#small-page-packet-tests) and served the 694 B body.
 
 The [Algorithmic Garden release](../measurements/deployment-20261214-garden.json) added the fifth project on December 14. The server image stayed the same.
 

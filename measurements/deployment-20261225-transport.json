@@ -1,0 +1,128 @@
+{
+  "runtime": {
+    "startedAt": "2026-12-25T22:52:10Z",
+    "verifiedAt": "2026-12-25T22:53:09Z",
+    "source": "120c22d4db4279832ff3529d4425ead70043f396",
+    "settingsEquivalent": true,
+    "running": true,
+    "originalImage": "sha256:db1e1350597206eed1ac1ed2d4ed620e6cd318127bd68ec8ef6b04b5a0555358",
+    "candidateImage": "sha256:d838b345e13cf7821b7f39885cb9f38cb5c5cda2339516f396ce6d9d6ad2e1f8",
+    "originalTag": "onekb-nginx:20261202-nginx1308",
+    "candidateTag": "onekb-nginx:20261225-timing",
+    "counterContinuity": "Graceful stop saved both totals. Verified counter continuity after restart.",
+    "verification": "Before and after the runtime switch with the previous page. nginx -t, 24 HTTP/1.1 and HTTP/2 checks plus four alias checks with --public-pages, exact chain and encoding checks for each host. Host launcher and Unraid template retained their existing settings except for the image tag."
+  },
+  "cache": {
+    "startedAt": "2026-12-25T22:53:17Z",
+    "verifiedAt": "2026-12-25T22:53:20Z",
+    "source": "80978a10d5713abe9245ebccd0f9d20c0c9e96dc",
+    "method": "Fresh hostname-verified TLS 1.3 handshakes with h2 ALPN. Advertise no compression or one algorithm per visit. Count the full Certificate or CompressedCertificate handshake message (4 B or 12 B framing). Compare decoded body, length and SHA-256 with the uncompressed input. Checked again twice after reload. Savings apply only to these bodies and the selected encoding.",
+    "hosts": {
+      "tomkimberlin.com": {
+        "derSha256": [
+          "3e248fcfdd8a45997f74c32915142e96b497b8a5aba3d52c2c50eea6b1c4dcac",
+          "a2372d06431e9716365eeed47ec020351497d182fcc038e457e58168a03cac07",
+          "0fc0901cca2bae9e9fdbb02d50d02f1094f7b36672086991b9e897626dc485f0"
+        ],
+        "bodyBytes": 2216,
+        "bodySha256": "3c331afe67915f400ff96642ac459dbd2c7ba8446a51b76b4c06d442f7df9f16",
+        "messages": {
+          "off": {
+            "before": 2220,
+            "after": 2220,
+            "payloadSha256Before": "3c331afe67915f400ff96642ac459dbd2c7ba8446a51b76b4c06d442f7df9f16",
+            "payloadSha256After": "3c331afe67915f400ff96642ac459dbd2c7ba8446a51b76b4c06d442f7df9f16"
+          },
+          "zlib": {
+            "before": 1580,
+            "after": 1565,
+            "payloadSha256Before": "8f4f840c42f9d9a692ffcb1c957b03391f229a593e11efba72102b7a007c2018",
+            "payloadSha256After": "836b72de588872119585fd1730d1f34dd505a2b5ed1f54a72fcfb09031fcb048"
+          },
+          "brotli": {
+            "before": 1474,
+            "after": 1474,
+            "payloadSha256Before": "4dda67fb1adb9600953026ef7fb353ff61d3cdc42ffc446aead6f9121fdae19e",
+            "payloadSha256After": "4dda67fb1adb9600953026ef7fb353ff61d3cdc42ffc446aead6f9121fdae19e"
+          },
+          "zstd": {
+            "before": 1564,
+            "after": 1564,
+            "payloadSha256Before": "6f83d4b430ba7417ba5c225b8dc1b4ebb057260b44816867317d1afbe8a24189",
+            "payloadSha256After": "6f83d4b430ba7417ba5c225b8dc1b4ebb057260b44816867317d1afbe8a24189"
+          }
+        }
+      },
+      "www.tomkimberlin.com": {
+        "derSha256": [
+          "036e8ad8c445cd6681ce2c94c87ffb9e39e50f673f8a0404b795cd5df7dc77a2",
+          "a2372d06431e9716365eeed47ec020351497d182fcc038e457e58168a03cac07",
+          "0fc0901cca2bae9e9fdbb02d50d02f1094f7b36672086991b9e897626dc485f0"
+        ],
+        "bodyBytes": 2220,
+        "bodySha256": "1201def0cac0c200f75af1319bfb865d7b4e60622a0c9cecc0ac72c903e0f985",
+        "messages": {
+          "off": {
+            "before": 2224,
+            "after": 2224,
+            "payloadSha256Before": "1201def0cac0c200f75af1319bfb865d7b4e60622a0c9cecc0ac72c903e0f985",
+            "payloadSha256After": "1201def0cac0c200f75af1319bfb865d7b4e60622a0c9cecc0ac72c903e0f985"
+          },
+          "zlib": {
+            "before": 1579,
+            "after": 1568,
+            "payloadSha256Before": "58d3105ee9ae5afa052f364e01a6f3b5fb4538ccc773d500907aec6ce35fa9c7",
+            "payloadSha256After": "f433e2c1e9f9e769c703ac67c1826d338542f9eb303cd1e5e75e05ccfacf067f"
+          },
+          "brotli": {
+            "before": 1507,
+            "after": 1477,
+            "payloadSha256Before": "572745824d5fb65cb356ba8134944d3d251c5ece676c2d9a7a991b3916f927ac",
+            "payloadSha256After": "686693a07158c330ad4945f41bfdca188b955ec9782c8395429f25ae9f74f293"
+          },
+          "zstd": {
+            "before": 1573,
+            "after": 1573,
+            "payloadSha256Before": "403aebffb6865a93c7b77f803bb321b7a1129bf55b0fc94e1a54feecd6773c39",
+            "payloadSha256After": "403aebffb6865a93c7b77f803bb321b7a1129bf55b0fc94e1a54feecd6773c39"
+          }
+        }
+      },
+      "tom.kimberlin.net": {
+        "derSha256": [
+          "7b92b343d1700d9bf105b504c65641301bb26919aaf2e83d45a431ba87159428",
+          "97658de8c68dfa98ace1e5028a63d54a1aae911b3e21471076c6850cd08cbab4",
+          "0fc0901cca2bae9e9fdbb02d50d02f1094f7b36672086991b9e897626dc485f0"
+        ],
+        "bodyBytes": 2218,
+        "bodySha256": "3e07008329bce3f17405eba4ce091cb871dd29b17028bf8847b6d3cc702f5f37",
+        "messages": {
+          "off": {
+            "before": 2222,
+            "after": 2222,
+            "payloadSha256Before": "3e07008329bce3f17405eba4ce091cb871dd29b17028bf8847b6d3cc702f5f37",
+            "payloadSha256After": "3e07008329bce3f17405eba4ce091cb871dd29b17028bf8847b6d3cc702f5f37"
+          },
+          "zlib": {
+            "before": 1577,
+            "after": 1563,
+            "payloadSha256Before": "8f79464dedeef00ba5ea4ebc00247cff3c9fc798373f6904718a9737749693a4",
+            "payloadSha256After": "08573507a5abcebba8267b96990796bf49600ae55255eafee36f1c2448ec6e6b"
+          },
+          "brotli": {
+            "before": 1510,
+            "after": 1475,
+            "payloadSha256Before": "b06eb1e8ffe867a92de6b45eec230a736315f825f5b947ba7ddc7bb07f5c0341",
+            "payloadSha256After": "204da36c026f122c6b31c5621c7aee594c3f1b995f09cf719060ea20e1c0fbe6"
+          },
+          "zstd": {
+            "before": 1565,
+            "after": 1565,
+            "payloadSha256Before": "4d92fcd30af85d035f39c43d222eab603a64c1877d89d9a6e89a5f9ea891fdad",
+            "payloadSha256After": "4d92fcd30af85d035f39c43d222eab603a64c1877d89d9a6e89a5f9ea891fdad"
+          }
+        }
+      }
+    }
+  }
+}

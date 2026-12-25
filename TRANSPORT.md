@@ -49,6 +49,28 @@ The [October 23 cache update](measurements/deployment-20261023-certificate.json)
 
 nginx can reuse the public HTML headers it already sent on a connection. In a test with the production nginx build, the first Brotli response used a 63 B header block. A repeat used 6 B with the same HTTP date and 29 B with a new date. The page, cache policy and date delivered to the client were the same in both builds. A client that reduces the header table below 4,096 B keeps the original encoding. [Measurements and replay command](measurements/http2-public-fields-20261201-local.json).
 
+## Small page packet tests
+
+The [December 25 loopback measurements](measurements/transfer-20261225-isolated.json) hold the page, certificates and image constant while changing five settings. Both ports serve the 694 B body. The [live visits](COMPARISON.md#fewer-packets-for-the-same-page) also include the smaller body and real certificates.
+
+- `http2_batch_ticket` lets Linux combine a TLS 1.3 ticket with output already available in that read event. It releases the socket before waiting for more input. When the client sent its handshake completion and request together, the median fell from 18 to 16 packets. Separate writes gave 19 and 18.
+- `quic_batch_reads` services up to three already queued datagrams on epoll. A split Initial took six datagrams through the response instead of seven. A single Initial took five on both ports.
+- `quic_skip_initial_mtu_probe` keeps the initial path at 1,200 B. Migration still uses nginx’s normal path checks. The 64 KiB control took six more packets, so this is specific to a tiny site.
+- `quic_defer_idle_stream_credit` holds the last bidirectional stream credit until another request. `http3_max_concurrent_streams 129` leaves 128 credits available while idle.
+
+A separate [HTTP/2 check](tools/verify-http2-counter.py) compares the previous and new images. For two-digit counters, the first HPACK block stayed at 85 B. A repeat went from 85 to 18 B in the same second or 41 B with a new date. The encoder can reuse the name of the timing field while sending the new counts.
+
+To repeat the paired test on a Linux Docker host, build the [runtime](server/README.md#build-and-deploy) and the HTTP/2 client from [gallery.Dockerfile](tools/gallery.Dockerfile) using its expected base tag. Use a Python 3.13 client with [aioquic](tools/requirements.txt) for HTTP/3. Install `cryptography` locally to make the disposable chain. Supply the three local image tags below.
+
+```sh
+npm run build
+work=$(mktemp -d)
+(umask 022 && python3 tools/prepare-transfer-fixture.py "$work/input")
+bash tools/run-transfer-fixture.sh "$work/input" "$work/reports" "$SERVER" "$H2_CLIENT" "$H3_CLIENT"
+```
+
+Only the test containers share the isolated network. Neither listener publishes a port. The HTTP/2 packet counter uses `NET_RAW` there. The credit test includes canceled streams, loss and bursts up to 300 requests. Delete the disposable fixture after saving the reports.
+
 ## TLS handshake records
 
 The runtime includes the [TLS flight patch](server/tls-flight.patch). The patch combines the server's encrypted TLS 1.3 handshake messages into fewer records. With the tested AES-128-GCM cipher and no padding, each record adds 22 bytes: a five-byte header, one inner content-type byte and a 16-byte authentication tag.
