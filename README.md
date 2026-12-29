@@ -36,12 +36,12 @@ In the [December 25 HTTP/3 test](COMPARISON.md#fewer-packets-for-the-same-page),
 [1KB Club’s scanner](https://1kb.club/submit/) measured **472 B** on October 5, 2026. That [DebugBear result](https://www.debugbear.com/test/website-speed/Gv3z2tDz/overview) belongs to the October page. [Saved scan](measurements/debugbear-20261005.json).
 
 <!-- page-sizes:start -->
-| Measurement | Scope | Verified live December 29, 2026 |
-| --- | --- | ---: |
-| Brotli response body | Encoded page body | 721 B |
-| Gzip response body | Encoded page body | 981 B |
-| Deflate response body | Encoded page body | 969 B |
-| Raw HTML | Decoded page | 1,960 B |
+| Measurement | Scope | Verified live December 29, 2026 | [Local candidate](measurements/page-20261229-octopus-local.json) |
+| --- | --- | ---: | ---: |
+| Brotli response body | Encoded page body | 721 B | 789 B |
+| Gzip response body | Encoded page body | 981 B | 1,023 B |
+| Deflate response body | Encoded page body | 969 B | 1,011 B |
+| Raw HTML | Decoded page | 1,960 B | 2,052 B |
 <!-- page-sizes:end -->
 
 </details>

@@ -6,6 +6,12 @@
 On 2026-12-29, the [live responses](measurements/deployment-20261229-projects.json) matched the [local build](measurements/page-20261229-projects-local.json) byte for byte. The bodies measured **1,960 B HTML, 721 B Brotli, 981 B gzip and 969 B deflate**. The transfer measurements below also account for delivery overhead.
 <!-- comparison:current:end -->
 
+<!-- comparison:candidate:start -->
+## Local page build awaiting verification
+
+The [local build](measurements/page-20261229-octopus-local.json) measures **2,052 B HTML, 789 B Brotli, 1,023 B gzip and 1,011 B deflate**. Live verification and transfer measurements are pending.
+<!-- comparison:candidate:end -->
+
 ## Six projects
 
 On December 29, 2026, [Dodgecrate](https://dodgecrate.com/) joined the homepage. The six projects now appear in alphabetical order, one link per list item. The page still loads in one request.

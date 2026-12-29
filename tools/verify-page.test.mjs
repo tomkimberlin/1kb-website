@@ -40,6 +40,33 @@ async function compare(t,candidate=page,prepare) {
  return result;
 }
 
+test('the one inline favicon decodes as an octopus at tab sizes',optional,async ()=>{
+ const {chromium,webkit}=await import(module);
+ for(const engine of [chromium,webkit]) {
+  const browser=await engine.launch({headless:true});
+  try {
+   const tab=await browser.newPage();
+   await tab.setContent(page);
+   assert.equal(await tab.locator('link').count(),1);
+   const icon=tab.locator('link[rel=icon]');
+   assert.match(await icon.getAttribute('href'),/^data:image\/svg\+xml,<svg .*<text [^>]+>🐙<\/text><\/svg>$/);
+   const marks=await icon.evaluate(async link=>{
+    const image=new Image();
+    image.src=link.href;
+    await image.decode();
+    return [16,32].map(size=>{
+     const canvas=document.createElement('canvas');
+     canvas.width=canvas.height=size;
+     const ctx=canvas.getContext('2d');
+     ctx.drawImage(image,0,0,size,size);
+     return ctx.getImageData(0,0,size,size).data.some((v,i)=>i%4===3 && v>0);
+    });
+   });
+   assert.deepEqual(marks,[true,true],engine.name());
+  } finally {await browser.close();}
+ }
+});
+
 test('all thirteen links remain readable with enlarged text and user spacing',optional,async ()=>{
  const rows=await reflowMatrix([Buffer.from(page)]);
  assert.equal(rows.length,64);

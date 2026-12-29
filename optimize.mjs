@@ -82,14 +82,14 @@ if(reflow && (!main.test(prefix) || !suffix.endsWith('</main>')))
  throw Error('Expected one main landmark around the heading and paragraphs');
 const head=reflow ? prefix.replace(main,'') : prefix;
 // Preserve the exact counter as an opaque suffix. Other scripts remain invalid.
-const counter=`<div id=e hidden><p>Page views: <output id=a></output><p>Hellos: <output id=b></output> <button style=font:inherit;height:1.5em;vertical-align:top;line-height:1 id=s>Say hi!</button><script>performance.getEntriesByType("navigation")[0]?.serverTiming?.forEach(r=>r.name=="v"&&(s.onclick=r=>(s.disabled=1,fetch("/hi",{method:"POST"}).then(r=>r.ok?r.json():Promise.reject()).then(r=>(s.textContent="Hi back!",b.value=r)).catch(r=>(s.disabled=0,s.textContent="Try again"))),e.hidden=0,[a.value,b.value]=r.description.split(".")))</script></div>`;
+const counter=`<div id=e hidden><p>Page views: <output id=a></output><p>Hellos: <output id=b></output> <button style="vertical-align:top;font:1em/1 serif;height:1.5em" id=s>Say hi!</button><script>performance.getEntries().some(o=>o.serverTiming?.some(o=>o.name=="v"&&(s.onclick=o=>(s.disabled=1,fetch("/hi",{method:"post"}).then(o=>(o.ok&&o).json()).then(o=>(b.value=o,s.textContent="Hi back!")).catch(o=>(s.disabled=0,s.textContent="Try again"))),e.hidden=0,[a.value,b.value]=o.description.split("."))))</script></div>`;
 const content=reflow ? suffix.slice(0,-'</main>'.length) : suffix;
 const footer=content.endsWith(counter)?counter:'';
 const tail=content.slice(0,content.length-footer.length);
 const title = head.match(/<title>[\s\S]*?<\/title>/)?.[0];
 const comments = head.match(/<!--[\s\S]*?-->/g) || [];
 const metas = head.match(/<meta[^>]*>/g) || [];
-const icons = head.match(/<link[^>]*>/g) || [];
+const icons = head.match(/<link\b(?:[^"'<>]|"[^"]*"|'[^']*')*>/g) || [];
 function attributes(tag) {
  const pattern=/\s+([\w-]+)=(?:"([^"]*)"|'([^']*)'|([^\s>]+))/g;
  const pairs=[...tag.matchAll(pattern)];
@@ -104,7 +104,7 @@ const meta=metas.length === 1 ? attributes(metas[0]) : {};
 const icon=icons.length === 1 ? attributes(icons[0]) : {};
 if(!title || comments.length !== 1 || metas.length !== 1 || icons.length !== 1 ||
  Object.keys(meta).length !== 2 || meta.content !== 'width=device-width' || meta.name !== 'viewport' ||
- Object.keys(icon).length !== 2 || icon.rel !== 'icon' || icon.href !== 'data:,')
+ Object.keys(icon).length !== 2 || icon.rel !== 'icon' || icon.href !== "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>&#x1f419;</text></svg>")
  throw Error('The page metadata changed; review the serializer before searching');
 const remainingHead=head.replace(/<!doctype html>/i,'').replace(rootTag[0],'')
  .replace(title,'').replace(metas[0],'').replace(icons[0],'').replace(comments[0],'')
@@ -123,7 +123,7 @@ const paragraphMatches=paragraphStarts.map((match,i)=>{
 // The list closes its introductory paragraph implicitly. Keep both together
 // so no search mutation can append a stray </p> after the list.
 const projectsIndex=2;
-const projectList=new RegExp('^<p>My projects:<ul style=padding-left:1em>(?:<li>'+anchorPattern.source+'[^<]+</a>){6}</ul>$');
+const projectList=new RegExp('^<p>My projects:<ul style="padding:0 0 0 1em">(?:<li>'+anchorPattern.source+'[^<]+</a>){6}</ul>$');
 const paragraphs=paragraphMatches.map((match,i)=>i===projectsIndex?match[0]:match[0].trimEnd().replace(/<\/p>$/, ''));
 if(!paragraphs || paragraphs.length !== 5 || tail.includes('<!--') || tail.replace(/<p>[\s\S]*/, '').trim())
  throw Error('Expected the five existing paragraphs after the heading');
@@ -202,7 +202,7 @@ function render(state) {
  const style=state.order.map(i=>state.css[i]).join(';')+(state.semicolon?';':'');
  const parts=[title,
   tag('meta',[['content','width=device-width'],['name','viewport']],state.metaOrder,state.metaQuotes),
-  tag('link',[['rel','icon'],['href','data:,']],state.iconOrder,state.iconQuotes),comments[0]];
+  tag('link',[['rel','icon'],['href',icon.href]],state.iconOrder,state.iconQuotes),comments[0]];
  const inside=reflow && prefix.endsWith('<main>'+comments[0]) && state.headOrder.at(-1)===3;
  if(inside) parts[3]='';
  let html=state.doctype+state.doctypeWs+'<html style='+quoted(style,state.rootQuote)+(rootTag[3]||'')+'>';
@@ -243,7 +243,7 @@ function mutate(input,count) {
  case 6: state.headWs[Math.floor(random()*4)]=pick(whitespace);break;
  case 7: state.doctype=pick(['<!DOCTYPE html>','<!doctype html>','<!DOCTYPE HTML>']);state.doctypeWs=pick(whitespace);break;
  case 8: state.metaOrder=shuffle(state.metaOrder);state.metaQuotes=[pick(quotes),pick(quotes)];break;
- case 9: state.iconOrder=shuffle(state.iconOrder);state.iconQuotes=[pick(quotes),pick(quotes)];break;
+ case 9: state.iconOrder=shuffle(state.iconOrder);state.iconQuotes=[pick(quotes),'"'];break;
  case 10: {const k=Math.floor(random()*5);if(k!==projectsIndex) state.pClose[k]=!state.pClose[k];break;}
  case 11: state.boundaryWs[Math.floor(random()*6)]=pick(whitespace);break;
  case 12: state.hrefQuotes[Math.floor(random()*state.hrefQuotes.length)]=pick(quotes);break;
