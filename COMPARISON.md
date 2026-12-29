@@ -3,14 +3,25 @@
 <!-- comparison:current:start -->
 ## Latest verified page
 
-On 2026-12-25, the [live responses](measurements/deployment-20261225-frames.json) matched the [local build](measurements/page-20261225-frames-local.json) byte for byte. The bodies measured **1,872 B HTML, 693 B Brotli, 951 B gzip and 939 B deflate**. The transfer measurements below also account for delivery overhead.
+On 2026-12-29, the [live responses](measurements/deployment-20261229-projects.json) matched the [local build](measurements/page-20261229-projects-local.json) byte for byte. The bodies measured **1,960 B HTML, 721 B Brotli, 981 B gzip and 969 B deflate**. The transfer measurements below also account for delivery overhead.
 <!-- comparison:current:end -->
 
-<!-- comparison:candidate:start -->
-## Local page build awaiting verification
+## Six projects
 
-The [local build](measurements/page-20261229-projects-local.json) measures **1,960 B HTML, 721 B Brotli, 981 B gzip and 969 B deflate**. Live verification and transfer measurements are pending.
-<!-- comparison:candidate:end -->
+On December 29, 2026, [Dodgecrate](https://dodgecrate.com/) joined the homepage. The six projects now appear in alphabetical order, one link per list item. The page still loads in one request.
+
+| Median per visit | Five projects | Six projects |
+| --- | ---: | ---: |
+| Brotli body | 693 B | 721 B |
+| Gzip body | 951 B | 981 B |
+| Deflate body | 939 B | 969 B |
+| Brave HTTP/2 document response | 796 B | 824 B |
+| HTTP/2 TLS through the first response | 5,943 B | 5,971 B |
+| Estimated IPv4/TCP through close plus DNS | 7,582 B | 7,611 B |
+
+[Brave](measurements/browser-20261229-projects-live.json) and the [paired probe](measurements/club/20261229T152806Z.json) each made three fresh visits per version. The last two rows count both directions. All six cached returns transferred 0 B.
+
+To repeat the [browser checks](measurements/page-20261229-projects-local.json), save [the previous page](https://github.com/tomkimberlin/1kb-website/blob/96cc982fee2c8828b83399f2fc620e25611bc5e3/index.html) as `before.html` and run `npm run test:browser -- --baseline before.html --list-projects`. The reference changes only the projects paragraph.
 
 ## The last byte
 
@@ -274,18 +285,18 @@ In [24 paired browser trials per profile](measurements/audit-20261211-brotli-loc
 <!-- club:latest:start -->
 ## Latest 1KB Club comparison
 
-Our probe tried three fresh connections per site on 2026-12-25. This is separate from the 1KB Club scanner. Both columns subtract the full encoded body and show the median and range in bytes.
+Our probe tried three fresh connections per site on 2026-12-29. This is separate from the 1KB Club scanner. Both columns subtract the full encoded body and show the median and range in bytes.
 
 | Website | TLS through first page | Estimated TCP/IP + DNS through close |
 | --- | ---: | ---: |
-| [This website](https://tomkimberlin.com/) | 5,250 (5,250–5,251) | 6,890 (6,890–6,891) |
+| [This website](https://tomkimberlin.com/) | 5,250 (5,250–5,250) | 6,890 (6,890–6,942) |
 | [pba.im/200B](https://pba.im/200B) | 3/3 failed (Certificate check failed) | — |
-| [cv.btxx.org](https://cv.btxx.org/) | 6,670 (6,648–6,670) | 8,453 (8,431–8,505) |
+| [cv.btxx.org](https://cv.btxx.org/) | 6,672 (6,671–6,672) | 8,506 (8,455–8,507) |
 | [5.vg](https://5.vg/) | 7,252 (7,252–7,252) | 9,101 (9,049–9,101) |
-| [1k.lom.me](https://1k.lom.me/) | 9,139 (9,138–9,140) | 11,240 (11,190–11,241) |
-| [hi.mrkrk.me](https://hi.mrkrk.me/) | 6,771 (6,771–6,772) | 8,595 (8,595–8,648) |
+| [1k.lom.me](https://1k.lom.me/) | 9,139 (9,139–9,141) | 11,345 (11,293–11,347) |
+| [hi.mrkrk.me](https://hi.mrkrk.me/) | 3/3 failed (Timeout) | — |
 
-[Samples and client image](measurements/club/20261225T230821Z.json). Earlier tables below retain their original measurements.
+[Samples and client image](measurements/club/20261229T152806Z.json). Earlier tables below retain their original measurements.
 <!-- club:latest:end -->
 
 ## What a visit cost on December 11, 2026

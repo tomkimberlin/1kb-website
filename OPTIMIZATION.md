@@ -12,6 +12,16 @@ Every optimization had to preserve these minimum requirements:
 
 For a smaller file to win, it had to survive those checks. Occasionally the checks made a good case for a bigger file.
 
+## Six projects, six lines
+
+The December 29 list uses native bullets and a one-em indent. Even at 320 px, each name fits on one line at the default text size. The [new page](COMPARISON.md#six-projects) takes 721 B with Brotli, 28 B more than the old one.
+
+Replay [all three encodings](measurements/encoding-plan-20261229-projects.json) with the December 29 `index.html` and a new output directory.
+
+```sh
+python3 tools/reproduce-page-parse.py dec29 --input index.html --plan measurements/encoding-plan-20261229-projects.json
+```
+
 ## The packet that arrived after the page
 
 The biggest saving on December 25 came after the browser had the whole page. nginx sent a padded 1,472 B ping to find out how large the next datagram could be. Every compressed version of the page already fit in 1,200 B.
