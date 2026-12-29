@@ -5,12 +5,12 @@ import {brotliDecompressSync, gunzipSync, inflateSync} from 'node:zlib';
 
 // Exact inputs for the native browser decoding checks.
 export const EXPECTED = Object.freeze({
-  identity: {file: 'index.html', bytes: 1960, sha256: '4919d2f0608ede8a393efabcd0e7076bd3ab2d629184b52a6a48861e62b2225f'},
-  br: {file: 'index.html.br', bytes: 721, sha256: '7296e5b1064863c81b3e5a9c3e4d2f5291b25ec24c7a5ea11258b018d895ddd6'},
-  gzip: {file: 'index.html.gz', bytes: 981, sha256: '71fa9eb94bea87e4e6299542f520115093bcf37eecf03b4421544866865e8283'},
-  deflate: {file: 'index.html.deflate', bytes: 969, sha256: 'b2ba4f0983b76bed0107f288503911aa8fdcdb80518d5d5fcb72c57bef39728b'},
+  identity: {file: 'index.html', bytes: 2052, sha256: '0460785c22363247db502704d6a23f0f83dbbf19967d96c25bda5c9c04cbf69c'},
+  br: {file: 'index.html.br', bytes: 789, sha256: 'bf8672424e4cf7a6553595cb89bfbdfef88c507d3e2c25eb3d1a858e3f0a6815'},
+  gzip: {file: 'index.html.gz', bytes: 1023, sha256: 'c9b9ca96f9c17a416acf34dac98696914efe026105fa9738b185f0c83e5393d9'},
+  deflate: {file: 'index.html.deflate', bytes: 1011, sha256: 'ed6f282722d0ba3472ddd4ddbcd8ca8f18d5a7f364031343a70a7040e267f222'},
 });
-export const MANIFEST_SHA256 = 'd2a77c8c6e0d671f186e38d5a6dfc5568411237188af7b4e448f642cf22ca625';
+export const MANIFEST_SHA256 = '8c64591f8d427fb7db68cd6e30b0de8cc3aaaacad5428c42d6f6150abcfe4977';
 export const CODINGS = Object.freeze(Object.keys(EXPECTED));
 export const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
 export function need(condition, message) {

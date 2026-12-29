@@ -5,151 +5,151 @@
   "fixture": {
     "probeSha256": "4fe974ecaf58d723d7e0ac30ee736bcbc34bf27393a46f3a9ca83048fd66e7f9",
     "certificateDERBytes": {
-      "leaf": 480,
-      "intermediate": 442,
-      "root": 434
+      "leaf": 479,
+      "intermediate": 443,
+      "root": 433
     },
-    "certificateChainSha256": "eceebef37346f12ed15b0a2d12ba3b71d21ecde2a8f96095e0a1e1269f1dbb5a",
+    "certificateChainSha256": "273a191cd3e072d254859d485e2fd26eb785a2d95360238be9d29f24a543e2f5",
     "testOnlyCA": true,
     "productionKeysAccessed": false,
     "optimizedCache": "Empty fixture cache; normal certificate compression fallback, no production cache copied."
   },
   "arms": {
     "stock-identity": {
-      "body": 1960,
-      "sha256": "4919d2f0608ede8a393efabcd0e7076bd3ab2d629184b52a6a48861e62b2225f",
+      "body": 2052,
+      "sha256": "0460785c22363247db502704d6a23f0f83dbbf19967d96c25bda5c9c04cbf69c",
       "configSha256": "1cd260b93cc452af8815ec1fce5ad60c7c172344a4dea87d57f1a6b23616a9c6",
       "version": "nginx version: nginx/1.30.4",
       "samples": [
         {
-          "at": "2026-12-29T15:28:14Z",
+          "at": "2026-12-29T16:04:59Z",
           "sent": 2173,
-          "received": 5209,
-          "rawSha256": "cda759479f968cf608aeb0534425473f88948defc34149d5b9d0f4432f847d87"
+          "received": 5300,
+          "rawSha256": "8814e67618bb86d13870087e583b442ebf5d2625d7d28f4be03fb42566a4a369"
         },
         {
-          "at": "2026-12-29T15:28:17Z",
+          "at": "2026-12-29T16:05:02Z",
           "sent": 2173,
-          "received": 5207,
-          "rawSha256": "410fd2d50d2b0ad827a2d4abcfb86afc1b83f6ee484e41609b227922ceb548b1"
+          "received": 5299,
+          "rawSha256": "1e765a75b30c43241b8195a26d1cf03e5d21b1ae79452189b0552c7310f64f03"
         },
         {
-          "at": "2026-12-29T15:28:18Z",
+          "at": "2026-12-29T16:05:04Z",
           "sent": 2173,
-          "received": 5208,
-          "rawSha256": "02845ad62603d288bde21553ee7adbe1428757f9d6f4b246e45e1768dc74b686"
+          "received": 5300,
+          "rawSha256": "b374c3eceba69450707dd248238439c62a63f311407a264d4ce2e04b446be999"
         }
       ]
     },
     "optimized": {
-      "body": 721,
-      "sha256": "7296e5b1064863c81b3e5a9c3e4d2f5291b25ec24c7a5ea11258b018d895ddd6",
+      "body": 789,
+      "sha256": "bf8672424e4cf7a6553595cb89bfbdfef88c507d3e2c25eb3d1a858e3f0a6815",
       "configSha256": "b4a84ba6901a8bfd0e09f2fc821b87b1777235252a540e1c2fdd48752e3fe7b3",
       "version": "nginx version: nginx/1.30.8",
       "samples": [
         {
-          "at": "2026-12-29T15:28:14Z",
+          "at": "2026-12-29T16:04:59Z",
           "sent": 2157,
-          "received": 3016,
-          "rawSha256": "c1aa3acb8de9dd321df9c77ee5d6a725004ffae3ce5a22c52b11a1ae21eac1e2"
+          "received": 3089,
+          "rawSha256": "12c76eb3425e675dce02b9870e4cebd2af9d57fa2d1702daa878b3bd5f6b7061"
         },
         {
-          "at": "2026-12-29T15:28:16Z",
+          "at": "2026-12-29T16:05:01Z",
           "sent": 2157,
-          "received": 3017,
-          "rawSha256": "8bf14335a33e80385cc7027bdf03d66b52a0ab98bdc8ebd9b1a0d738cd019524"
+          "received": 3090,
+          "rawSha256": "f3ae1faaa67aac1f13dc0cbbdd472a7dfa2372c3b56ae4175d5106faee9f8d5b"
         },
         {
-          "at": "2026-12-29T15:28:19Z",
+          "at": "2026-12-29T16:05:04Z",
           "sent": 2157,
-          "received": 3017,
-          "rawSha256": "b2de069a042452b7d39c97a98e44b519649018c2d59f7311ae98fe4887e260a5"
+          "received": 3091,
+          "rawSha256": "781a514bcfde8a1b6338bad4c9c8e13410507cb42ccc2377404e7ae970886937"
         }
       ]
     },
     "stock-brotli": {
-      "body": 721,
-      "sha256": "7296e5b1064863c81b3e5a9c3e4d2f5291b25ec24c7a5ea11258b018d895ddd6",
+      "body": 789,
+      "sha256": "bf8672424e4cf7a6553595cb89bfbdfef88c507d3e2c25eb3d1a858e3f0a6815",
       "configSha256": "234c23becf0732f87d3942a7a73e4eba5dcaff1d83da0888ceffc95d04a096cb",
       "version": "nginx version: nginx/1.30.4",
       "samples": [
         {
-          "at": "2026-12-29T15:28:14Z",
+          "at": "2026-12-29T16:05:00Z",
           "sent": 2173,
-          "received": 3982,
-          "rawSha256": "0b8dc82b5209405c41738657f274581b9ff9703976ca63315841d65d2ba0b522"
+          "received": 4052,
+          "rawSha256": "599fc354c8cd9d9b075f9a3963012f7e0ddd8e3b0938c1b5022c579364e3f5ee"
         },
         {
-          "at": "2026-12-29T15:28:16Z",
+          "at": "2026-12-29T16:05:01Z",
           "sent": 2173,
-          "received": 3983,
-          "rawSha256": "63498a7f8a09b3f08a991fb36316977f43edea43b9294e5ba268e1e2add475d6"
+          "received": 4053,
+          "rawSha256": "85ab77e3996f6eff230349356844703113ac3d5e90abf2f3c4f5b650e806bbd0"
         },
         {
-          "at": "2026-12-29T15:28:18Z",
+          "at": "2026-12-29T16:05:03Z",
           "sent": 2173,
-          "received": 3982,
-          "rawSha256": "6d0be4df9ecb63b7b26721b6b2afe42940831b919332d717758fdf28ec8eeb8d"
+          "received": 4051,
+          "rawSha256": "57e968e2ea81f41667aa0f0b4ba8dc72b0414067ed0aabf7a1986a01e7243a9c"
         }
       ]
     }
   },
   "live": {
-    "startedAt": "2026-12-29T15:28:07Z",
+    "startedAt": "2026-12-29T16:04:35Z",
     "probeSha256": "d12ef64b189665916b6cd59973bc25327d61893e183e1616ab2412a04f7ef1be",
     "clientImage": "sha256:597ef273b8ca5b3abb5710801fb111005c53374718952191940af032b9424ac9",
     "serverImage": "sha256:6ee798ba59d1e6ca012ce77d41c6ceac0e70656451082816aaae0702696d6120",
     "rounds": [
       {
-        "completedAt": "2026-12-29T15:28:08Z",
-        "rawSha256": "15dd7869e790b6e560fd7a699c7cd55ddf83ae9d5f11c55188d6a90df0977da5",
+        "completedAt": "2026-12-29T16:04:36Z",
+        "rawSha256": "904bfd671798e0178ae07179a3b8d6ad660e6e8dfde6758a0d69866d29477094",
         "sites": [
           {
             "url": "https://tomkimberlin.com/",
             "http": "h2",
-            "body": 721,
-            "bodySha256": "7296e5b1064863c81b3e5a9c3e4d2f5291b25ec24c7a5ea11258b018d895ddd6",
+            "body": 789,
+            "bodySha256": "bf8672424e4cf7a6553595cb89bfbdfef88c507d3e2c25eb3d1a858e3f0a6815",
             "tlsSent": 2157,
-            "tlsReceived": 3815,
-            "ipv4": 7156,
+            "tlsReceived": 3883,
+            "ipv4": 7172,
             "dns": 508
           }
         ]
       },
       {
-        "completedAt": "2026-12-29T15:28:09Z",
-        "rawSha256": "146b7c3e82956b5d9554562ed027673e4be630e4b18b7ad3b1394cac8889d72f",
+        "completedAt": "2026-12-29T16:04:38Z",
+        "rawSha256": "64b11a241725fdc3adc88bd08495137ca37419d715f06cb8030274cad4261b62",
         "sites": [
           {
             "url": "https://tomkimberlin.com/",
             "http": "h2",
-            "body": 721,
-            "bodySha256": "7296e5b1064863c81b3e5a9c3e4d2f5291b25ec24c7a5ea11258b018d895ddd6",
+            "body": 789,
+            "bodySha256": "bf8672424e4cf7a6553595cb89bfbdfef88c507d3e2c25eb3d1a858e3f0a6815",
             "tlsSent": 2157,
-            "tlsReceived": 3814,
-            "ipv4": 7103,
+            "tlsReceived": 3883,
+            "ipv4": 7172,
             "dns": 508
           }
         ]
       },
       {
-        "completedAt": "2026-12-29T15:28:11Z",
-        "rawSha256": "bec71ba94b69c223a473d9134509fba539fe3716706952bbc0a3c5c614984a7f",
+        "completedAt": "2026-12-29T16:04:40Z",
+        "rawSha256": "138246d878306d8dd2d803fbccc439f8cac0a7344dcbce131d9b0d360a5e921b",
         "sites": [
           {
             "url": "https://tomkimberlin.com/",
             "http": "h2",
-            "body": 721,
-            "bodySha256": "7296e5b1064863c81b3e5a9c3e4d2f5291b25ec24c7a5ea11258b018d895ddd6",
+            "body": 789,
+            "bodySha256": "bf8672424e4cf7a6553595cb89bfbdfef88c507d3e2c25eb3d1a858e3f0a6815",
             "tlsSent": 2157,
-            "tlsReceived": 3814,
-            "ipv4": 7103,
+            "tlsReceived": 3882,
+            "ipv4": 7119,
             "dns": 508
           }
         ]
       }
     ]
   },
-  "deploymentSha256": "747e8495410b87e4748f3d3e37ee04263b83b6d6de62520dca256bc2a5cb6ad9",
-  "publishedEvidenceSha256": "9a247e567a57738ff96917faeaf6fdec58574afab3b5bf7e4d4556ad7fc7b3ab"
+  "deploymentSha256": "f20fbf8fd1c20a1ab83ac2a773ba2bcf3632feaedb69a8344aa529f91920a3cd",
+  "publishedEvidenceSha256": "7f0dc5b2ab4faa7dd5cf17d8d20f5ff6bc491b2bc016d97688577595b47da6be"
 }

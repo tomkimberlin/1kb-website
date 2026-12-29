@@ -12,11 +12,23 @@ Every optimization had to preserve these minimum requirements:
 
 For a smaller file to win, it had to survive those checks. Occasionally the checks made a good case for a bigger file.
 
+## One tag for the octopus
+
+The old favicon was empty to prevent a request for `/favicon.ico`. The [CSS-Tricks method](https://css-tricks.com/emoji-as-a-favicon/) puts 🐙 inside an SVG in the same tag. The HTML spells it `&#x1f419;` so the file stays ASCII even when the server omits the charset.
+
+The [new page](COMPARISON.md#octopus-favicon) costs 68 B more with Brotli. The counter now stops at the first matching Server-Timing entry. The page loads no other resources, so only the document supplies the counts.
+
+Replay [all three encodings](measurements/encoding-plan-20261229-octopus.json) in a new directory.
+
+```sh
+python3 tools/reproduce-page-parse.py octopus --input index.html --plan measurements/encoding-plan-20261229-octopus.json
+```
+
 ## Six projects, six lines
 
-The December 29 list uses native bullets and a one-em indent. Even at 320 px, each name fits on one line at the default text size. The [new page](COMPARISON.md#six-projects) takes 721 B with Brotli, 28 B more than the old one.
+The December 29 list uses native bullets and a one-em indent. Even at 320 px, each name fits on one line at the default text size. The [six-project page](COMPARISON.md#six-projects) took 721 B with Brotli, 28 B more than the old one.
 
-Replay [all three encodings](measurements/encoding-plan-20261229-projects.json) with the December 29 `index.html` and a new output directory.
+Replay [all three encodings](measurements/encoding-plan-20261229-projects.json) with the [pre-favicon `index.html`](https://github.com/tomkimberlin/1kb-website/blob/6ee7cee001ef01b64369866680b0a7c973acaaf8/index.html) and a new output directory.
 
 ```sh
 python3 tools/reproduce-page-parse.py dec29 --input index.html --plan measurements/encoding-plan-20261229-projects.json
@@ -97,8 +109,6 @@ The page had a detour through animated backgrounds, tilted rows and a waving han
 The current CSS buys a narrow centered column, padding, 18px text, a larger heading and comfortable line spacing. Native serif fonts avoid a font download. `color-scheme:light dark` lets the browser supply matching page, text and link colors without a theme script or toggle.
 
 Those are deliberate constraints on the optimization. Removing the viewport declaration can break mobile sizing. Removing the doctype can change layout rules. Removing a style declaration can make a narrow screenshot look unchanged while breaking the desktop layout. A smaller result has to survive both.
-
-The empty `data:,` favicon is another small expense with a purpose: it avoids a separate favicon request. Everything needed to display the page arrives in one document.
 
 ## The most expensive word on the page
 

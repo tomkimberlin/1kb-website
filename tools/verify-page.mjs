@@ -15,6 +15,7 @@ const {values} = parseArgs({options: {
   // A single existing matrix case keeps adversarial regression fixtures focused.
   case: {type: 'string'},
   // Compare the original page directly with the intentional accessibility update.
+  'octopus': {type: 'boolean', default: false},
   'compact-counter': {type: 'boolean', default: false},
   'regular-button': {type: 'boolean', default: false},
   'even-lines': {type: 'boolean', default: false},
@@ -97,14 +98,21 @@ if(values['regular-button']) {
 // For the transfer-only update render both sources as served. Require
 // the exact reviewed script on each side before comparing their pixels.
 const compactCounter=`<div id=e hidden><p>Page views: <output id=a></output><p>Hellos: <output id=b></output> <button style=font:inherit;height:1.5em;vertical-align:top;line-height:1 id=s>Say hi!</button><script>performance.getEntriesByType("navigation")[0]?.serverTiming?.forEach(r=>r.name=="v"&&(s.onclick=r=>(s.disabled=1,fetch("/hi",{method:"POST"}).then(r=>r.ok?r.json():Promise.reject()).then(r=>(s.textContent="Hi back!",b.value=r)).catch(r=>(s.disabled=0,s.textContent="Try again"))),e.hidden=0,[a.value,b.value]=r.description.split(".")))</script></div>`;
+const octopusCounter=`<div id=e hidden><p>Page views: <output id=a></output><p>Hellos: <output id=b></output> <button style="vertical-align:top;font:1em/1 serif;height:1.5em" id=s>Say hi!</button><script>performance.getEntries().some(o=>o.serverTiming?.some(o=>o.name=="v"&&(s.onclick=o=>(s.disabled=1,fetch("/hi",{method:"post"}).then(o=>(o.ok&&o).json()).then(o=>(b.value=o,s.textContent="Hi back!")).catch(o=>(s.disabled=0,s.textContent="Try again"))),e.hidden=0,[a.value,b.value]=o.description.split("."))))</script></div>`;
+const octopusIcon="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>\ud83d\udc19</text></svg>";
+const octopus=sources.baseline.includes(octopusCounter);
 const compact=sources.baseline.includes(compactCounter);
+if(values.octopus) {
+  assert(compact && sources.baseline===baselineInput && !upgrade,'Expected the previous compact counter');
+  assert(sources.candidate.includes(octopusCounter),'Expected the new counter');
+}
 const regular=sources.baseline.includes(regularCounter);
 if(values['compact-counter']) {
   assert(regular && sources.baseline===baselineInput && !upgrade,'Expected the previous native button');
   assert(sources.candidate.includes(compactCounter),'Expected the compact counter');
 }
 const styled=sources.baseline.includes(styledCounter);
-const hasHi=compact||regular||styled||sources.baseline.includes(counter);
+const hasHi=octopus||compact||regular||styled||sources.baseline.includes(counter);
 const hasCounter=hasHi||sources.baseline.includes(views);
 const linkCount=[...sources.baseline.toString().matchAll(/<a\s+href=/gi)].length;
 const sha256=bytes=>createHash('sha256').update(bytes).digest('hex');
@@ -293,13 +301,15 @@ try {
       assert.equal(state.scripts,hasCounter?1:0,name+' unexpected script elements');
       if(hasCounter) {
        const useCompact=compact || (version==='candidate' && values['compact-counter']);
-       const expected=useCompact?compactCounter:regular?regularCounter:styled?styledCounter:hasHi?counter:views;
+       const useOctopus=octopus || (version==='candidate' && values.octopus);
+       const expected=useOctopus?octopusCounter:useCompact?compactCounter:regular?regularCounter:styled?styledCounter:hasHi?counter:views;
        assert(sources[version].includes(expected),name+' counter changed');
        assert(state.text.endsWith(styled?'Page views: 123456 Hellos: 789 · Say hi!':hasHi?'Page views: 123456 Hellos: 789 Say hi!':'Page views: 123456'),name+' missing page views');
       }
       assert.deepEqual(state.inlineHandlers,[],name+' unexpected inline event handlers');
       assert.equal(state.embeddedContexts,0,name+' unexpected embedded browsing contexts');
-      assert.deepEqual(state.icons,[{rel:'icon',href:'data:,'}],name+' favicon or extra resource links');
+      const oldIcon=sources.baseline.includes('href=data:,') && !(values.octopus && version==='candidate');
+      assert.deepEqual(state.icons,[{rel:'icon',href:oldIcon?'data:,':octopusIcon}],name+' favicon or extra resource links');
       const links=state.links;
       state.links=links.map(({href,...link})=>({...link,destination:destination(href)}));
       const png=await page.screenshot({fullPage:true});
@@ -308,7 +318,7 @@ try {
        const before=results.baseline.state;
        // Require exactly the three intended changes. The default comparison
        // still rejects any change to language, landmarks or wrapping.
-       const expected=upgrade ? {...before,
+       const expected=values.octopus ? {...before,icons:[{rel:'icon',href:octopusIcon}]} : upgrade ? {...before,
         accessibilityAttributes:[{path:'HTML:1',attributes:{lang:'en'}}],
         main:[{inBody:true,children:['H1','P','P','P','P','P'],containsAllText:true}],
         overflowWrap:'anywhere'} : before;
@@ -392,7 +402,7 @@ try {
    }
   } finally {await browser.close();}
  }
- const report={measuredAt:new Date().toISOString(),verifierSha256,handlerSha256,scope:(values['list-projects']?'Replaced the five-project paragraph with an alphabetical list including Dodgecrate. ':values['regular-button']?'Restored original spacing and equivalent serialization. Each counter occupies one paragraph, with a native button one line high. ':values['even-lines']?'Applied the line and button styles, separator, doctype case and optional quote changes to the prior page. ':values['add-hi']?'Replaced only the view counter with both totals and the button. Fixed counts of 123456 and 789. ':values['add-counter']?'Compared to the previous page with only the counter added. Both received a fixed six-digit view count. ':values['add-garden']?'Added the garden link to the reference paragraph. ':'')+(updateProjects?'Compared against the prior HTML with the approved four-project paragraph substituted. ':'')+(upgrade?'Added English, a main landmark and emergency wrapping. All other semantic attributes matched. ':'')+'Local browser comparison; all unexpected requests are blocked. HTTP Enter probes receive intercepted local 204 responses after verifying each destination; native mailto activation is intercepted synchronously and checked as a trusted keyboard click without launching a mail client. No public deployment or network-weight measurement.',
+ const report={measuredAt:new Date().toISOString(),verifierSha256,handlerSha256,scope:(values.octopus?'Compared both pages as served, allowing only the inline octopus favicon to differ in the rendered state. ':values['list-projects']?'Replaced the five-project paragraph with an alphabetical list including Dodgecrate. ':values['regular-button']?'Restored original spacing and equivalent serialization. Each counter occupies one paragraph, with a native button one line high. ':values['even-lines']?'Applied the line and button styles, separator, doctype case and optional quote changes to the prior page. ':values['add-hi']?'Replaced only the view counter with both totals and the button. Fixed counts of 123456 and 789. ':values['add-counter']?'Compared to the previous page with only the counter added. Both received a fixed six-digit view count. ':values['add-garden']?'Added the garden link to the reference paragraph. ':'')+(updateProjects?'Compared against the prior HTML with the approved four-project paragraph substituted. ':'')+(upgrade?'Added English, a main landmark and emergency wrapping. All other semantic attributes matched. ':'')+'Local browser comparison; all unexpected requests are blocked. HTTP Enter probes receive intercepted local 204 responses after verifying each destination; native mailto activation is intercepted synchronously and checked as a trusted keyboard click without launching a mail client. No public deployment or network-weight measurement.',
   baseline:{htmlBytes:baselineInput.length,htmlSha256:sha256(baselineInput)},
   ...(values['compact-counter']||values['regular-button']||values['even-lines']||values['add-hi']||values['add-counter']?{counterReferenceSha256:sha256(sources.baseline)}:{}),
   ...(updateProjects||values['add-garden']||values['list-projects']?{projectReferenceSha256:sha256(sources.baseline)}:{}),

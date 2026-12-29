@@ -22,6 +22,7 @@ const legacyDeployment={path:'measurements/maintenance-20261025-intune-name.json
 const legacyPage={path:'measurements/page-20261025-intune-name-local.json',sha256:'1d02f588491896b4edfc116519889adb96b1da237fb9ba05e26d4cb83525d135'};
 const beforeReflow={path:'measurements/page-20261201-alias-local.json',sha256:'66c5a6c2dfd57de88d4c1c6b61c3463ea3aee4fedf95b31568d37782fdc0b622'};
 const beforeBrotli={path:'measurements/page-20261211-reflow-local.json',sha256:'bbda42d3a444bfabe4f04642f096b79598e704846cc28e591ff913236d47c111'};
+const beforeOctopus={path:'measurements/page-20261229-projects-local.json',sha256:'c7d17d7c8fa07498d31ae27f1d90c25959ff1cb5f686537c4528ec7278b903bf'};
 const beforeList={path:'measurements/page-20261225-frames-local.json',sha256:'125c5bdb2e8493c5f4f757b58f2ef96bcc4621ac3685f90c9fdf63f95bdd55ed'};
 const beforeFrames={path:'measurements/page-20261225-transfer-local.json',sha256:'eb1f521ab5638e96982f7876932ae7ec0f645484dbabbc0e26d6bfed30783da3'};
 const beforeTransfer={path:'measurements/page-20261215-regular-local.json',sha256:'a2e9f70b41ca3466d0cecd900897b05aea1c69ebb9996582b8ea8382741dc07d'};
@@ -165,7 +166,7 @@ function validateBrowser(page,{root,record,immutableSource,source,sourceCommit,l
  const list=page.publishedMeasurement===beforeList.path;
  const projects=list||garden||page.publishedMeasurement===beforeProjects.path;
  const frames=page.publishedMeasurement===beforeFrames.path;
- const priorRef=list?beforeList:frames?beforeFrames:transfer?beforeTransfer:regular?beforeRegular:lines?beforeLines:hi?beforeHi:counter?beforeViews:garden?beforeGarden:projects?beforeProjects:reflow?beforeReflow:page.publishedMeasurement===beforeBrotli.path?beforeBrotli:legacyPage;
+ const priorRef=page.publishedMeasurement===beforeOctopus.path?beforeOctopus:list?beforeList:frames?beforeFrames:transfer?beforeTransfer:regular?beforeRegular:lines?beforeLines:hi?beforeHi:counter?beforeViews:garden?beforeGarden:projects?beforeProjects:reflow?beforeReflow:page.publishedMeasurement===beforeBrotli.path?beforeBrotli:legacyPage;
  const baseline=JSON.parse(readFileSync(baselinePath,'utf8')),prior=record(priorRef);
  need(baseline.htmlSha256===v.browserBaselineSha256&&baseline.htmlSha256===prior.htmlSha256&&baseline.html===prior.html
   &&(legacy||page.publishedMeasurement===priorRef.path&&page.publishedMeasurement!==latestPageRef.path),'Page browser baseline is not the prior verified page');

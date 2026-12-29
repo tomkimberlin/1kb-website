@@ -8,6 +8,9 @@ import {gzipSync,brotliCompressSync} from 'node:zlib';
 
 const optimizer=readFileSync(new URL('../optimize.mjs',import.meta.url));
 const page=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+// Exercise multiple serializations even when the source already beats the
+// stock gzip encoder's search. The build checks the actual encoded files.
+const searchLimit=['--gzip-limit',String(gzipSync(page,{level:9}).length+32)];
 const anchorPattern=/<a href=(?:"([^"]*)"|'([^']*)'|([^\s>]+))>/g;
 function withHrefs(hrefs,html=page) {
  let index=0;
@@ -70,7 +73,7 @@ test('search candidates preserve fixed dimensions and parent-relative heading un
  const list=source=>source.match(/<p>My projects:.*?<\/ul>/)[0].replace(anchorPattern,'<a>');
  for(const seed of ['42','129811']) {
   const directory=fixture(t);
-  const result=run(directory,'--seed',seed,'--attempts','1000','--gzip-limit','1000');
+  const result=run(directory,'--seed',seed,'--attempts','1000',...searchLimit);
   assert.equal(result.status,0,result.stderr);
   const candidates=JSON.parse(readFileSync(join(directory,'optimization/shortlist.json')));
   assert(candidates.length>1,'exercise generated serializations');
@@ -109,6 +112,7 @@ test('unknown head content and metadata attributes fail instead of disappearing'
  for(const changed of [
   page.replace('<title>','<script>window.siteChanged=true</script><title>'),
   page.replace('<meta ','<meta data-added=keep '),
+  page.replace('data:image/svg+xml,','https://example.test/'),
   page.replace('<link ','<link disabled ')
  ]) {
   const directory=fixture(t,changed);
@@ -173,15 +177,16 @@ test('title and hidden comment text are preserved literally during serialization
 });
 
 
-test('generated viewport values stay quoted because equals is forbidden unquoted',t=>{
+test('generated metadata keeps the quoted viewport and the complete inline SVG',t=>{
  const directory=fixture(t);
- const result=run(directory,'--seed','117','--attempts','500','--gzip-limit','1000');
+ const result=run(directory,'--seed','117','--attempts','500',...searchLimit);
  assert.equal(result.status,0,result.stderr);
  const shortlist=JSON.parse(readFileSync(join(directory,'optimization/shortlist.json')));
  assert(shortlist.length>1);
  for(const candidate of shortlist) {
   assert.match(candidate.html, /content=(?:"width=device-width"|'width=device-width')/);
   assert.doesNotMatch(candidate.html, /content=width=device-width/);
+  assert(candidate.html.includes(page.match(/href="data:image\/svg\+xml,[^"]+"/)[0]));
  }
 });
 
@@ -217,7 +222,7 @@ test('continuation seeds the source quote, declaration, tag and whitespace choic
  const varied=page
   .replace('margin:auto;color-scheme:light dark','color-scheme:light dark;margin:auto')
   .replace('name="viewport"','name=viewport')
-  .replace('href=data:,','href="data:,"')
+  .replace('rel=icon','rel="icon"')
   .replace(/<h1 style="font-size:(?:27px|1.5em)">/,'<h1 style=font-size:1.5em>')
   .replace('</h1><p>','</h1>\n<p>')
   .replace('. <p>','.</p>\n<p>');
@@ -367,7 +372,7 @@ test('deterministic full-URL searches retain destinations and quote query equals
  // A coincidental path suffix or URL fragment never becomes a one-letter alias.
  writeFileSync(join(directory,'server/site.js'),"const redirects={'/w':'same','/e':'same','/k':'club','/o':'club'};");
  for(const output of ['full-a','full-b']) {
-  const result=run(directory,'--seed','117','--attempts','300','--gzip-limit','1000','--output',output);
+  const result=run(directory,'--seed','117','--attempts','300',...searchLimit,'--output',output);
   assert.equal(result.status,0,result.stderr);
  }
  assert.deepEqual(readFileSync(join(directory,'full-a/candidate.html')),readFileSync(join(directory,'full-b/candidate.html')));
@@ -442,7 +447,7 @@ test('only actual one-letter hrefs may use verified equivalent aliases',t=>{
  const directory=fixture(t,fullPage);
  mkdirSync(join(directory,'server'));
  writeFileSync(join(directory,'server/site.js'),"const redirects={'/w':'same','/e':'same'};");
- const result=run(directory,'--seed','117','--attempts','300','--gzip-limit','1000');
+ const result=run(directory,'--seed','117','--attempts','300',...searchLimit);
  assert.equal(result.status,0,result.stderr);
  const shortlist=JSON.parse(readFileSync(join(directory,'optimization/shortlist.json')));
  const used=new Set();
