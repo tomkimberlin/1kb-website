@@ -3,14 +3,26 @@
 <!-- comparison:current:start -->
 ## Latest verified page
 
-On 2026-12-29, the [live responses](measurements/deployment-20261229-projects.json) matched the [local build](measurements/page-20261229-projects-local.json) byte for byte. The bodies measured **1,960 B HTML, 721 B Brotli, 981 B gzip and 969 B deflate**. The transfer measurements below also account for delivery overhead.
+On 2026-12-29, the [live responses](measurements/deployment-20261229-octopus.json) matched the [local build](measurements/page-20261229-octopus-local.json) byte for byte. The bodies measured **2,052 B HTML, 789 B Brotli, 1,023 B gzip and 1,011 B deflate**. The transfer measurements below also account for delivery overhead.
 <!-- comparison:current:end -->
 
-<!-- comparison:candidate:start -->
-## Local page build awaiting verification
+## Octopus favicon
 
-The [local build](measurements/page-20261229-octopus-local.json) measures **2,052 B HTML, 789 B Brotli, 1,023 B gzip and 1,011 B deflate**. Live verification and transfer measurements are pending.
-<!-- comparison:candidate:end -->
+On December 29, 2026, an inline SVG replaced the empty favicon. Shorter counter code and CSS helped keep gzip one byte below 1,024 B.
+
+| Median per visit | Empty icon | 🐙 |
+| --- | ---: | ---: |
+| HTML | 1,960 B | 2,052 B |
+| Brotli body | 721 B | 789 B |
+| Gzip body | 981 B | 1,023 B |
+| Deflate body | 969 B | 1,011 B |
+| Brave HTTP/2 document response | 824 B | 892 B |
+| HTTP/2 TLS through the first response | 5,971 B | 6,039 B |
+| Estimated IPv4/TCP through close plus DNS | 7,663 B | 7,679 B |
+
+[Brave](measurements/browser-20261229-octopus-live.json) and the [paired probe](measurements/club/20261229T160435Z.json) each made three fresh visits per version. The last two rows count both directions. All six cached returns transferred 0 B.
+
+To repeat the [16 browser comparisons](measurements/page-20261229-octopus-local.json), save [the previous page](https://github.com/tomkimberlin/1kb-website/blob/6ee7cee001ef01b64369866680b0a7c973acaaf8/index.html) as `before.html` and run `npm run test:browser -- --baseline before.html --octopus`. Both pages use the same fixed counts.
 
 ## Six projects
 
@@ -297,12 +309,12 @@ Our probe tried three fresh connections per site on 2026-12-29. This is separate
 | --- | ---: | ---: |
 | [This website](https://tomkimberlin.com/) | 5,250 (5,250–5,250) | 6,890 (6,890–6,942) |
 | [pba.im/200B](https://pba.im/200B) | 3/3 failed (Certificate check failed) | — |
-| [cv.btxx.org](https://cv.btxx.org/) | 6,672 (6,671–6,672) | 8,506 (8,455–8,507) |
-| [5.vg](https://5.vg/) | 7,252 (7,252–7,252) | 9,101 (9,049–9,101) |
-| [1k.lom.me](https://1k.lom.me/) | 9,139 (9,139–9,141) | 11,345 (11,293–11,347) |
+| [cv.btxx.org](https://cv.btxx.org/) | 6,671 (6,648–6,694) | 8,454 (8,431–8,529) |
+| [5.vg](https://5.vg/) | 7,252 (7,252–7,252) | 9,049 (9,049–9,101) |
+| [1k.lom.me](https://1k.lom.me/) | 9,140 (9,140–9,141) | 11,295 (11,294–11,346) |
 | [hi.mrkrk.me](https://hi.mrkrk.me/) | 3/3 failed (Timeout) | — |
 
-[Samples and client image](measurements/club/20261229T152806Z.json). Earlier tables below retain their original measurements.
+[Samples and client image](measurements/club/20261229T160435Z.json). Earlier tables below retain their original measurements.
 <!-- club:latest:end -->
 
 ## What a visit cost on December 11, 2026
