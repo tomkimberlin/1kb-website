@@ -20,6 +20,7 @@ const {values} = parseArgs({options: {
   'even-lines': {type: 'boolean', default: false},
   'add-hi': {type: 'boolean', default: false},
   'add-counter': {type: 'boolean', default: false},
+  'list-projects': {type: 'boolean', default: false},
   'add-garden': {type: 'boolean', default: false},
   'update-projects': {type: 'boolean', default: false},
   'add-reflow': {type: 'boolean', default: false},
@@ -49,6 +50,18 @@ if(values['add-garden']) {
   const previous=', and <a href=https://github.com/tomkimberlin/stremio-enhanced>Stremio Enhanced</a>.';
   assert(!updateProjects && baselineInput.includes(previous),'Expected the four-project page');
   sources.baseline=Buffer.from(baselineInput.toString().replace(previous,', <a href=https://github.com/tomkimberlin/stremio-enhanced>Stremio Enhanced</a>, and <a href=https://tomkimberlin.github.io/algorithmic-garden/>Algorithmic Garden</a>.'));
+}
+if(values['list-projects']) {
+  assert(sources.baseline===baselineInput && !upgrade);
+  const start='<p>My projects:';
+  const previous=baselineInput.toString().match(/<p>My projects: .*?(?=<p>This is)/)?.[0];
+  const links=previous?.match(/<a href=[^>]+>[^<]+<\/a>/g);
+  assert.equal(links?.length,5,'Expected the previous five-project paragraph');
+  links.push('<a href=https://dodgecrate.com/>Dodgecrate</a>');
+  const label=link=>link.split('>')[1];
+  links.sort((a,b)=>label(a).localeCompare(label(b),'en'));
+  const list='<ul style=padding-left:1em>'+links.map(link=>'<li>'+link).join('')+'</ul>';
+  sources.baseline=Buffer.from(baselineInput.toString().replace(previous,start+list));
 }
 const counter=`<p hidden id=e>Page views: <output id=a></output><br>Hellos: <output id=b></output> <button style=font:inherit id=s>Say hi!</button><script>for(let m of performance.getEntriesByType('navigation')[0]?.serverTiming||[])if(m.name=='v'){[a.value,b.value]=m.description.split('.');e.hidden=0;s.onclick=async()=>{s.disabled=1;try{let r=await fetch('/hi',{method:'POST'});if(!r.ok)throw 0;b.value=await r.json();s.innerText='Hi back!'}catch{s.disabled=0;s.innerText='Try again'}}}</script>`;
 const views=`<p><script>for(let m of performance.getEntriesByType('navigation')[0]?.serverTiming||[])if(m.name=='views')document.currentScript.before('Page views: '+m.description)</script>`;
@@ -134,6 +147,7 @@ directDestinations.add('https://github.com/tomkimberlin/save-image-as');
 directDestinations.add('https://github.com/tomkimberlin/rdr1-reticle-customization');
 directDestinations.add('https://github.com/tomkimberlin/stremio-enhanced');
 directDestinations.add('https://tomkimberlin.github.io/algorithmic-garden/');
+directDestinations.add('https://dodgecrate.com/');
 function destination(href) {
  if(/^[a-z]$/.test(href)) {
   const request={method:'GET',uri:'/'+href,variables:{scheme:'https',host:'tomkimberlin.com'},headersOut:{},sendHeader(){},finish(){}};
@@ -378,10 +392,10 @@ try {
    }
   } finally {await browser.close();}
  }
- const report={measuredAt:new Date().toISOString(),verifierSha256,handlerSha256,scope:(values['regular-button']?'Restored original spacing and equivalent serialization. Each counter occupies one paragraph, with a native button one line high. ':values['even-lines']?'Applied the line and button styles, separator, doctype case and optional quote changes to the prior page. ':values['add-hi']?'Replaced only the view counter with both totals and the button. Fixed counts of 123456 and 789. ':values['add-counter']?'Compared to the previous page with only the counter added. Both received a fixed six-digit view count. ':values['add-garden']?'Added the garden link to the reference paragraph. ':'')+(updateProjects?'Compared against the prior HTML with the approved four-project paragraph substituted. ':'')+(upgrade?'Added English, a main landmark and emergency wrapping. All other semantic attributes matched. ':'')+'Local browser comparison; all unexpected requests are blocked. HTTP Enter probes receive intercepted local 204 responses after verifying each destination; native mailto activation is intercepted synchronously and checked as a trusted keyboard click without launching a mail client. No public deployment or network-weight measurement.',
+ const report={measuredAt:new Date().toISOString(),verifierSha256,handlerSha256,scope:(values['list-projects']?'Replaced the five-project paragraph with an alphabetical list including Dodgecrate. ':values['regular-button']?'Restored original spacing and equivalent serialization. Each counter occupies one paragraph, with a native button one line high. ':values['even-lines']?'Applied the line and button styles, separator, doctype case and optional quote changes to the prior page. ':values['add-hi']?'Replaced only the view counter with both totals and the button. Fixed counts of 123456 and 789. ':values['add-counter']?'Compared to the previous page with only the counter added. Both received a fixed six-digit view count. ':values['add-garden']?'Added the garden link to the reference paragraph. ':'')+(updateProjects?'Compared against the prior HTML with the approved four-project paragraph substituted. ':'')+(upgrade?'Added English, a main landmark and emergency wrapping. All other semantic attributes matched. ':'')+'Local browser comparison; all unexpected requests are blocked. HTTP Enter probes receive intercepted local 204 responses after verifying each destination; native mailto activation is intercepted synchronously and checked as a trusted keyboard click without launching a mail client. No public deployment or network-weight measurement.',
   baseline:{htmlBytes:baselineInput.length,htmlSha256:sha256(baselineInput)},
   ...(values['compact-counter']||values['regular-button']||values['even-lines']||values['add-hi']||values['add-counter']?{counterReferenceSha256:sha256(sources.baseline)}:{}),
-  ...(updateProjects||values['add-garden']?{projectReferenceSha256:sha256(sources.baseline)}:{}),
+  ...(updateProjects||values['add-garden']||values['list-projects']?{projectReferenceSha256:sha256(sources.baseline)}:{}),
   candidate:{htmlBytes:sources.candidate.length,htmlSha256:sha256(sources.candidate)},cases};
  writeFileSync(join(output,'report.json'),JSON.stringify(report,null,2)+'\n');
  console.log(`${cases.length} browser comparisons passed; report: ${join(output,'report.json')}`);

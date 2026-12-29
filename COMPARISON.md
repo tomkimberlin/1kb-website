@@ -6,6 +6,12 @@
 On 2026-12-25, the [live responses](measurements/deployment-20261225-frames.json) matched the [local build](measurements/page-20261225-frames-local.json) byte for byte. The bodies measured **1,872 B HTML, 693 B Brotli, 951 B gzip and 939 B deflate**. The transfer measurements below also account for delivery overhead.
 <!-- comparison:current:end -->
 
+<!-- comparison:candidate:start -->
+## Local page build awaiting verification
+
+The [local build](measurements/page-20261229-projects-local.json) measures **1,960 B HTML, 721 B Brotli, 981 B gzip and 969 B deflate**. Live verification and transfer measurements are pending.
+<!-- comparison:candidate:end -->
+
 ## The last byte
 
 The second December 25 release kept every byte of the [earlier HTML](measurements/page-20261225-transfer-local.json). Reusing the previous match distance six times trimmed the Brotli body from [694 B](measurements/deployment-20261225-transfer.json) to 693 B. Gzip and deflate were unchanged.

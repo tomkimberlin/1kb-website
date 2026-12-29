@@ -40,7 +40,7 @@ async function compare(t,candidate=page,prepare) {
  return result;
 }
 
-test('all twelve links remain readable with enlarged text and user spacing',optional,async ()=>{
+test('all thirteen links remain readable with enlarged text and user spacing',optional,async ()=>{
  const rows=await reflowMatrix([Buffer.from(page)]);
  assert.equal(rows.length,64);
  for(const row of rows) {
@@ -48,21 +48,21 @@ test('all twelve links remain readable with enlarged text and user spacing',opti
   assert.equal(row.client,row.width,detail);
   assert.equal(row.scroll,row.client,detail);
   assert.equal(row.textFits,true,detail);
-  assert.equal(row.readableLinks,12,detail);
+  assert.equal(row.readableLinks,13,detail);
  }
 });
 
-test('equivalent aliases preserve focused pixels and all twelve native Enter destinations',optional,async t=>{
+test('equivalent aliases preserve focused pixels and all thirteen native Enter destinations',optional,async t=>{
  const candidate=page.replace(anchorOpen,'<a href=w>');
  const result=await compare(t,candidate);
  assert.equal(result.code,0,result.stderr);
  const report=JSON.parse(readFileSync(join(result.directory,'report/report.json')));
  assert.equal(report.cases.length,1);
  assert.equal(report.cases[0].identicalAccessibilityAttributes,true);
- assert.equal(report.cases[0].identicalFocusedPixels,12);
- assert.equal(report.cases[0].keyboardEnterDestinations,12);
+ assert.equal(report.cases[0].identicalFocusedPixels,13);
+ assert.equal(report.cases[0].keyboardEnterDestinations,13);
  assert.equal(report.cases[0].pageLoadRequests,1);
- assert.equal(report.cases[0].keyboardProbeRequests,11);
+ assert.equal(report.cases[0].keyboardProbeRequests,12);
  assert.equal(report.cases[0].nativeProtocolActivations,1);
  assert.equal(report.cases[0].unexpectedRequests,0);
 });
@@ -132,7 +132,7 @@ test('reports and focused screenshots cannot overwrite either input through alia
  for(const [name,input,link] of [
   ['report.json','baseline.html',symlinkSync],
   ['chromium-1440-light-baseline.png','candidate.html',linkSync],
-  ['chromium-1440-light-candidate-focus-12.png','baseline.html',linkSync],
+  ['chromium-1440-light-candidate-focus-13.png','baseline.html',linkSync],
  ]) {
   const result=await compare(t,page,directory=>{
    mkdirSync(join(directory,'report'));
@@ -164,7 +164,7 @@ test('output symlinks, nonfiles, and collisions fail before writing any browser 
  for(const kind of ['dangling symlink','regular symlink','directory','hardlink collision']) {
   const result=await compare(t,page,directory=>{
    const output=join(directory,'report');mkdirSync(output);
-   const first=join(output,'report.json'),last=join(output,'chromium-1440-light-candidate-focus-12.png');
+   const first=join(output,'report.json'),last=join(output,'chromium-1440-light-candidate-focus-13.png');
    if(kind==='dangling symlink')symlinkSync(join(directory,'missing'),last);
    if(kind==='regular symlink') {writeFileSync(join(directory,'sentinel'),'untouched');symlinkSync(join(directory,'sentinel'),last);}
    if(kind==='directory')mkdirSync(last);
@@ -200,7 +200,8 @@ test('semantic attributes reject invisible accessibility regressions',optional,a
 
 test('the reflow comparison accepts only the intended accessibility changes',optional,async t=>{
  // Exercise the earlier five-paragraph layout without the later counter.
- const original=page.replace(/<div (?:hidden id=e|id=e hidden)>.*?<\/div>/,'');
+ const original=page.replace(/<div (?:hidden id=e|id=e hidden)>.*?<\/div>/,'')
+  .replace(/<ul [^>]+><li>/,' ').replaceAll('<li>',', ').replace('</ul>','.');
  const old=original.replace(' lang="en"','').replace('word-wrap:anywhere;','').replace('<main>','').replace('</main>','');
  const prepare=directory=>{
   writeFileSync(join(directory,'baseline.html'),old);
@@ -265,7 +266,7 @@ test('accessibility labels remain bound to the same paragraph',optional,async t=
 
 async function checkRows(tab){
  const metrics=await tab.evaluate(()=>{
-  const rows=[...document.querySelectorAll('main p')].map(p=>p.getBoundingClientRect());
+  const rows=[...document.querySelectorAll('main p,main ul')].map(p=>p.getBoundingClientRect());
   const step=parseFloat(getComputedStyle(document.querySelector('p')).lineHeight);
   const button=document.querySelector('button'),box=button.getBoundingClientRect();
   return {step,margins:rows.slice(1).map((r,i)=>r.top-rows[i].bottom),
@@ -273,7 +274,7 @@ async function checkRows(tab){
     underline:getComputedStyle(button).textDecorationLine};
  });
  assert.equal(metrics.step,27);
- assert.deepEqual(metrics.margins,[18,18,18,18,18,18]);
+ assert.deepEqual(metrics.margins,[18,18,18,18,18,18,18]);
  assert(metrics.heights.every(h=>h%metrics.step===0));
  assert.deepEqual(metrics.heights.slice(-2),[27,27]);
  assert.equal(metrics.height,metrics.step);
@@ -309,9 +310,13 @@ test('counters require navigation data and only a deliberate hello sends a POST'
      if(enabled&&values)assert((await button.boundingBox()).height>=24);
      if(enabled&&values)assert.deepEqual(await outputs.allTextContents(),values);
      assert.equal(await tab.locator('b').count(),0);
-     assert.equal(await tab.locator('a').count(),12);
+     assert.equal(await tab.locator('a').count(),13);
      assert.equal(requests-before,1);
     }
+    assert.deepEqual(await tab.locator('main > ul > li > a:only-child').allTextContents(),[
+     'Algorithmic Garden','Dodgecrate','Intune Device Workbench',
+     'RDR1 Reticle Customization','Save Image As','Stremio Enhanced'
+    ]);
     assert.equal(posts,0);
     if(enabled){
      for(const width of [768,320]){

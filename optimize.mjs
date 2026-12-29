@@ -120,14 +120,22 @@ const paragraphMatches=paragraphStarts.map((match,i)=>{
  if(i+1<paragraphStarts.length) while(end>match.index && /[\t\n\f\r ]/.test(tail[end-1])) end--;
  return {0:tail.slice(match.index,end),index:match.index};
 });
-const paragraphs = paragraphMatches.map(match=>match[0].trimEnd().replace(/<\/p>$/, ''));
+// The list closes its introductory paragraph implicitly. Keep both together
+// so no search mutation can append a stray </p> after the list.
+const projectsIndex=2;
+const projectList=new RegExp('^<p>My projects:<ul style=padding-left:1em>(?:<li>'+anchorPattern.source+'[^<]+</a>){6}</ul>$');
+const paragraphs=paragraphMatches.map((match,i)=>i===projectsIndex?match[0]:match[0].trimEnd().replace(/<\/p>$/, ''));
 if(!paragraphs || paragraphs.length !== 5 || tail.includes('<!--') || tail.replace(/<p>[\s\S]*/, '').trim())
  throw Error('Expected the five existing paragraphs after the heading');
 const anchorAttributes=[...paragraphs.join('').matchAll(anchorPattern)];
-if(anchorAttributes.length !== 12) throw Error('Expected twelve links with only an href attribute');
+if(anchorAttributes.length !== 13) throw Error('Expected thirteen links with only an href attribute');
 if(anchorAttributes.some(([,a,b,d])=>d !== undefined && unquotedForbidden.test(d)))
  throw Error('Invalid unquoted anchor attribute');
-for(const paragraph of paragraphs) {
+for(const [i,paragraph] of paragraphs.entries()) {
+ if(i===projectsIndex) {
+  if(!projectList.test(paragraph)) throw Error('Expected the six linked project list items');
+  continue;
+ }
  let open=false;
  const text=paragraph.slice(3).replace(new RegExp(anchorPattern.source+'|</a>','g'),tag=>{
   const starts=tag !== '</a>';
@@ -236,7 +244,7 @@ function mutate(input,count) {
  case 7: state.doctype=pick(['<!DOCTYPE html>','<!doctype html>','<!DOCTYPE HTML>']);state.doctypeWs=pick(whitespace);break;
  case 8: state.metaOrder=shuffle(state.metaOrder);state.metaQuotes=[pick(quotes),pick(quotes)];break;
  case 9: state.iconOrder=shuffle(state.iconOrder);state.iconQuotes=[pick(quotes),pick(quotes)];break;
- case 10: {const k=Math.floor(random()*5);state.pClose[k]=!state.pClose[k];break;}
+ case 10: {const k=Math.floor(random()*5);if(k!==projectsIndex) state.pClose[k]=!state.pClose[k];break;}
  case 11: state.boundaryWs[Math.floor(random()*6)]=pick(whitespace);break;
  case 12: state.hrefQuotes[Math.floor(random()*state.hrefQuotes.length)]=pick(quotes);break;
  case 13: state.entity=pick(['&#8217;','&#x2019;','&rsquo;','&CloseCurlyQuote;']);break;
