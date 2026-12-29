@@ -12,14 +12,15 @@ const anchorPattern=/<a href=(?:"([^"]*)"|'([^']*)'|([^\s>]+))>/g;
 function withHrefs(hrefs,html=page) {
  let index=0;
  const changed=html.replace(anchorPattern,()=>'<a href='+hrefs[index++] +'>');
- assert.equal(index,12,'fixture must replace every real site anchor');
- assert.equal(hrefs.length,12);
+ assert.equal(index,13,'fixture must replace every real site anchor');
+ assert.equal(hrefs.length,13);
  return changed;
 }
 const fullHrefs=[
  'https://example.test/work', 'https://example.test/paste/', 'https://example.test/node/',
  'https://example.test/project-one', 'https://example.test/project-two',
- 'https://example.test/project-three', 'https://example.test/project-four', 'https://example.test/project-five', 'https://1kb.club/',
+ 'https://example.test/project-three', 'https://example.test/project-four',
+ 'https://example.test/project-five', 'https://example.test/project-six', 'https://1kb.club/',
  'https://example.test/source', 'https://example.test/profile', 'mailto:person@example.test'
 ];
 const logicalHrefs=html=>[...html.matchAll(anchorPattern)].map(([,a,b,d])=>(a??b??d)
@@ -66,6 +67,7 @@ test('the same seed and attempt count reproduce the candidate and measurements',
 });
 
 test('search candidates preserve fixed dimensions and parent-relative heading under font enlargement',t=>{
+ const list=source=>source.match(/<p>My projects:.*?<\/ul>/)[0].replace(anchorPattern,'<a>');
  for(const seed of ['42','129811']) {
   const directory=fixture(t);
   const result=run(directory,'--seed',seed,'--attempts','1000','--gzip-limit','1000');
@@ -79,6 +81,8 @@ test('search candidates preserve fixed dimensions and parent-relative heading un
    assert.equal(html.split('<main>').length,2);
    assert(html.indexOf('<main>')<html.indexOf('<h1 '));
    assert(html.endsWith('</main>'));
+   assert.equal(list(html),list(page));
+   assert.doesNotMatch(html,/<\/ul>\s*<\/p>/);
    assert(css.split(';').includes('padding:18px'),'padding must not scale with a font override');
    assert(css.split(';').includes('max-width:540px'),'column width must not scale with a font override');
    const heading=html.match(/<h1 style=(?:"font-size:([^"]+)"|'font-size:([^']+)'|font-size:([^ >]+))>/)?.slice(1).find(Boolean);
@@ -195,6 +199,10 @@ test('unsupported body markup is rejected before paragraph or link mutations',t=
   page.replace('<p>I','<p><script>let link="<a href=w>"</script>I'),
   page.replace('Tom Kimberlin</h1>','<em>Tom Kimberlin</em></h1>'),
   page.replace('</a>',''),
+  page.replace('<li>',''),
+  page.replace('<li>','<li hidden>'),
+  page.replace('</ul>','</ul></p>'),
+  page.replace('Dodgecrate</a>','<em>Dodgecrate</em></a>'),
   page.replace(anchorPattern,tag=>tag+'<a href=b>')
  ]) {
   const directory=fixture(t,changed);
@@ -388,7 +396,8 @@ test('requotes preserve raw URL entities and both literal quote characters',t=>{
  assert.equal(result.status,0,result.stderr);
  assert.equal(report(directory,'zero').sourceSeeded,true);
  assert.equal(readFileSync(join(directory,'zero/candidate.html'),'utf8'),fullPage);
- result=run(directory,'--seed','42','--attempts','500','--gzip-limit','1000');
+ // Measure the longer synthetic URLs against the fixture's own gzip size.
+ result=run(directory,'--seed','42','--attempts','500');
  assert.equal(result.status,0,result.stderr);
  const shortlist=JSON.parse(readFileSync(join(directory,'optimization/shortlist.json')));
  assert(shortlist.length>1);
@@ -416,7 +425,7 @@ test('invalid unquoted hrefs and unsupported or repeated anchor attributes fail 
   const directory=fixture(t,changed);
   const result=run(directory,'--attempts','0');
   assert.notEqual(result.status,0,opening);
-  assert.match(result.stderr,/anchor attribute|twelve links/);
+  assert.match(result.stderr,/anchor attribute|thirteen links/);
   assert.equal(existsSync(join(directory,'optimization/candidate.html')),false);
   assert.equal(readFileSync(join(directory,'index.html'),'utf8'),changed);
  }
