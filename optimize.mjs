@@ -82,7 +82,7 @@ if(reflow && (!main.test(prefix) || !suffix.endsWith('</main>')))
  throw Error('Expected one main landmark around the heading and paragraphs');
 const head=reflow ? prefix.replace(main,'') : prefix;
 // Preserve the exact counter as an opaque suffix. Other scripts remain invalid.
-const counter=`<div id=e hidden><p>Page views: <output id=a></output><p>Hellos: <output id=b></output> <button style="vertical-align:top;font:1em/1 serif;height:1.5em" id=s>Say hi!</button><script>performance.getEntries().some(o=>o.serverTiming?.some(o=>o.name=="v"&&(s.onclick=o=>(s.disabled=1,fetch("/hi",{method:"post"}).then(o=>(o.ok&&o).json()).then(o=>(b.value=o,s.textContent="Hi back!")).catch(o=>(s.disabled=0,s.textContent="Try again"))),e.hidden=0,[a.value,b.value]=o.description.split("."))))</script></div>`;
+const counter=`<div hidden id=e><p>Page views: <output id=a></output><p>Hellos: <output id=b></output> <button style="font:1em/1 serif;vertical-align:top;height:1.5em" id=s>Say hi!</button><script>performance.getEntries().some(i=>i.serverTiming?.some(i=>i.name=="v"&&(s.onclick=i=>(s.disabled=1,fetch("/hi",{method:"post"}).then(i=>(i.ok&&i).json()).then(i=>(b.value=i,s.textContent="Hi back!")).catch(i=>(s.disabled=0,s.textContent="Try again"))),e.hidden=0,[a.value,b.value]=i.description.split("."))))</script></div>`;
 const content=reflow ? suffix.slice(0,-'</main>'.length) : suffix;
 const footer=content.endsWith(counter)?counter:'';
 const tail=content.slice(0,content.length-footer.length);
@@ -104,7 +104,7 @@ const meta=metas.length === 1 ? attributes(metas[0]) : {};
 const icon=icons.length === 1 ? attributes(icons[0]) : {};
 if(!title || comments.length !== 1 || metas.length !== 1 || icons.length !== 1 ||
  Object.keys(meta).length !== 2 || meta.content !== 'width=device-width' || meta.name !== 'viewport' ||
- Object.keys(icon).length !== 2 || icon.rel !== 'icon' || icon.href !== "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>&#x1f419;</text></svg>")
+ Object.keys(icon).length !== 2 || icon.rel !== 'icon' || icon.href !== "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'><text y='16'>&#x1f419;</text></svg>")
  throw Error('The page metadata changed; review the serializer before searching');
 const remainingHead=head.replace(/<!doctype html>/i,'').replace(rootTag[0],'')
  .replace(title,'').replace(metas[0],'').replace(icons[0],'').replace(comments[0],'')
@@ -123,17 +123,17 @@ const paragraphMatches=paragraphStarts.map((match,i)=>{
 // The list closes its introductory paragraph implicitly. Keep both together
 // so no search mutation can append a stray </p> after the list.
 const projectsIndex=2;
-const projectList=new RegExp('^<p>My projects:<ul style="padding:0 0 0 1em">(?:<li>'+anchorPattern.source+'[^<]+</a>){6}</ul>$');
+const projectList=new RegExp('^<p>My projects:<ul style="padding:0 0 0 1em">(?:<li>'+anchorPattern.source+'[^<]+</a>){7}</ul>$');
 const paragraphs=paragraphMatches.map((match,i)=>i===projectsIndex?match[0]:match[0].trimEnd().replace(/<\/p>$/, ''));
 if(!paragraphs || paragraphs.length !== 5 || tail.includes('<!--') || tail.replace(/<p>[\s\S]*/, '').trim())
  throw Error('Expected the five existing paragraphs after the heading');
 const anchorAttributes=[...paragraphs.join('').matchAll(anchorPattern)];
-if(anchorAttributes.length !== 13) throw Error('Expected thirteen links with only an href attribute');
+if(anchorAttributes.length !== 14) throw Error('Expected fourteen links with only an href attribute');
 if(anchorAttributes.some(([,a,b,d])=>d !== undefined && unquotedForbidden.test(d)))
  throw Error('Invalid unquoted anchor attribute');
 for(const [i,paragraph] of paragraphs.entries()) {
  if(i===projectsIndex) {
-  if(!projectList.test(paragraph)) throw Error('Expected the six linked project list items');
+  if(!projectList.test(paragraph)) throw Error('Expected the seven linked project list items');
   continue;
  }
  let open=false;

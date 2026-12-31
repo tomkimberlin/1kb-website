@@ -6,6 +6,12 @@
 On 2026-12-29, the [live responses](measurements/deployment-20261229-octopus.json) matched the [local build](measurements/page-20261229-octopus-local.json) byte for byte. The bodies measured **2,052 B HTML, 789 B Brotli, 1,023 B gzip and 1,011 B deflate**. The transfer measurements below also account for delivery overhead.
 <!-- comparison:current:end -->
 
+<!-- comparison:candidate:start -->
+## Local page build awaiting verification
+
+The [local build](measurements/page-20261231-input-rate-local.json) measures **2,081 B HTML, 791 B Brotli, 1,019 B gzip and 1,007 B deflate**. Live verification and transfer measurements are pending.
+<!-- comparison:candidate:end -->
+
 ## Octopus favicon
 
 On December 29, 2026, an inline SVG replaced the empty favicon. Shorter counter code and CSS helped keep gzip one byte below 1,024 B.
