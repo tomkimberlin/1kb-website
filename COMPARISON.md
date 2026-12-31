@@ -3,8 +3,26 @@
 <!-- comparison:current:start -->
 ## Latest verified page
 
-On 2026-12-29, the [live responses](measurements/deployment-20261229-octopus.json) matched the [local build](measurements/page-20261229-octopus-local.json) byte for byte. The bodies measured **2,052 B HTML, 789 B Brotli, 1,023 B gzip and 1,011 B deflate**. The transfer measurements below also account for delivery overhead.
+On 2026-12-31, the [live responses](measurements/deployment-20261231-input-rate.json) matched the [local build](measurements/page-20261231-input-rate-local.json) byte for byte. The bodies measured **2,081 B HTML, 791 B Brotli, 1,019 B gzip and 1,007 B deflate**. The transfer measurements below also account for delivery overhead.
 <!-- comparison:current:end -->
+
+## Input Rate for Decky
+
+On December 31, 2026, [Input Rate for Decky](https://github.com/tomkimberlin/decky-input-rate) became the seventh project. All seven links go directly to their destinations.
+
+| Median per visit | Six projects | Seven projects |
+| --- | ---: | ---: |
+| HTML | 2,052 B | 2,081 B |
+| Brotli body | 789 B | 791 B |
+| Gzip body | 1,023 B | 1,019 B |
+| Deflate body | 1,011 B | 1,007 B |
+| Brave HTTP/2 document response | 892 B | 894 B |
+| HTTP/2 TLS through the first response | 6,040 B | 6,041 B |
+| Estimated IPv4/TCP through close plus DNS | 7,680 B | 7,732 B |
+
+[Brave](measurements/browser-20261231-input-rate-live.json) and the [paired probe](measurements/club/20261231T163013Z.json) each made three fresh visits per version. The last two rows count both directions. All six cached returns transferred 0 B.
+
+To repeat the [16 browser comparisons](measurements/page-20261231-input-rate-local.json), save [the previous page](https://github.com/tomkimberlin/1kb-website/blob/31322e1d0e86f4b2954569680c0c319accc68b58/index.html) as `before.html` and run `npm run test:browser -- --baseline before.html --input-rate`. The reference adds the new link and shortens the source and email lines. The favicon is checked separately.
 
 ## Octopus favicon
 
@@ -303,18 +321,18 @@ In [24 paired browser trials per profile](measurements/audit-20261211-brotli-loc
 <!-- club:latest:start -->
 ## Latest 1KB Club comparison
 
-Our probe tried three fresh connections per site on 2026-12-29. This is separate from the 1KB Club scanner. Both columns subtract the full encoded body and show the median and range in bytes.
+Our probe tried three fresh connections per site on 2026-12-31. This is separate from the 1KB Club scanner. Both columns subtract the full encoded body and show the median and range in bytes.
 
 | Website | TLS through first page | Estimated TCP/IP + DNS through close |
 | --- | ---: | ---: |
-| [This website](https://tomkimberlin.com/) | 5,250 (5,250–5,250) | 6,890 (6,890–6,942) |
+| [This website](https://tomkimberlin.com/) | 5,250 (5,249–5,250) | 6,941 (6,890–6,942) |
 | [pba.im/200B](https://pba.im/200B) | 3/3 failed (Certificate check failed) | — |
-| [cv.btxx.org](https://cv.btxx.org/) | 6,671 (6,648–6,694) | 8,454 (8,431–8,529) |
-| [5.vg](https://5.vg/) | 7,252 (7,252–7,252) | 9,049 (9,049–9,101) |
-| [1k.lom.me](https://1k.lom.me/) | 9,140 (9,140–9,141) | 11,295 (11,294–11,346) |
-| [hi.mrkrk.me](https://hi.mrkrk.me/) | 3/3 failed (Timeout) | — |
+| [cv.btxx.org](https://cv.btxx.org/) | 6,693 (6,672–6,694) | 8,581 (8,455–8,632) |
+| [5.vg](https://5.vg/) | 7,252 (7,252–7,252) | 9,101 (9,101–9,101) |
+| [1k.lom.me](https://1k.lom.me/) | 9,140 (9,139–9,140) | 11,242 (11,190–11,293) |
+| [hi.mrkrk.me](https://hi.mrkrk.me/) | 6,771 (6,771–6,771) | 8,595 (8,595–8,595) |
 
-[Samples and client image](measurements/club/20261229T160435Z.json). Earlier tables below retain their original measurements.
+[Samples and client image](measurements/club/20261231T163013Z.json). Earlier tables below retain their original measurements.
 <!-- club:latest:end -->
 
 ## What a visit cost on December 11, 2026

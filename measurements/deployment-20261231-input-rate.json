@@ -1,0 +1,192 @@
+{
+  "schemaVersion": 2,
+  "kind": "page-only-deployment",
+  "url": "https://tomkimberlin.com/",
+  "verifiedAt": "2026-12-31T16:29:49.583Z",
+  "pageCommit": "7e47eadd24d5bf88bc26e1f13f77be8bf2a3505f",
+  "pageRelease": "releases/20261231T162918Z-27433f4566c1-onekb-deploy.AzZGuv",
+  "runtime": {
+    "imageId": "sha256:6ee798ba59d1e6ca012ce77d41c6ceac0e70656451082816aaae0702696d6120",
+    "running": true
+  },
+  "representations": [
+    {
+      "encoding": "identity",
+      "bytes": 2081,
+      "sha256": "27433f4566c122325d08ca8a784b133b9d20a047d2549c99e1ef253fc57e0af0",
+      "contentEncoding": null
+    },
+    {
+      "encoding": "br",
+      "bytes": 791,
+      "sha256": "48c7337bebac70fb5c3b5f236d115439ff87a40ffac434e533da4135940450e1",
+      "contentEncoding": "br"
+    },
+    {
+      "encoding": "gzip",
+      "bytes": 1019,
+      "sha256": "219e694b580aa656ac41297ed98fde8bb12ff8b2bf089d1303a90fa63b774e1a",
+      "contentEncoding": "gzip"
+    },
+    {
+      "encoding": "deflate",
+      "bytes": 1007,
+      "sha256": "67268726af75e3a4e0e1c5b40463193e0e799bc4daa41198af2f70eea412c780",
+      "contentEncoding": "deflate"
+    }
+  ],
+  "aliases": [
+    {
+      "host": "www.tomkimberlin.com",
+      "location": "https://tomkimberlin.com/"
+    },
+    {
+      "host": "tom.kimberlin.net",
+      "location": "https://tomkimberlin.com/"
+    }
+  ],
+  "verification": {
+    "window": {
+      "startedAt": "2026-12-31T16:29:18.384Z",
+      "completedAt": "2026-12-31T16:29:49.325Z"
+    },
+    "originReleaseMarkerVerified": true,
+    "originRepresentationsVerified": true,
+    "publicRepresentationsVerified": true,
+    "aliasesVerified": true,
+    "normalCertificateValidation": true,
+    "publicVerificationEnvironment": {
+      "ONEKB_TEST_IP": null,
+      "ONEKB_TEST_HTTP_PORT": null,
+      "ONEKB_TEST_HTTPS_PORT": null,
+      "ONEKB_ALIAS_IP": null,
+      "CURL_CA_BUNDLE": null,
+      "SSL_CERT_FILE": null,
+      "SSL_CERT_DIR": null,
+      "NODE_EXTRA_CA_CERTS": null,
+      "NODE_TLS_REJECT_UNAUTHORIZED": null,
+      "NODE_OPTIONS": null,
+      "DYLD_INSERT_LIBRARIES": null,
+      "LD_PRELOAD": null
+    },
+    "publicEnvironmentRecordedAt": "2026-12-31T16:29:21.378Z",
+    "privateLogHashes": {
+      "deploy": "ef4b5ce596766590f058328a23a285da97e79a35a3e9b190ebfa810aa3d81982",
+      "build": "9785363e25ae9f2d7956238857f0c15c606cacf1f43c93bc3cb8075bccbdc825",
+      "publicEnvironment": "23021dd89bb30b38d715a62fcab633cdc34c661252e8eb50ada1a6e25a9df0ed",
+      "live": "04aa1c9cd35da4e9afae31df75d386b379761d355529791aabbc5f3d7a795408",
+      "alias": "b7f69ca67e59aa545bd2e58db7a875ad9eea5fcf64b16de573a389a3bc1c3fb8",
+      "readback": "700e865cb6824d407d6d30756b1ec4f4313b072d3236ddbfa01538be0542672b"
+    },
+    "fileReadbacks": {
+      "preflight": {
+        "observedAt": "2026-12-31T16:29:17.502Z",
+        "passed": true,
+        "privateReadbackSha256": "654d8d8bf9f586a033eb41ec159b1ded464f4ac081a9daf653ef31c9f362c791",
+        "files": [
+          {
+            "encoding": "identity",
+            "file": "index.html",
+            "bytes": 2081,
+            "sha256": "27433f4566c122325d08ca8a784b133b9d20a047d2549c99e1ef253fc57e0af0"
+          },
+          {
+            "encoding": "br",
+            "file": "index.html.br",
+            "bytes": 791,
+            "sha256": "48c7337bebac70fb5c3b5f236d115439ff87a40ffac434e533da4135940450e1"
+          },
+          {
+            "encoding": "gzip",
+            "file": "index.html.gz",
+            "bytes": 1019,
+            "sha256": "219e694b580aa656ac41297ed98fde8bb12ff8b2bf089d1303a90fa63b774e1a"
+          },
+          {
+            "encoding": "deflate",
+            "file": "index.html.deflate",
+            "bytes": 1007,
+            "sha256": "67268726af75e3a4e0e1c5b40463193e0e799bc4daa41198af2f70eea412c780"
+          }
+        ]
+      },
+      "postBuild": {
+        "observedAt": "2026-12-31T16:29:21.378Z",
+        "passed": true,
+        "privateReadbackSha256": "f8e6faee68d070b5d911772e834cf9ffef30dabd457834413fe6f46af9cbd210",
+        "files": [
+          {
+            "encoding": "identity",
+            "file": "index.html",
+            "bytes": 2081,
+            "sha256": "27433f4566c122325d08ca8a784b133b9d20a047d2549c99e1ef253fc57e0af0"
+          },
+          {
+            "encoding": "br",
+            "file": "index.html.br",
+            "bytes": 791,
+            "sha256": "48c7337bebac70fb5c3b5f236d115439ff87a40ffac434e533da4135940450e1"
+          },
+          {
+            "encoding": "gzip",
+            "file": "index.html.gz",
+            "bytes": 1019,
+            "sha256": "219e694b580aa656ac41297ed98fde8bb12ff8b2bf089d1303a90fa63b774e1a"
+          },
+          {
+            "encoding": "deflate",
+            "file": "index.html.deflate",
+            "bytes": 1007,
+            "sha256": "67268726af75e3a4e0e1c5b40463193e0e799bc4daa41198af2f70eea412c780"
+          }
+        ]
+      },
+      "release": {
+        "observedAt": "2026-12-31T16:29:49.583Z",
+        "passed": true,
+        "privateReadbackSha256": "700e865cb6824d407d6d30756b1ec4f4313b072d3236ddbfa01538be0542672b",
+        "files": [
+          {
+            "encoding": "identity",
+            "file": "index.html",
+            "bytes": 2081,
+            "sha256": "27433f4566c122325d08ca8a784b133b9d20a047d2549c99e1ef253fc57e0af0"
+          },
+          {
+            "encoding": "br",
+            "file": "index.html.br",
+            "bytes": 791,
+            "sha256": "48c7337bebac70fb5c3b5f236d115439ff87a40ffac434e533da4135940450e1"
+          },
+          {
+            "encoding": "gzip",
+            "file": "index.html.gz",
+            "bytes": 1019,
+            "sha256": "219e694b580aa656ac41297ed98fde8bb12ff8b2bf089d1303a90fa63b774e1a"
+          },
+          {
+            "encoding": "deflate",
+            "file": "index.html.deflate",
+            "bytes": 1007,
+            "sha256": "67268726af75e3a4e0e1c5b40463193e0e799bc4daa41198af2f70eea412c780"
+          }
+        ],
+        "pageRelease": "releases/20261231T162918Z-27433f4566c1-onekb-deploy.AzZGuv"
+      }
+    },
+    "readback": {
+      "verifiedAt": "2026-12-31T16:29:49.583Z",
+      "pageRelease": "releases/20261231T162918Z-27433f4566c1-onekb-deploy.AzZGuv",
+      "imageId": "sha256:6ee798ba59d1e6ca012ce77d41c6ceac0e70656451082816aaae0702696d6120",
+      "running": true,
+      "normalCertificateValidation": true
+    },
+    "toolSha256": {
+      "server/deploy.sh": "11a127f2d30ba98e06e83e7049ef580f28ee9c0a01eef9e64201a4370f96f4c0",
+      "build.mjs": "702c876a5b15d598291ab067c0e086aac61eb5b66c65124e0127980871837fa4",
+      "server/verify.mjs": "045a30c65959d145ec0f70c46b49c3adc21ad47b4b6fe5c3ce70d319b3ed3573",
+      "server/verify-alias.mjs": "0e6b200ed22a866e44f49d8d5393306b9ed1e7ec5707810e878e8eb45b87d229",
+      "server/verify-response.mjs": "1f132a6279e7bd855e6e356c29bcebd923d503a2a50e728bf86b6ae7fe90afdf"
+    }
+  }
+}
