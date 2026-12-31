@@ -12,13 +12,23 @@ Every optimization had to preserve these minimum requirements:
 
 For a smaller file to win, it had to survive those checks. Occasionally the checks made a good case for a bigger file.
 
+## Seven direct links
+
+The gzip file had one byte to spare before [Input Rate for Decky](COMPARISON.md#input-rate-for-decky). I shortened the source link to “Source code”, let the email address stand alone and used the default font size in a smaller SVG viewBox for the octopus. The homepage grew by 2 B with Brotli and shrank by 4 B with gzip.
+
+Replay the [compression plan](measurements/encoding-plan-20261231-input-rate.json) in a new directory.
+
+```sh
+python3 tools/reproduce-page-parse.py input-rate --input index.html --plan measurements/encoding-plan-20261231-input-rate.json
+```
+
 ## One tag for the octopus
 
 The old favicon was empty to prevent a request for `/favicon.ico`. The [CSS-Tricks method](https://css-tricks.com/emoji-as-a-favicon/) puts 🐙 inside an SVG in the same tag. The HTML spells it `&#x1f419;` so the file stays ASCII even when the server omits the charset.
 
 The [new page](COMPARISON.md#octopus-favicon) costs 68 B more with Brotli. The counter now stops at the first matching Server-Timing entry. The page loads no other resources, so only the document supplies the counts.
 
-Replay [all three encodings](measurements/encoding-plan-20261229-octopus.json) in a new directory.
+Replay [the original favicon encodings](measurements/encoding-plan-20261229-octopus.json) with the [six-project HTML](https://github.com/tomkimberlin/1kb-website/blob/31322e1d0e86f4b2954569680c0c319accc68b58/index.html).
 
 ```sh
 python3 tools/reproduce-page-parse.py octopus --input index.html --plan measurements/encoding-plan-20261229-octopus.json
