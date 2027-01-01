@@ -21,7 +21,9 @@ Update the relevant documentation and deployment evidence after verification. Pr
 
 ## Landing an optimization
 
-Every shipped improvement gets a dated before-and-after measurement, including savings in CPU, memory, or certificate maintenance. Update the relevant Markdown and the main README with the result. For page or transport changes, advance the [comparison evidence](measurements/comparison-current.json). Keep local benchmarks, deployed page sizes and live transfer measurements labeled. For a changed working body, also update the saved local browser evidence and its argument in `check:measurements`.
+Every shipped improvement gets a dated before-and-after measurement, including savings in CPU, memory, or certificate maintenance. For page or transport changes, advance the [comparison evidence](measurements/comparison-current.json).
+
+Refresh the current figures and evidence links in the main README. Keep it an overview of the site, how it works and what it costs to deliver. Put individual changes and before-and-after results in COMPARISON.md and the reasoning in OPTIMIZATION.md. Keep local benchmarks, deployed page sizes and live transfer measurements labeled. For a changed working body, also update the saved local browser evidence and its argument in `check:measurements`.
 
 For a live before-and-after, collect three own-site requests before deployment. After the improvement is active, recheck this site and all five existing 1KB Club peers from the same client, three fresh connections per site. Follow [Reproduce a new sample](COMPARISON.md#reproduce-a-new-sample). Publish the dated samples and comparison, regenerate both README chart images and the PNG, inspect the chart in light and dark mode, and run `npm run check:measurements`. Include the evidence and docs in the release or its verified deployment follow-up before reporting completion.
 
