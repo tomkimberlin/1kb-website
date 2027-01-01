@@ -1,39 +1,19 @@
 # 1 KB website
 
-A single-file personal website built to fit the [1KB Club](https://1kb.club/) transfer limit. This repository measures the compressed page size and the total traffic for a cold HTTPS visit.
+My [homepage](https://tomkimberlin.com/) is a single HTML file that fits under the [1KB Club](https://1kb.club/) limit. On a fresh HTTPS connection, the TLS handshake alone transfers more data than the compressed page.
 
-[Live site](https://tomkimberlin.com/) · [Build and test](#build) · [Optimization notes](OPTIMIZATION.md)
+[View the HTML](index.html) · [Build and test](#build) · [Optimization notes](OPTIMIZATION.md) · [Measurements](COMPARISON.md)
 
-The [HTML and CSS](index.html) were hand-tuned in 2022. Later AI-assisted experiments covered compression, server configuration and TLS.
+## How it works
 
-You can reuse my original HTML, CSS and tooling under the [MIT License](LICENSE). [Scope and third-party notices](LICENSE-SCOPE.md).
+One request loads the page, including the styles, script and 🐙 favicon. It uses system fonts and follows the browser’s light or dark theme.
 
-## Delivery overhead
+The build compresses the file with Brotli, gzip and deflate. On each request, nginx picks a version the browser accepts.
 
-The chart counts TLS traffic in both directions through the first complete HTTP/2 response, minus the encoded page body. The two nginx configurations served the same HTML with the same test certificates.
-
-<!-- delivery-chart:start -->
-The page is **791 B with Brotli**. In the [December 31, 2026 live recheck](docs/delivery-overhead/verified.json), the median was **5,250 B of TLS overhead** through the first response on three fresh connections. The estimated wire overhead through close, including DNS, was 6,942 B. Both figures exclude the encoded page body.
-
-![Cold HTTP/2 TLS overhead. The September Cloudflare Worker hosting test measured 6,203 B. A separate December 31, 2026 comparison measured 5,421 B for stock nginx and 4,458 B for optimized nginx.](docs/delivery-overhead/delivery-overhead.svg#gh-light-mode-only) ![Cold HTTP/2 TLS overhead. The September Cloudflare Worker hosting test measured 6,203 B. A separate December 31, 2026 comparison measured 5,421 B for stock nginx and 4,458 B for optimized nginx.](docs/delivery-overhead/delivery-overhead-dark.svg#gh-dark-mode-only)
-
-The optimized server used **963 B (18%)** less TLS overhead in this [controlled test](docs/delivery-overhead/). The Cloudflare bar comes from a separate September hosting test.
-<!-- delivery-chart:end -->
-
-[Reproduce the chart](docs/delivery-overhead/README.md#refresh-after-every-optimization) · [Repeat the six-site comparison](COMPARISON.md#reproduce-a-new-sample)
-
-## A cold browser visit
-
-The page shows two numbers. Page views count fresh loads, including reloads and some bots. Hellos count taps on **Say hi!**. Both arrive with the HTML. The only extra request happens when you say hi.
-
-Adding [Input Rate for Decky](https://github.com/tomkimberlin/decky-input-rate) cost [2 B with Brotli](COMPARISON.md#input-rate-for-decky). On December 31, Brave measured **894 B** for the fresh HTTP/2 response and **0 B** on a cached return. Cached visits keep the last counts. Without JavaScript, the counters and button stay hidden.
-
-In the [December 25 HTTP/3 test](COMPARISON.md#fewer-packets-for-the-same-page), Brave used **14 datagrams instead of 29**. Most of the savings came after the page arrived.
+The server sends [page views and hellos](OPTIMIZATION.md#a-counter-without-a-second-request) in a `Server-Timing` header so everyone gets the same compressed HTML. JavaScript reads the counts and sends another request only if you tap **Say hi!**
 
 <details>
-<summary>October DebugBear scan and December page sizes</summary>
-
-[1KB Club’s scanner](https://1kb.club/submit/) measured **472 B** on October 5, 2026. That [DebugBear result](https://www.debugbear.com/test/website-speed/Gv3z2tDz/overview) belongs to the October page. [Saved scan](measurements/debugbear-20261005.json).
+<summary>Page sizes by encoding</summary>
 
 <!-- page-sizes:start -->
 | Measurement | Scope | Verified live December 31, 2026 |
@@ -44,7 +24,23 @@ In the [December 25 HTTP/3 test](COMPARISON.md#fewer-packets-for-the-same-page),
 | Raw HTML | Decoded page | 2,081 B |
 <!-- page-sizes:end -->
 
+[Browser checks](measurements/page-20261231-input-rate-local.json) · [Live verification](measurements/deployment-20261231-input-rate.json)
+
 </details>
+
+## Delivery overhead
+
+The chart counts TLS traffic in both directions through the first complete HTTP/2 response, minus the page itself. Both nginx builds served the same HTML with the same test certificates.
+
+<!-- delivery-chart:start -->
+The page is **791 B with Brotli**. In the [December 31, 2026 live recheck](docs/delivery-overhead/verified.json), the median was **5,250 B of TLS overhead** through the first response on three fresh connections. The estimated wire overhead through close, including DNS, was 6,942 B. Both figures exclude the encoded page body.
+
+![Cold HTTP/2 TLS overhead. The September Cloudflare Worker hosting test measured 6,203 B. A separate December 31, 2026 comparison measured 5,421 B for stock nginx and 4,458 B for optimized nginx.](docs/delivery-overhead/delivery-overhead.svg#gh-light-mode-only) ![Cold HTTP/2 TLS overhead. The September Cloudflare Worker hosting test measured 6,203 B. A separate December 31, 2026 comparison measured 5,421 B for stock nginx and 4,458 B for optimized nginx.](docs/delivery-overhead/delivery-overhead-dark.svg#gh-dark-mode-only)
+
+The optimized server used **963 B (18%)** less TLS overhead in this [controlled test](docs/delivery-overhead/). The Cloudflare bar comes from a separate September hosting test.
+<!-- delivery-chart:end -->
+
+[Reproduce the chart](docs/delivery-overhead/README.md#refresh-after-every-optimization) · [Compare six 1KB Club sites](COMPARISON.md#latest-1kb-club-comparison) · [Inspect the protocol settings](TRANSPORT.md)
 
 ## Build
 
@@ -71,14 +67,14 @@ npm run test:browser -- --baseline PATH_TO_ORIGINAL_HTML
 npm run test:browser:guards
 ```
 
-On December 11, the [large-text fix](OPTIMIZATION.md#the-most-expensive-word-on-the-page), language declaration and main landmark added 15 Brotli bytes. A [Brotli encoding change](OPTIMIZATION.md#i-kept-the-slash) saved two bytes without changing the HTML. The page passed [all 64 layout checks](measurements/audit-20261211-local.json), up from 52.
-
-[December 31 browser results](measurements/page-20261231-input-rate-local.json) · [Live verification](measurements/deployment-20261231-input-rate.json)
-
 The optional optimizer tests (`npm run test:optimizers`) need Python 3.
 
 </details>
 
 ## Hosting
 
-The site runs on a self-hosted server with custom builds of nginx and OpenSSL. Cloudflare provides DNS only. See [hosting and rollback](server/README.md) and [protocol verification](TRANSPORT.md#verification).
+I hand-tuned the original HTML and CSS in 2022 and later used AI to experiment with compression, caching and TLS. Today I self-host the site with [custom builds of nginx and OpenSSL](server/README.md). Cloudflare handles DNS.
+
+## License
+
+You can reuse my original HTML, CSS and tooling under the [MIT License](LICENSE). [Scope and third-party notices](LICENSE-SCOPE.md).
